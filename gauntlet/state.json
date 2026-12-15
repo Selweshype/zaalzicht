@@ -1,5 +1,5 @@
 {
- "updated": "18:30 (UTC)",
+ "updated": "18:33 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
@@ -7,7 +7,7 @@
    "bar": "bar/bar-1.png",
    "status": "building",
    "rounds": [],
-   "now": "Round 1 builder starting"
+   "now": "Round 1: builder working"
   },
   {
    "id": "alle-films",
@@ -15,7 +15,7 @@
    "bar": "bar/bar-2.png",
    "status": "building",
    "rounds": [],
-   "now": "Round 1 builder starting"
+   "now": "Round 1: builder working"
   },
   {
    "id": "filter",
@@ -23,7 +23,7 @@
    "bar": "bar/bar-3.png",
    "status": "building",
    "rounds": [],
-   "now": "Round 1 builder starting"
+   "now": "Round 1: builder working"
   },
   {
    "id": "stoelenkaart",
@@ -31,7 +31,7 @@
    "bar": "bar/bar-4.png",
    "status": "building",
    "rounds": [],
-   "now": "Round 1 builder starting"
+   "now": "Round 1: builder working"
   },
   {
    "id": "achterin",
@@ -39,7 +39,7 @@
    "bar": "bar/bar-5.png",
    "status": "building",
    "rounds": [],
-   "now": "Round 1 builder starting"
+   "now": "Round 1: 3D builder working, screen-art builder painting stills"
   },
   {
    "id": "vooraan",
@@ -47,7 +47,7 @@
    "bar": "bar/bar-6.png",
    "status": "building",
    "rounds": [],
-   "now": "Round 1 builder starting"
+   "now": "Round 1: 3D builder working, screen-art builder painting stills"
   },
   {
    "id": "snelheid",
@@ -55,7 +55,7 @@
    "status": "building",
    "rounds": [],
    "metric": "Placeholder: switch 14 ms ✓ · panel 60 fps ✓ · fullscreen 25 fps ✗ (software WebGL)",
-   "now": "Round 1 builder starting"
+   "now": "3D builder optimising for software WebGL"
   }
  ],
  "log": [
@@ -66,6 +66,10 @@
   {
    "t": "18:30",
    "text": "Skeleton running: film → showings → seat → 3D works end to end on placeholders."
+  },
+  {
+   "t": "18:33",
+   "text": "7 builders started in parallel: Voorstellingen, Alle films, Posters, Filter, Stoelenkaart, 3D hall (+ speed), Screen art."
   }
  ]
 }
