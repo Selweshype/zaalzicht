@@ -1,0 +1,71 @@
+{
+ "updated": "18:30 (UTC)",
+ "pieces": [
+  {
+   "id": "voorstellingen",
+   "name": "1 · Voorstellingen (film + showings)",
+   "bar": "bar/bar-1.png",
+   "status": "building",
+   "rounds": [],
+   "now": "Round 1 builder starting"
+  },
+  {
+   "id": "alle-films",
+   "name": "2 · Alle films (posters)",
+   "bar": "bar/bar-2.png",
+   "status": "building",
+   "rounds": [],
+   "now": "Round 1 builder starting"
+  },
+  {
+   "id": "filter",
+   "name": "3 · Filter zaalbeleving",
+   "bar": "bar/bar-3.png",
+   "status": "building",
+   "rounds": [],
+   "now": "Round 1 builder starting"
+  },
+  {
+   "id": "stoelenkaart",
+   "name": "4 · Stoelenkaart + 3D",
+   "bar": "bar/bar-4.png",
+   "status": "building",
+   "rounds": [],
+   "now": "Round 1 builder starting"
+  },
+  {
+   "id": "achterin",
+   "name": "5 · 3D-zicht achterin",
+   "bar": "bar/bar-5.png",
+   "status": "building",
+   "rounds": [],
+   "now": "Round 1 builder starting"
+  },
+  {
+   "id": "vooraan",
+   "name": "6 · 3D-zicht vooraan",
+   "bar": "bar/bar-6.png",
+   "status": "building",
+   "rounds": [],
+   "now": "Round 1 builder starting"
+  },
+  {
+   "id": "snelheid",
+   "name": "7 · Snelheid (switch < 1 s, 60 fps)",
+   "status": "building",
+   "rounds": [],
+   "metric": "Placeholder: switch 14 ms ✓ · panel 60 fps ✓ · fullscreen 25 fps ✗ (software WebGL)",
+   "now": "Round 1 builder starting"
+  }
+ ],
+ "log": [
+  {
+   "t": "18:30",
+   "text": "Bar received: 6 screenshots cropped, captions and watermark removed."
+  },
+  {
+   "t": "18:30",
+   "text": "Skeleton running: film → showings → seat → 3D works end to end on placeholders."
+  }
+ ]
+}
