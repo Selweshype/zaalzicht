@@ -55,7 +55,11 @@ function toAspect(r, aspect, vw, vh) {
     const btns = [...document.querySelectorAll('[data-showing]')].map((b) => b.getAttribute('data-showing'));
     return btns;
   });
-  const bigShow = ids.find((i) => i.includes('lumen-1')) || ids.find((i) => i.includes('-1--')) || ids[0];
+  // The 3D pieces use a large standard premium hall (screen with wall space around it), like the bar's hall;
+  // the other pieces keep the IMAX hall.
+  const pref = piece === 'achterin' || piece === 'vooraan' ? ['westerdok-1', 'oost-1', 'lumen-2'] : ['lumen-1'];
+  const bigShow = pref.map((h) => ids.find((i) => i.includes('--' + h + '--'))).find(Boolean) || ids.find((i) => i.includes('-1--')) || ids[0];
+  console.error('capture showing:', bigShow);
   if (bigShow) await st({ showingId: bigShow, seatId: undefined });
   await page.waitForTimeout(800);
 
@@ -80,14 +84,14 @@ function toAspect(r, aspect, vw, vh) {
     const r = await page.locator('[data-piece="stoelenkaart"]').first().boundingBox();
     clip = toAspect({ x: r.x - 8, y: r.y - 8, width: r.width + 16, height: Math.min(r.height + 16, vh - r.y) }, cfg.aspect, vw, vh);
   } else if (piece === 'achterin' || piece === 'vooraan') {
-    // Seat: back row left of centre, or front row centre, in the selected showing's hall.
+    // Seat: back row or front row, left of centre, in the selected showing's hall.
     const seat = await page.evaluate((which) => {
       const s = window.__mt.get();
       const seats = [...document.querySelectorAll('[data-seat]')].map((b) => b.getAttribute('data-seat'));
       const rows = [...new Set(seats.map((x) => x.replace(/\d+$/, '')))];
       const row = which === 'achterin' ? rows[rows.length - 2] : rows[0];
       const inRow = seats.filter((x) => x.replace(/\d+$/, '') === row);
-      const pick = which === 'achterin' ? inRow[Math.floor(inRow.length * 0.32)] : inRow[Math.floor(inRow.length / 2)];
+      const pick = which === 'achterin' ? inRow[Math.floor(inRow.length * 0.32)] : inRow[Math.floor(inRow.length * 0.3)]; // both off-centre, like the bar's seats
       return pick || s.seatId;
     }, piece);
     await st({ seatId: seat });
