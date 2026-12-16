@@ -1,5 +1,5 @@
 {
- "updated": "12:39 (UTC)",
+ "updated": "12:41 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
@@ -37,7 +37,7 @@
    "id": "filter",
    "name": "3 · Filter zaalbeleving",
    "bar": "bar/bar-3.png",
-   "status": "judging",
+   "status": "won",
    "rounds": [
     {
      "n": 1,
@@ -45,9 +45,16 @@
      "ours": "rounds/filter-r1/ours.png",
      "why": "Ours picked blind: clearer hierarchy, subtitle explains the counts, icon + label + hint + right-aligned count per row, disabled 4DX says when it is available, high-contrast CTA. (Part of the reasoning leaned on a row the caption cleaning had blanked; re-judging after the fix.)",
      "gap": "The open panel does not fit a 1440x780 laptop viewport: the last row and the only apply button sit below the fold. Cap its height to the viewport, scroll the list, keep header and CTA footer sticky, tighten rows to ~48 px."
+    },
+    {
+     "n": 2,
+     "winner": "ours",
+     "ours": "rounds/filter-r2/ours.png",
+     "why": "Ours picked blind again under the cleaning rule (medium confidence): uniform rows (icon, label, hint, count badge), the subtitle says which date the counts are for, the greyed row says when it is available, and the yellow CTA reads at once.",
+     "gap": "At 390 px the applied Zaalbeleving chip is pushed off the right edge: its count and x are hidden, with no scroll hint. Move active chips into view and add an edge fade."
     }
    ],
-   "now": "Round 2: viewport fix done; fresh blind critic judging under the cleaning rule"
+   "now": "Won blind twice (round 2 under the cleaning rule). Sonnet fix pass for the 390 px chip row."
   },
   {
    "id": "stoelenkaart",
@@ -150,6 +157,10 @@
   {
    "t": "12:39",
    "text": "Resumed: filter round 2 critic and the 3D builder. Screen art resumes after the 3D round to stay under the usage limit."
+  },
+  {
+   "t": "12:41",
+   "text": "3 · Filter zaalbeleving: round 2, critic picked OURS blind."
   }
  ]
 }
