@@ -1,5 +1,5 @@
 {
- "updated": "13:06 (UTC)",
+ "updated": "13:12 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
@@ -112,6 +112,13 @@
      "ours": "rounds/achterin-r5/ours.png",
      "why": "Bar picked blind (low confidence): a vivid screen as the dominant focal point, with warm spill on the side-wall panels and ceiling. Ours has a credible room, audience and HUD, but the screen is dim and small and the saturated red foreground seats steal attention.",
      "gap": "Screen emission: a brighter, slightly bigger screen that clearly lights the walls, strips, ceiling and front seat backs; darker, less saturated foreground seat backs so the eye lands on the screen first."
+    },
+    {
+     "n": 6,
+     "winner": "bar",
+     "ours": "rounds/achterin-r6/ours.png",
+     "why": "Bar picked blind: a vivid wide screen dominates, light slats on the side wall give depth, and screen glow falls on the seats. Ours reads flat and evenly dull: boxy matte seats, the ceiling grid at about 35% of the frame, a smallish screen and little visible spill.",
+     "gap": "Light contrast: a much darker base room with strong screen-coloured spill concentrated near the screen (first 6-8 rows and the front of the side walls), specular or rim highlights on seat tops, and the ceiling at about 20% of the frame with the screen at about 55% of the width."
     }
    ],
    "now": "Lost round 1. The 3D builder is fixing the room geometry, light and audience."
@@ -156,6 +163,13 @@
      "ours": "rounds/vooraan-r5/ours.png",
      "why": "Bar picked blind (medium): a sharp, bright screen image with coherent perspective, dark masking, a panelled ceiling with spots and almost no UI. Ours: a grainy, slightly stretched screen texture that reads flat, a mauve ceiling grid that does not pick up the screen colour, and a bottom bar of tiny text.",
      "gap": "Make the screen the brightest, sharpest thing in the frame (higher effective resolution, no grain or blur at oblique angles, much brighter than the room), with its colour washing the ceiling, walls and floor; then a lower-key bottom line."
+    },
+    {
+     "n": 6,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r6/ours.png",
+     "why": "Bar picked blind: a huge cleanly edged screen with a rich, smooth cinematic image that dominates the frame. Ours: the picture reads as low-fidelity procedural art (dash noise, hard flat polygon blocks, a flat floating figure), and the bottom third is a dead dark band.",
+     "gap": "The film still on the screen: a smooth, high-detail, filmic frame with a clear focal subject, soft gradients, atmosphere and bloom, no pixel or dash noise. Secondary: front-row depth cues (stage edge, step lights, lit carpet) in place of the dead band."
     }
    ],
    "now": "Lost round 1. The 3D builder is fixing the framing (whole screen as a bright trapezoid, ceiling and walls in view)."
@@ -301,6 +315,14 @@
   {
    "t": "13:06",
    "text": "6 · 3D-zicht vooraan: round 5, critic picked the bar blind."
+  },
+  {
+   "t": "13:12",
+   "text": "5 · 3D-zicht achterin: round 6, critic picked the bar blind."
+  },
+  {
+   "t": "13:12",
+   "text": "6 · 3D-zicht vooraan: round 6, critic picked the bar blind."
   }
  ]
 }
