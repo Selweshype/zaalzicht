@@ -1,5 +1,5 @@
 {
- "updated": "13:20 (UTC)",
+ "updated": "13:21 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
@@ -177,6 +177,13 @@
      "ours": "rounds/vooraan-r6/ours.png",
      "why": "Bar picked blind: a huge cleanly edged screen with a rich, smooth cinematic image that dominates the frame. Ours: the picture reads as low-fidelity procedural art (dash noise, hard flat polygon blocks, a flat floating figure), and the bottom third is a dead dark band.",
      "gap": "The film still on the screen: a smooth, high-detail, filmic frame with a clear focal subject, soft gradients, atmosphere and bloom, no pixel or dash noise. Secondary: front-row depth cues (stage edge, step lights, lit carpet) in place of the dead band."
+    },
+    {
+     "n": 7,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r7/ours.png",
+     "why": "Bar picked blind: one clean screen quad in consistent perspective, a believable receding ceiling grid, and the screen as the only light source. Ours: the screen geometry looks kinked (a dark sheared wedge at lower left, a different angle on the right), hot-pink edge strips bend differently, the picture is blown out, and the floor is a flat slab.",
+     "gap": "Coherent screen geometry: the screen and its masking in the same perspective as the ceiling (no kink or wedge from the curve at this oblique angle), a dark matte frame instead of neon edge strips, a less blown-out picture, and scale cues at the front (stage step, rail or seat backs). Mobile: too tight a crop, Sluiten overlapping, heavy bottom card."
     }
    ],
    "now": "Lost round 1. The 3D builder is fixing the framing (whole screen as a bright trapezoid, ceiling and walls in view)."
@@ -334,6 +341,10 @@
   {
    "t": "13:20",
    "text": "5 · 3D-zicht achterin: round 7, critic picked OURS blind."
+  },
+  {
+   "t": "13:21",
+   "text": "6 · 3D-zicht vooraan: round 7, critic picked the bar blind."
   }
  ]
 }
