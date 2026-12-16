@@ -187,8 +187,8 @@ export function getAtlas(): THREE.CanvasTexture {
   }
   for (let n = 1; n <= 64; n++) {
     const i = n - 1, x = (i % 16) * 64, y = 448 + Math.floor(i / 16) * 64;
-    g.fillStyle = '#16141a'; g.fillRect(x, y + 10, 64, 44);
-    g.fillStyle = '#d9d4cc'; g.font = '700 34px "Inter Tight", Arial, sans-serif'; g.fillText(String(n), x + 32, y + 33);
+    g.fillStyle = '#3a2a2c'; g.fillRect(x, y + 10, 64, 44);
+    g.fillStyle = '#a89a94'; g.font = '700 34px "Inter Tight", Arial, sans-serif'; g.fillText(String(n), x + 32, y + 33);
   }
   atlas = new THREE.CanvasTexture(c);
   atlas.colorSpace = THREE.NoColorSpace;
@@ -255,11 +255,20 @@ export function instancedMaterial(kind: 'seat' | 'people' | 'plate'): THREE.Shad
         E *= 0.35 + 0.65 * clamp(n.y * 0.6 + 0.55, 0.0, 1.0); // soft top-lit form, darker under the chin and shoulders
         #endif
         vec3 c = alb * E * aAo + rim * uRim * aAo * (iKey * (0.25 + alb * 1.5) + iTop * 0.08);
+        #if !PEOPLE && !PLATE
+        c += alb * rr * rr * (iAmb * 0.9 + iTop * 0.35 + iKey * 0.25) * aAo; // velvet sheen at grazing angles
+        #endif
         vC = toDisplay(c);
         #if PLATE
         vUv = iUv + uv * vec2(0.0625);
         #endif
         gl_Position = projectionMatrix * viewMatrix * wp;
+        #if PEOPLE
+        // Leave out the people in the two rows straight ahead, so the closest heads don't dominate the view.
+        vec3 o = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+        float ahead = cameraPosition.z - o.z;
+        if (ahead > 0.4 && ahead < 2.75 && abs(o.x - cameraPosition.x) < 1.6) gl_Position = vec4(0.0, 0.0, -2.0, 1.0);
+        #endif
       }`,
     fragmentShader: `
       uniform sampler2D map; varying vec3 vC;

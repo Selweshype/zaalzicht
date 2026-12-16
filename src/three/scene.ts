@@ -148,7 +148,8 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   }
 
   // ---------------------------------------------------------------- stage, screen, masking, front wall
-  const black: V3 = [0.022, 0.02, 0.022];
+  const black: V3 = [0.006, 0.0055, 0.006];
+  const bezel: V3 = [0.22, 0.2, 0.2];
   const stX = Math.min(hw - 0.05, sc.width / 2 + 0.9);
   st.box(-stX, 0, zWall, stX, stageH, zStage, [0.1, 0.09, 0.09], { skip: '-y-z', nu: Math.ceil(stX / 1.2), nv: 3 });
   st.quad([-hw, -0.1, zWall], [hw, -0.1, zWall], [hw, yC, zWall], [-hw, yC, zWall], [0.05, 0.044, 0.046], { nu: Math.ceil(W / 2), nv: Math.ceil(yC / 2) });
@@ -159,11 +160,16 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     const [xa, za] = scrPt(-1 + (2 * k) / NS), [xb, zb2] = scrPt(-1 + (2 * (k + 1)) / NS);
     st.quad([xa, sTop, za + 0.01], [xb, sTop, zb2 + 0.01], [xb, sTop + mb, zb2 + 0.01], [xa, sTop + mb, za + 0.01], black);
     st.quad([xa, stageH, za + 0.01], [xb, stageH, zb2 + 0.01], [xb, sc.bottom, zb2 + 0.01], [xa, sc.bottom, za + 0.01], black);
+    // thin bezel at the outer edge of the masking, and a fine lip right at the picture edge
+    st.quad([xa, sTop + mb, za + 0.02], [xb, sTop + mb, zb2 + 0.02], [xb, sTop + mb + 0.045, zb2 + 0.02], [xa, sTop + mb + 0.045, za + 0.02], bezel);
+    st.quad([xa, stageH + 0.02, za + 0.02], [xb, stageH + 0.02, zb2 + 0.02], [xb, stageH + 0.06, zb2 + 0.02], [xa, stageH + 0.06, za + 0.02], bezel);
   }
   for (const s of [-1, 1]) {
     const [xe, ze] = scrPt(s);
     const x0 = s < 0 ? xe - mb : xe, x1 = s < 0 ? xe : xe + mb;
     st.box(x0, stageH, zWall, x1, sTop + mb, ze + 0.01, black, { skip: '-y-z' });
+    const bx = s < 0 ? xe - mb - 0.045 : xe + mb;
+    st.box(bx, stageH + 0.02, ze, bx + 0.045, sTop + mb + 0.045, ze + 0.025, bezel, { skip: '-y-z' });
   }
 
   // lit columns on the front wall either side of the masking
@@ -690,7 +696,7 @@ function seatGeometry(sw: number, fabric: V3): THREE.BufferGeometry {
   for (let a = 0; a <= 3; a++) { const t = Math.PI / 2 + (a / 3) * (Math.PI / 2); P.push({ x: -h + rr + Math.cos(t) * rr, y: y1 - rr + Math.sin(t) * rr, nx: Math.cos(t), ny: Math.sin(t) }); }
   P.push({ x: -h, y: y0, nx: -1, ny: 0 });
   const zf = (x: number, y: number) => 0.17 + (y - y0) * 0.2 - 0.05 * (x / h) * (x / h);
-  const th = (y: number) => 0.15 - (y - y0) * 0.05;
+  const th = (y: number) => 0.15 - (y - y0) * 0.1;
   const ao = (y: number) => 0.55 + 0.45 * (y - y0) / (y1 - y0);
   const back = mul(fabric, 0.95);
   // back face (seen from the rows behind) and front face, fanned from the centre
@@ -749,7 +755,7 @@ function armGeometry(): THREE.BufferGeometry {
 }
 function plateGeometry(): THREE.BufferGeometry {
   const m = new MB();
-  const y = 0.9, z = 0.17 + (y - 0.4) * 0.2 + 0.15 - (y - 0.4) * 0.05 + 0.004, w = 0.055, hh = 0.036;
+  const y = 0.93, z = 0.17 + (y - 0.4) * 0.2 + 0.15 - (y - 0.4) * 0.1 + 0.002, w = 0.034, hh = 0.022;
   m.quad([-w, y - hh, z - hh * 0.15], [w, y - hh, z - hh * 0.15], [w, y + hh, z + hh * 0.15], [-w, y + hh, z + hh * 0.15], [1, 1, 1], { ao: 1 });
   return m.litGeometry();
 }

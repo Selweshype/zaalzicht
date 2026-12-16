@@ -59,24 +59,25 @@ export function mountFullView(root: HTMLElement) {
       <div class="fv" data-piece="fullview" role="dialog" aria-modal="true" aria-label="3D-zicht vanuit je stoel" tabindex="-1">
         <div class="fv-stage"></div>
         <div class="fv-shade fv-shade-top"></div><div class="fv-shade fv-shade-bottom"></div>
-        <button class="fv-close" type="button" aria-label="Sluiten (Esc)"><span>Sluiten</span><kbd>Esc</kbd></button>
-        <div class="fv-dock" role="group" aria-label="Stoel kiezen">
+        <button class="fv-close" type="button" aria-label="Sluiten (Esc)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sluiten</span><kbd>Esc</kbd></button>
+        <div class="fv-dock" role="group" aria-label="Stoel en zicht">
           <div class="fv-info"><span class="fv-demo" title="Alle gegevens zijn demogegevens">DEMO</span><span class="fv-title"></span><span class="fv-meta"></span><span class="fv-drag">Sleep om rond te kijken</span></div>
-          <div class="fv-row fv-main">
-            <div class="fv-seat" aria-live="polite">
-              <span class="fv-seatname"></span>
-              <span class="fv-sep"></span>
-              <span class="fv-score"><b></b><small>kijkscore</small><em></em></span>
-            </div>
-            <button type="button" class="fv-btn fv-primary" data-go="center">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 2-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 2.5v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              Terug naar het doek</button>
-          </div>
-          <div class="fv-row fv-nav">
+          <div class="fv-nav" id="fv-nav" role="group" aria-label="Andere stoel" hidden>
             <button type="button" class="fv-btn" data-go="left"><span aria-hidden="true">‹</span> Stoel links</button>
             <button type="button" class="fv-btn" data-go="front"><span aria-hidden="true">↑</span> Rij naar voren</button>
             <button type="button" class="fv-btn" data-go="back"><span aria-hidden="true">↓</span> Rij naar achteren</button>
             <button type="button" class="fv-btn" data-go="right">Stoel rechts <span aria-hidden="true">›</span></button>
+          </div>
+          <div class="fv-pill">
+            <div class="fv-seat" aria-live="polite">
+              <span class="fv-seatname"></span>
+              <span class="fv-score"><b></b><small>kijkscore</small><em></em></span>
+            </div>
+            <button type="button" class="fv-swap" aria-expanded="false" aria-controls="fv-nav" title="Andere stoel kiezen (of gebruik de pijltjestoetsen)">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3v13M6 16l-3-3M6 16l3-3M14 17V4M14 4l-3 3M14 4l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Stoel</span></button>
+            <button type="button" class="fv-btn fv-primary" data-go="center">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 2-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 2.5v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Terug naar het doek</button>
           </div>
         </div>
       </div>`;
@@ -86,6 +87,8 @@ export function mountFullView(root: HTMLElement) {
       const g = b.dataset.go!;
       if (g === 'center') hallControls()?.recenter(); else move(g as Dir);
     }));
+    const swap = el.querySelector('.fv-swap') as HTMLButtonElement, nav = el.querySelector('.fv-nav') as HTMLElement;
+    swap.addEventListener('click', () => { nav.hidden = !nav.hidden; swap.setAttribute('aria-expanded', String(!nav.hidden)); });
     window.addEventListener('keydown', onKey);
     const view = getHallView(el.querySelector('.fv-stage') as HTMLElement, { hall: c.hall, filmId: c.s.filmId, occupied: c.occ, seatId: c.seat.id, mode: 'full' });
     view.setSeat(c.seat.id).catch(() => {});
@@ -103,7 +106,12 @@ export function mountFullView(root: HTMLElement) {
     q('.fv-score b').textContent = String(c.seat.score);
     q('.fv-score em').textContent = seatVerdict(c.seat);
     q('.fv-score').dataset.tone = c.seat.score >= 75 ? 'good' : c.seat.score >= 60 ? 'ok' : 'low';
-    for (const d of ['left', 'right', 'front', 'back'] as Dir[]) (q(`[data-go="${d}"]`) as HTMLButtonElement).disabled = !neighbour(d);
+    const why: Record<Dir, string> = { left: 'Geen vrije stoel meer links in deze rij', right: 'Geen vrije stoel meer rechts in deze rij', front: 'Geen vrije stoel in de rijen hiervoor', back: 'Geen vrije stoel in de rijen hierachter' };
+    for (const d of ['left', 'right', 'front', 'back'] as Dir[]) {
+      const b = q(`[data-go="${d}"]`) as HTMLButtonElement, n = neighbour(d);
+      b.disabled = !n;
+      b.title = n ? `Naar rij ${n.row}, stoel ${n.number}` : why[d];
+    }
   }
 
   function shut() {

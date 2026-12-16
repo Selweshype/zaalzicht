@@ -91,8 +91,8 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
     const span = (pT - pB) / D2R;
     const portrait = cssW / cssH < 1.05;
     // Wide but rectilinear: enough to see the side walls from the back and the whole screen height up front.
-    const base = portrait ? 74 : mode === 'full' ? 74 : 58;
-    const max = portrait ? 82 : mode === 'full' ? 82 : 70;
+    const base = portrait ? 66 : mode === 'full' ? 74 : 58;
+    const max = portrait ? 80 : mode === 'full' ? 82 : 70;
     const fov = Math.min(max, Math.max(base, span + 18));
     // Aim at the screen's visual centre, but for close seats keep its lower edge, the stage and the floor
     // in frame (well above the overlay) so the view reads as 'looking up at a huge screen', not as a flat picture.
@@ -101,7 +101,7 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
     // From further back look lower, so the seats fill the bottom third and the ceiling stays modest.
     const far = Math.max(0, Math.min(1, (34 - span) / 14));
     const fovF = mode === 'full' && !portrait ? fov - 3 * far : fov;
-    const pitch = (pB + pT) / 2 + (span + 18 > fov + 0.5 ? 4 : mode === 'full' ? -3 - 7 * far : -1 - 4 * far) * D2R;
+    const pitch = (pB + pT) / 2 + (span + 18 > fov + 0.5 ? 4 : portrait ? 0 : mode === 'full' ? -3 - 2 * far : -1 - 2 * far) * D2R;
     return { x: s.x, y: s.eyeY, z: s.z, yaw: (yawL + yawR) / 2, pitch, fov: fovF };
   }
   let cur: Pose = pose(opts.seatId) ?? { x: 0, y: 1.2, z: 10, yaw: 0, pitch: 0, fov: 60 };
