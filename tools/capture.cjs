@@ -91,7 +91,7 @@ function toAspect(r, aspect, vw, vh) {
       const rows = [...new Set(seats.map((x) => x.replace(/\d+$/, '')))];
       const row = which === 'achterin' ? rows[rows.length - 2] : rows[0];
       const inRow = seats.filter((x) => x.replace(/\d+$/, '') === row);
-      const pick = which === 'achterin' ? inRow[Math.floor(inRow.length * 0.32)] : inRow[Math.floor(inRow.length * 0.3)]; // both off-centre, like the bar's seats
+      const pick = which === 'achterin' ? inRow[Math.floor(inRow.length * 0.8)] : inRow[Math.floor(inRow.length * 0.15)]; // both off-centre, like the bar's seats
       return pick || s.seatId;
     }, piece);
     await st({ seatId: seat });

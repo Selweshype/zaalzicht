@@ -1,5 +1,5 @@
 {
- "updated": "12:53 (UTC)",
+ "updated": "12:57 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
@@ -91,6 +91,13 @@
      "ours": "rounds/achterin-r2/ours.png",
      "why": "Bar picked blind (medium): the screen sits at an angle with a bezel, red light strips on the side wall and ceiling lights recede in perspective, and the foreground seat backs give scale. Ours: a flat frontal screen with black voids for walls and no light from the screen on the audience.",
      "gap": "Side walls and screen light: an off-axis seat, dark panelled side walls with light strips receding to the vanishing point, the screen's colour falling on the nearest seats and heads, and a HUD that does not cover the audience rows."
+    },
+    {
+     "n": 3,
+     "winner": "bar",
+     "ours": "rounds/achterin-r3/ours.png",
+     "why": "Bar picked blind: a large bright screen as the clear focal point, light strips raking into depth along the side wall, glossy seat backs catching screen light. Ours: a small dim screen in a big dark box, with the ceiling grid taking the top 40% and toy-like avatars.",
+     "gap": "Screen scale and screen light: the screen at about 55-60% of the frame width from the back, the ceiling at most 20%, a brighter screen, and its colour glowing on seat backs, heads and walls. Remove the stray dark object at the left edge and the skewed seat-number plates."
     }
    ],
    "now": "Lost round 1. The 3D builder is fixing the room geometry, light and audience."
@@ -114,6 +121,13 @@
      "ours": "rounds/vooraan-r2/ours.png",
      "why": "Bar picked blind: perspective ceiling panels, a screen edge with depth and a dark floor in front, so the scale is convincing. Ours: a cropped curved wall of rain with no walls, floor or seats, and a busy control cluster over the picture.",
      "gap": "The room around the screen: screen at about 60-70% of the view with its frame and bottom edge visible, side walls and a dark floor or front-row seat backs lit by the screen, and a slimmer bottom control row."
+    },
+    {
+     "n": 3,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r3/ours.png",
+     "why": "Bar picked blind: the screen throws warm light onto a visible panelled ceiling and side wall, with a strong oblique perspective. Ours: a near-black void ceiling with spot dots, a screen that casts no light, and a hard dark band under it.",
+     "gap": "No light from the screen onto the room: screen-coloured spill on the ceiling, side walls and front floor; visible ceiling panels with a sheen; soft bloom at the screen edges; no hard black band below the screen."
     }
    ],
    "now": "Lost round 1. The 3D builder is fixing the framing (whole screen as a bright trapezoid, ceiling and walls in view)."
@@ -231,6 +245,18 @@
   {
    "t": "12:53",
    "text": "Capture changed for the 3D views: same large premium hall (Westerdok Zaal 1) and off-centre seats, like the bar's vantage, instead of the 21 m IMAX hall dead-on."
+  },
+  {
+   "t": "12:57",
+   "text": "5 · 3D-zicht achterin: round 3, critic picked the bar blind."
+  },
+  {
+   "t": "12:57",
+   "text": "6 · 3D-zicht vooraan: round 3, critic picked the bar blind."
+  },
+  {
+   "t": "12:57",
+   "text": "Capture: seats moved further off-centre (back row 80%, front row 15% across) to match the bar's oblique vantage."
   }
  ]
 }
