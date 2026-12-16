@@ -503,6 +503,8 @@ function render() {
   };
   row.addEventListener('scroll', fade, { passive: true });
   fitRow();
+  requestAnimationFrame(fade);
+  syncMenu();
   // A filter was just applied: slide its chip fully into view (badge and x included), leaving the next chip peeking.
   const target = reveal && row.querySelector<HTMLElement>(`[data-chip="${reveal}"].is-active`);
   if (target && row.scrollWidth > row.clientWidth) {
@@ -510,7 +512,6 @@ function render() {
     row.scrollTo({ left: Math.max(0, row.scrollLeft + tl - rl - 2) });
   }
   requestAnimationFrame(fade);
-  syncMenu();
 }
 
 export function mountFilters(el: HTMLElement) {
