@@ -55,7 +55,7 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
   let art: HTMLCanvasElement | null = null;
   let artTimers: number[] = [];
   let needs = true, isHi = false, curPR = 0, cssW = 1, cssH = 1;
-  let budget = 240_000; // pixels per frame while moving; adapts to the measured frame time
+  let budget = 110_000; // pixels per frame while moving; adapts to the measured frame time
   const motionD: number[] = [];
   let motionFrames = 0;
 
@@ -151,7 +151,7 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
     if (motionD.length > 120) motionD.shift();
     let slow = 0;
     for (let i = Math.max(0, motionD.length - 12); i < motionD.length; i++) if (motionD[i] > 21) slow++;
-    if (slow >= 3) { budget = Math.max(50_000, budget * 0.75); motionD.length = 0; }
+    if (slow >= 2) { budget = Math.max(30_000, budget * 0.7); motionD.length = 0; }
     else if (motionD.length >= 120 && motionD.every((d) => d < 17.6)) { budget = Math.min(8e6, budget * 1.1); motionD.length = 0; }
   }
 
