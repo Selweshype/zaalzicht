@@ -2,7 +2,7 @@
 #right{width:100%;max-width:600px;justify-self:end;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--line) transparent;border-radius:var(--radius)}
 @media (max-width:1000px){#right{max-width:none;justify-self:stretch;overflow:visible}}
 
-.sp{position:relative;display:flex;flex-direction:column;gap:9px;padding:12px 16px 14px;background:linear-gradient(180deg,var(--panel) 0%,var(--bg-2) 100%);border:1px solid var(--line);border-radius:var(--radius);color:var(--ink)}
+.sp{position:relative;display:flex;flex-direction:column;gap:8px;padding:12px 16px 13px;background:linear-gradient(180deg,var(--panel) 0%,var(--bg-2) 100%);border:1px solid var(--line);border-radius:var(--radius);color:var(--ink)}
 .sp svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sp svg.ic-fill{fill:currentColor;stroke:none}
 .sp button{border:0;background:none;padding:0;color:inherit}
@@ -18,7 +18,7 @@
 .sp-when b{color:var(--ink);font-weight:700}
 
 /* 3D stage */
-.sp-stage{position:relative;aspect-ratio:1.94;max-height:42vh;border-radius:12px;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#1d1a26 0%,#0a090d 70%);box-shadow:0 0 0 1px rgba(255,255,255,.06) inset,var(--shadow);isolation:isolate}
+.sp-stage{position:relative;aspect-ratio:1.96;max-height:42vh;border-radius:12px;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#1d1a26 0%,#0a090d 70%);box-shadow:0 0 0 1px rgba(255,255,255,.06) inset,var(--shadow);isolation:isolate}
 .sp-canvas{position:absolute;inset:0;z-index:0}
 .sp-canvas canvas{display:block;width:100%!important;height:100%!important;touch-action:none;cursor:grab}
 .sp-canvas canvas:active{cursor:grabbing}
