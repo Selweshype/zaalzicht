@@ -1,13 +1,21 @@
 {
- "updated": "07:58 (UTC)",
+ "updated": "07:59 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
    "name": "1 · Voorstellingen (film + showings)",
    "bar": "bar/bar-1.png",
-   "status": "judging",
-   "rounds": [],
-   "now": "Round 1: blind critic judging"
+   "status": "won",
+   "rounds": [
+    {
+     "n": 1,
+     "winner": "ours",
+     "ours": "rounds/voorstellingen-r1/ours.png",
+     "why": "Ours picked blind: every showing is a complete, scannable answer (travel time, zaal + format, start/end, seats free, view quality, price) in a tight aligned grid; hero and filters fit without clipping.",
+     "gap": "Row thumbnails all look like the same generic render. Make each one the real view from the best free seat in that hall (true screen size, seat colour, IMAX/4DX/Dolby cues)."
+    }
+   ],
+   "now": "Won round 1 blind. Follow-up fixes: consistent seat labels with the panel, 390 px spacing."
   },
   {
    "id": "alle-films",
@@ -106,6 +114,14 @@
   {
    "t": "07:58",
    "text": "Filter round 1 built; blind critic started."
+  },
+  {
+   "t": "07:59",
+   "text": "1 · Voorstellingen (film + showings): round 1, critic picked OURS blind."
+  },
+  {
+   "t": "07:59",
+   "text": "Voorstellingen round 1: critic picked OURS blind."
   }
  ]
 }
