@@ -223,13 +223,31 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
   for (const it of items) it.draw(wg, camW, wglow.g);
   addGlow(wg, wglow, [[10, 0.8], [40, 0.6]]);
   wg.setTransform(1, 0, 0, 1, 0, 0);
-  smearV(water, 7, vy / 2);
-  ripple(water, vy / 2, (y) => 0.5 + Math.pow((y - vy / 2) / (H / 2 - vy / 2), 1.3) * 5.5, 4242, 1, 0.07);
+  smearV(water, 2.2, vy / 2);
+  ripple(water, vy / 2, (y) => 1 + Math.pow((y - vy / 2) / (H / 2 - vy / 2), 1.2) * 11, 4242, 1, 0.16);
+  ripple(water, vy / 2, (y) => 0.5 + ((y - vy / 2) / (H / 2 - vy / 2)) * 5, 991, 2, 0.31);
   wg.scale(0.5, 0.5);
+  // broken reflections: dark ripple troughs and neon glints, horizontal and uneven
+  {
+    const wr = makeRng('nr-water');
+    for (let i = 0; i < 1500; i++) {
+      const k = Math.pow(wr(), 1.4), y = vy + 3 + k * (H - vy), x = wr.r(0, W), kk = (y - vy) / (H - vy);
+      wg.fillStyle = `rgba(4,2,10,${0.18 + 0.3 * wr()})`;
+      wg.fillRect(x, y, wr.r(20, 90) * (0.5 + kk * 1.5), 1 + 3 * kk * wr());
+    }
+    wg.save();
+    wg.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 900; i++) {
+      const k = Math.pow(wr(), 1.2), y = vy + 4 + k * (H - vy), x = wr.r(880, W), kk = (y - vy) / (H - vy);
+      wg.fillStyle = rgba(wr.pick(['#ff3d9a', '#1fd1c1', '#ffb02e', '#ff5fae', '#8fb0ff']), 0.1 + 0.28 * wr());
+      wg.fillRect(x, y, wr.r(8, 50) * (0.5 + kk * 1.6), 1 + 2.2 * kk);
+    }
+    wg.restore();
+  }
   // water colour: deep, slightly teal, darker toward us
   wg.save();
   wg.globalCompositeOperation = 'multiply';
-  wg.fillStyle = linG(wg, 0, vy, 0, H, [[0, '#d9c8e0'], [0.25, '#8a86a8'], [1, '#3c4a63']]);
+  wg.fillStyle = linG(wg, 0, vy, 0, H, [[0, '#f0e0f4'], [0.25, '#b8a8d0'], [1, '#6a7a9a']]);
   wg.fillRect(0, vy, W, H - vy);
   wg.restore();
 
@@ -255,6 +273,24 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
     g.restore();
   }
 
+  // neon colour pooling on the canal, soft and patchy
+  {
+    const cr2 = makeRng('nr-pool');
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    g.beginPath(); g.rect(0, vy + 1, W, H); g.clip();
+    for (let i = 0; i < 46; i++) {
+      const y = vy + 14 + Math.pow(cr2(), 1.3) * (H - vy - 20), k = (y - vy) / (H - vy);
+      const x = cr2.r(950, W);
+      g.save();
+      g.translate(x, y); g.scale(1, 0.07 + 0.05 * k);
+      g.fillStyle = radG(g, 0, 0, cr2.r(60, 190) * (0.6 + k), [[0, rgba(cr2.pick(['#ff3d9a', '#1fd1c1', '#ffb02e', '#ff5fae']), 0.3)], [1, 'rgba(0,0,0,0)']]);
+      g.fillRect(-400, -400, 800, 800);
+      g.restore();
+    }
+    g.restore();
+  }
+
   const glow = glowLayer(0.25);
   // street surface (left) drawn as part of the world, then its puddle reflections
   const street = (gg: G, cam: Cam) => fillPoly(gg, [proj(cam, -XF, ST, 2), proj(cam, -XQ, ST, 2), proj(cam, -XQ, ST, 700), proj(cam, -XF, ST, 700)], '#0c0a12');
@@ -267,8 +303,8 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
     for (const it of items) if (it.z < 90) it.draw(rg, camS, rglow.g);
     addGlow(rg, rglow, [[12, 0.9], [36, 0.7]]);
     rg.setTransform(1, 0, 0, 1, 0, 0);
-    smearV(refl, 5, vy / 2);
-    ripple(refl, vy / 2, (y) => 0.5 + ((y - vy / 2) / (H / 2 - vy / 2)) * 4, 77, 1, 0.24);
+    smearV(refl, 2, vy / 2);
+    ripple(refl, vy / 2, (y) => 1 + ((y - vy / 2) / (H / 2 - vy / 2)) * 7, 77, 1, 0.2);
     // puddle mask: wide, flat blobs
     const pm = cloudTexture(313, W / 2, H / 2, { contrast: 3.2, stretch: 0.35 });
     const pg = ctx(pm);
@@ -311,7 +347,7 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
     g.fill();
     g.restore();
   }
-  addGlow(g, glow, [[6, 1.0], [26, 0.85], [90, 0.6]]);
+  addGlow(g, glow, [[3, 0.9], [8, 1.0], [26, 0.9], [90, 0.65], [220, 0.3]]);
 
   // ---------------------------------------------------------------- rain
   const sceneSmall = blurred(out, 0.125, 40, 'brightness(1.9) saturate(1.3)');
@@ -319,7 +355,7 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
   const mask = canvas(W / 2, H / 2);
   const mk = ctx(mask);
   mk.scale(0.5, 0.5);
-  rain(mk, makeRng('nr-rain-b'), { n: 2300, angle: 0.14, len: [12, 40], alpha: [0.16, 0.75], width: [1.4, 2.2], color: '#ffffff' });
+  rain(mk, makeRng('nr-rain-b'), { n: 600, angle: 0.14, len: [10, 46], alpha: [0.08, 0.35], width: [1, 1.7], color: '#ffffff' });
   litByScene(g, mask, sceneSmall, 0.5);
 
   // anamorphic streaks through the hottest lights
@@ -329,9 +365,9 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
   streak(g, shaft[0], shaft[1], 520, '#7ff6ea', 0.45, 2.5);
 
   finish(out, {
-    seed: 2091, bloom: 0.55, bloomPre: 'brightness(0.85) contrast(2.4)', bloomBlur: 40,
+    seed: 2091, bloom: 0.7, bloomPre: 'brightness(0.8) contrast(2.8)', bloomBlur: 40,
     highlights: '#ff5fae', shadows: '#0f6f74', gradeAlpha: 0.32,
-    lift: '#07090f', vignette: 0.62, vx: 950, vy: 420, grain: 0.1,
+    lift: '#020308', vignette: 0.72, vx: 950, vy: 420, grain: 0.1,
   });
 }
 
