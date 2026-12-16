@@ -19,7 +19,7 @@ export function neonregen(f: Film): string {
   const houses: House[] = [];
   for (const side of [-1, 1]) {
     let z = side < 0 ? 6.5 : 7.2;
-    while (z < 70) {
+    while (z < 58) {
       const w = 3.6 + rand() * 2.6;
       // atmospheric depth: far houses fade into the magenta haze
       const t = Math.min(1, Math.max(0, (z - 4) / 60));
