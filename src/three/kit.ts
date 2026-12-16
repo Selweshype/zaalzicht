@@ -233,7 +233,7 @@ export function instancedMaterial(kind: 'seat' | 'people' | 'plate'): THREE.Shad
   const people = kind === 'people', plate = kind === 'plate';
   return new THREE.ShaderMaterial({
     defines: { PEOPLE: people ? 1 : 0, PLATE: plate ? 1 : 0 },
-    uniforms: { map: { value: plate ? getAtlas() : null }, uRim: { value: people ? 0.22 : 0.7 } },
+    uniforms: { map: { value: plate ? getAtlas() : null }, uRim: { value: people ? 0.22 : 0.8 } },
     vertexShader: `
       attribute vec3 aAlb; attribute float aAo;
       attribute vec3 iAmb; attribute vec3 iKey; attribute vec3 iDir; attribute vec3 iTop;
@@ -266,7 +266,8 @@ export function instancedMaterial(kind: 'seat' | 'people' | 'plate'): THREE.Shad
         // nearest rows: darker and less saturated so the eye goes to the screen first
         vec3 io = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
         float near = 1.0 - smoothstep(2.0, 6.0, length(io.xz - cameraPosition.xz));
-        c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), 0.62 * near) * (1.0 - 0.6 * near) + rim * near * iKey * 0.4;
+        c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), 0.2 * near) * (1.0 - 0.82 * near)
+          + (rr * rr * rr * rr * 0.1 + smoothstep(0.6, 0.95, n.y) * 0.035) * near * iKey;
         #endif
         vC = toDisplay(c);
         #if PLATE

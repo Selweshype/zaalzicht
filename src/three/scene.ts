@@ -13,8 +13,8 @@ import {
 } from './kit';
 
 const SCR_L = 7.5;
-const SPILL = 1.25;     // extra screen-coloured spill on the room (irradiance near the screen)      // screen radiance scale (linear)
-const BOUNCE = 0.022;   // share of screen light that bounces around the room
+const SPILL = 2.7;     // extra screen-coloured spill on the room (irradiance near the screen)      // screen radiance scale (linear)
+const BOUNCE = 0.011;   // share of screen light that bounces around the room
 const NX = 8, NY = 4;   // screen light samples
 
 export interface HallScene {
@@ -152,6 +152,20 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   const bezel: V3 = [0.22, 0.2, 0.2];
   const stX = Math.min(hw - 0.05, sc.width / 2 + 0.9);
   st.box(-stX, 0, zWall, stX, stageH, zStage, [0.1, 0.09, 0.09], { skip: '-y-z', nu: Math.ceil(stX / 1.2), nv: 3 });
+  {
+    // stage front: warm lit nosing, a row of small floor LEDs and a soft wash onto the stage face and carpet
+    st.box(-stX, stageH - 0.028, zStage - 0.01, stX, stageH + 0.004, zStage + 0.022, [0, 0, 0], { skip: '-y-z', emi: [1.7, 0.62, 0.2], nu: Math.ceil(stX / 1.2) });
+    const nl = Math.max(4, Math.round((2 * stX) / 0.75));
+    for (let k = 0; k <= nl; k++) { const x = -stX + 0.15 + ((2 * stX - 0.3) * k) / nl; point([x, 0.05, zStage + 0.03], [0.55, 0.3, 0.14], 0.07); }
+    const cc: V3 = [0.12, 0.05, 0.018];
+    const gq = (p0: V3, p1: V3, p2: V3, p3: V3, c0: V3, c1: V3, n: V3) => {
+      const i0 = glow.vert(p0[0], p0[1], p0[2], n[0], n[1], n[2], [0, 0, 0], c0, 1), i1 = glow.vert(p1[0], p1[1], p1[2], n[0], n[1], n[2], [0, 0, 0], c0, 1);
+      const i2 = glow.vert(p2[0], p2[1], p2[2], n[0], n[1], n[2], [0, 0, 0], c1, 1), i3 = glow.vert(p3[0], p3[1], p3[2], n[0], n[1], n[2], [0, 0, 0], c1, 1);
+      glow.idx.push(i0, i1, i2, i0, i2, i3, i0, i2, i1, i0, i3, i2);
+    };
+    gq([-stX, stageH - 0.03, zStage + 0.005], [stX, stageH - 0.03, zStage + 0.005], [stX, stageH * 0.35, zStage + 0.005], [-stX, stageH * 0.35, zStage + 0.005], cc, [0, 0, 0], [0, 0, 1]);
+    gq([-stX, 0.006, zStage], [stX, 0.006, zStage], [stX, 0.006, zStage + 1.4], [-stX, 0.006, zStage + 1.4], mul(cc, 0.8), [0, 0, 0], [0, 1, 0]);
+  }
   st.quad([-hw, -0.1, zWall], [hw, -0.1, zWall], [hw, yC, zWall], [-hw, yC, zWall], [0.05, 0.044, 0.046], { nu: Math.ceil(W / 2), nv: Math.ceil(yC / 2) });
   // masking: black border following the curve, plus side returns back to the wall
   const NS = 36;
@@ -193,7 +207,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
 
   // ---------------------------------------------------------------- side walls
   const wallBase = mix3(wallLin, [0.03, 0.026, 0.028], 0.5);
-  const panelA = mix3(mul(wallLin, 3), [0.16, 0.13, 0.125], 0.6), panelB = mul(panelA, 0.78);
+  const panelA = mix3(mul(wallLin, 2.4), [0.1, 0.08, 0.078], 0.6), panelB = mul(panelA, 0.78);
   const zp0 = curve + 2.6, zp1 = zBack - 0.25;
   const pw = 1.2, gap = 0.04;
   const ncol = Math.max(1, Math.floor((zp1 - zp0) / pw));
@@ -217,21 +231,21 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       st.box(x0, yb, za, x1, yTop, zb3, mul(alb, 0.7), { skip: s < 0 ? '-x+x+y' : '+x-x+y', nv: 2 });
       // receding LED strips: one dash per panel on lines parallel to the stadium slope, each with a soft wash
       {
-        const z0 = za + 0.1, z1 = zb3 - 0.1, ex = s * (hw - ins - 0.006), gx = s * (hw - ins - 0.012);
-        const e: V3 = [2.6, 1.2, 0.5], cc: V3 = [0.17, 0.075, 0.03];
-        for (let o = 1.5; slope((z0 + z1) / 2) + o < yTop - 0.3; o += 1.3) {
+        const z0 = za + 0.03, z1 = zb3 - 0.03, ex = s * (hw - ins - 0.006), gx = s * (hw - ins - 0.012);
+        const e: V3 = [1.9, 0.5, 0.12], cc: V3 = [0.075, 0.022, 0.006];
+        for (let o = 1.25; slope((z0 + z1) / 2) + o < yTop - 0.25; o += 0.95) {
           const y0 = slope(z0) + o, y1 = slope(z1) + o;
-          const v0 = st.vert(ex, y0 - 0.02, z0, -s, 0, 0, [0, 0, 0], e, 1), v1 = st.vert(ex, y1 - 0.02, z1, -s, 0, 0, [0, 0, 0], e, 1);
-          const v2 = st.vert(ex, y1 + 0.02, z1, -s, 0, 0, [0, 0, 0], e, 1), v3 = st.vert(ex, y0 + 0.02, z0, -s, 0, 0, [0, 0, 0], e, 1);
+          const v0 = st.vert(ex, y0 - 0.026, z0, -s, 0, 0, [0, 0, 0], e, 1), v1 = st.vert(ex, y1 - 0.026, z1, -s, 0, 0, [0, 0, 0], e, 1);
+          const v2 = st.vert(ex, y1 + 0.026, z1, -s, 0, 0, [0, 0, 0], e, 1), v3 = st.vert(ex, y0 + 0.026, z0, -s, 0, 0, [0, 0, 0], e, 1);
           if (s < 0) st.idx.push(v1, v0, v3, v1, v3, v2); else st.idx.push(v0, v1, v2, v0, v2, v3);
           for (const dir of [-1, 1]) {
-            const h = dir > 0 ? 0.42 : 0.3;
+            const h = dir > 0 ? 0.26 : 0.18;
             const a0 = glow.vert(gx, y0, z0, -s, 0, 0, [0, 0, 0], cc, 1), a1 = glow.vert(gx, y1, z1, -s, 0, 0, [0, 0, 0], cc, 1);
             const a2 = glow.vert(gx, y1 + dir * h, z1, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1), a3 = glow.vert(gx, y0 + dir * h, z0, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1);
             glow.idx.push(a0, a1, a2, a0, a2, a3);
           }
         }
-        light([s * (hw - 0.9), (yb + yTop) / 2, (za + zb3) / 2], mul(WARM, 0.9), LIGHT_FACING, nrm);
+        light([s * (hw - 0.9), (yb + yTop) / 2, (za + zb3) / 2], mul(WARM, 0.25), LIGHT_FACING, nrm);
       }
       // light slot every third gap: vertical warm line with a soft wash
       if ((c + 1) % 2 === 0 && c < ncol - 1) {
@@ -252,7 +266,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
             glow.idx.push(i0, i1, i2, i0, i2, i3);
           }
         }
-        for (const f of [0.2, 0.5, 0.8]) light([s * (hw - 0.3), ys + (ye - ys) * f, zg], mul(WARM, 0.7), LIGHT_FACING, nrm);
+        for (const f of [0.2, 0.5, 0.8]) light([s * (hw - 0.3), ys + (ye - ys) * f, zg], mul(WARM, 0.22), LIGHT_FACING, nrm);
       }
       // surround speaker on every fourth panel
       if (c % 4 === 2) {
@@ -284,7 +298,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     }
     // ceiling cove line
     wq(s, zWall + 0.6, zBack, yC - 0.34, yC - 0.3, 0.05, [0, 0, 0], { emi: [1.2, 0.72, 0.36] });
-    for (let z = zWall + 2; z < zBack; z += 3.5) light([s * (hw - 0.2), yC - 0.25, z], mul(WARM, 0.25), LIGHT_OMNI);
+    for (let z = zWall + 2; z < zBack; z += 3.5) light([s * (hw - 0.2), yC - 0.25, z], mul(WARM, 0.07), LIGHT_OMNI);
     // front exit: door + NOODUITGANG sign sticking out of the wall
     const zd0 = curve + 0.6, zd1 = zd0 + 1.1;
     if (zp0 - zd1 > 0.15) {
@@ -305,9 +319,9 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   }
 
   // ---------------------------------------------------------------- ceiling: coffers + downlights
-  const ceil: V3 = [0.075, 0.066, 0.068];
+  const ceil: V3 = [0.026, 0.022, 0.024];
   st.quad([-hw, yC, zWall], [hw, yC, zWall], [hw, yC, zBack], [-hw, yC, zBack], ceil, { nu: Math.ceil(W / 1.6), nv: Math.ceil((zBack - zWall) / 1.6) });
-  const beam: V3 = [0.16, 0.145, 0.145];
+  const beam: V3 = [0.07, 0.062, 0.062];
   const zBeams: number[] = [];
   for (let z = zWall + 1.9; z < zBack - 0.8; z += 3.2) zBeams.push(z);
   for (const z of zBeams) st.box(-hw, yC - 0.36, z - 0.14, hw, yC, z + 0.14, beam, { skip: '+y', nu: Math.ceil(W / 1.6) });
@@ -329,7 +343,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
           st.idx.push(c0, v0, v1);
         }
         point([x, y - 0.04, zc], [0.5, 0.38, 0.25], 0.5);
-        light([x, y - 0.1, zc], [1.7, 1.25, 0.8], LIGHT_DOWN);
+        light([x, y - 0.1, zc], [0.55, 0.4, 0.26], LIGHT_DOWN);
       }
     }
   }
@@ -506,6 +520,8 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     const n = pts2.length;
     const amb = new Float32Array(n * 3), key = new Float32Array(n * 3), dir = new Float32Array(n * 3), top = new Float32Array(n * 3);
     const t: V3 = [0, 0, 0];
+    const am = Math.max(art2.avg[0], art2.avg[1], art2.avg[2], 1e-4);
+    const sp = mix3(mul(art2.avg, 1 / am), [1, 0.85, 0.75], 0.15);
     pts2.forEach(([x, y, z], i) => {
       // screen: irradiance on a surface facing each sample, plus the mean direction
       let kr = 0, kg = 0, kb = 0, dx = 0, dy = 0, dz = 0;
@@ -529,8 +545,9 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       const h: V3 = [0, 0, 0];
       for (const [nx, nz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) eRoom(rig, x, y, z, nx, 0, nz, h);
       // house lights at pre-show level + screen light bounced off the room (tints the seat backs)
-      amb.set([h[0] / 4 + rig.bounce[0] + kr * 0.4 + 0.03, h[1] / 4 + rig.bounce[1] + kg * 0.4 + 0.026, h[2] / 4 + rig.bounce[2] + kb * 0.4 + 0.024], i * 3);
-      top.set([t[0] + kr * 0.3, t[1] + kg * 0.3, t[2] + kb * 0.3], i * 3);
+      const g = 2.2 * Math.exp(-Math.max(0, z) / 5.5);
+      amb.set([h[0] / 4 + rig.bounce[0] + kr * 0.4 + sp[0] * g * 0.3 + 0.012, h[1] / 4 + rig.bounce[1] + kg * 0.4 + sp[1] * g * 0.3 + 0.01, h[2] / 4 + rig.bounce[2] + kb * 0.4 + sp[2] * g * 0.3 + 0.01], i * 3);
+      top.set([t[0] + kr * 0.3 + sp[0] * g * 0.6, t[1] + kg * 0.3 + sp[1] * g * 0.6, t[2] + kb * 0.3 + sp[2] * g * 0.6], i * 3);
     });
     return { amb, key, dir, top };
   };
@@ -571,13 +588,13 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       const i = Math.floor(u), t = u - i;
       return mix3(cols[i], cols[Math.min(NX - 1, i + 1)], t);
     };
-    const spillD = Math.max(5, sc.width * 0.42);
+    const spillD = Math.max(4.5, Math.min(6.5, sc.width * 0.4));
     // static colours
     const out = stCol.array as Float32Array;
     const e: V3 = [0, 0, 0];
     for (let v = 0; v < nV; v++) {
       // screen spill: the room glows in the film's colour, strongest near the screen end
-      const pz = Math.max(0, st.p[v * 3 + 2]), f = (SPILL / (1 + (pz / spillD) * (pz / spillD))) * (0.65 + 0.35 * Math.max(0, -st.n[v * 3 + 2]));
+      const pz = Math.max(0, st.p[v * 3 + 2]), f = SPILL * Math.exp(-pz / spillD) * (0.65 + 0.35 * Math.max(0, -st.n[v * 3 + 2]));
       const spillC = spillAt(st.p[v * 3]);
       e[0] = roomE[v * 3] + rig.bounce[0] + spillC[0] * f; e[1] = roomE[v * 3 + 1] + rig.bounce[1] + spillC[1] * f; e[2] = roomE[v * 3 + 2] + rig.bounce[2] + spillC[2] * f;
       eScreen(rig, st.p[v * 3], st.p[v * 3 + 1], st.p[v * 3 + 2], st.n[v * 3], st.n[v * 3 + 1], st.n[v * 3 + 2], e);

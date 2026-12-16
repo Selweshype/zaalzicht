@@ -100,8 +100,8 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
     // look up instead so its curved top edge and the ceiling coffers above it stay in frame.
     // From further back look lower, so the seats fill the bottom third and the ceiling stays modest.
     const far = Math.max(0, Math.min(1, (34 - span) / 14));
-    const fovF = mode === 'full' && !portrait ? fov - 3 * far : fov;
-    const pitch = (pB + pT) / 2 + (span + 18 > fov + 0.5 ? 4 : portrait ? 0 : mode === 'full' ? -3 - 2 * far : -1 - 2 * far) * D2R;
+    const fovF = mode === 'full' && !portrait ? fov + 5 * far : fov;
+    const pitch = (pB + pT) / 2 + (span + 18 > fov + 0.5 ? 4 : portrait ? 0 : mode === 'full' ? -3 - 13 * far : -1 - 2 * far) * D2R;
     return { x: s.x, y: s.eyeY, z: s.z, yaw: (yawL + yawR) / 2, pitch, fov: fovF };
   }
   let cur: Pose = pose(opts.seatId) ?? { x: 0, y: 1.2, z: 10, yaw: 0, pitch: 0, fov: 60 };
