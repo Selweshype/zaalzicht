@@ -149,6 +149,13 @@
      "ours": "rounds/vooraan-r4/ours.png",
      "why": "Bar picked blind: steep front-row perspective, a screen cleanly framed by dark masking, a ceiling grid with lights, almost no UI. Ours is flatter: a low-detail rain picture with overlay-like streaks, box-like room, and a three-row control stack filling the bottom third.",
      "gap": "Screen picture and UI weight: a richer high-contrast film frame (rain picture being reworked), a visible dark masking frame with a bezel, and the bottom UI cut to one small pill (seat, kijkscore, back), with the seat-nav chips out of the main view."
+    },
+    {
+     "n": 5,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r5/ours.png",
+     "why": "Bar picked blind (medium): a sharp, bright screen image with coherent perspective, dark masking, a panelled ceiling with spots and almost no UI. Ours: a grainy, slightly stretched screen texture that reads flat, a mauve ceiling grid that does not pick up the screen colour, and a bottom bar of tiny text.",
+     "gap": "Make the screen the brightest, sharpest thing in the frame (higher effective resolution, no grain or blur at oblique angles, much brighter than the room), with its colour washing the ceiling, walls and floor; then a lower-key bottom line."
     }
    ],
    "now": "Lost round 1. The 3D builder is fixing the framing (whole screen as a bright trapezoid, ceiling and walls in view)."
@@ -290,6 +297,10 @@
   {
    "t": "13:06",
    "text": "5 · 3D-zicht achterin: round 5, critic picked the bar blind."
+  },
+  {
+   "t": "13:06",
+   "text": "6 · 3D-zicht vooraan: round 5, critic picked the bar blind."
   }
  ]
 }
