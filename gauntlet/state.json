@@ -60,25 +60,49 @@
    "id": "stoelenkaart",
    "name": "4 · Stoelenkaart + 3D",
    "bar": "bar/bar-4.png",
-   "status": "judging",
-   "rounds": [],
+   "status": "won",
+   "rounds": [
+    {
+     "n": 1,
+     "winner": "ours",
+     "ours": "rounds/stoelenkaart-r1/ours.png",
+     "why": "Ours picked blind (medium confidence): clearer hierarchy (hall and time header, 3D view, seat title with rating chip, stat row, a legible map with row letters on both sides, legend, quick actions, prominent price and CTA). The bar's 3D room is more atmospheric.",
+     "gap": "3D preview realism: a larger, brighter screen whose colour falls on the seats, walls and floor; softer, varied heads only in the lower third; a wider FOV and side-wall light strips. Mobile: seats about 5 px at 390 px and low contrast between free and taken seats."
+    }
+   ],
    "now": "Real 3D renderer done. Blind round 1 with a fresh critic running."
   },
   {
    "id": "achterin",
    "name": "5 · 3D-zicht achterin",
    "bar": "bar/bar-5.png",
-   "status": "judging",
-   "rounds": [],
-   "now": "Real 3D renderer done. Blind round 1 with a fresh critic running."
+   "status": "building",
+   "rounds": [
+    {
+     "n": 1,
+     "winner": "bar",
+     "ours": "rounds/achterin-r1/ours.png",
+     "why": "Bar picked blind: it reads as a real auditorium (framed screen set in a wall, lit side panels, converging ceiling lights, receding rows at believable scale). Ours has the clearer UI, but its 3D is flat: the screen is a huge frontal rectangle and big blob heads hide the seat and aisle structure.",
+     "gap": "Room geometry and light: black masking plus a stage, converging lit side walls with light strips, and fewer, smaller heads with a clearly lit rhythm of seat backs, armrests and steps for depth. Remove the stray translucent light wedges on the ceiling."
+    }
+   ],
+   "now": "Lost round 1. The 3D builder is fixing the room geometry, light and audience."
   },
   {
    "id": "vooraan",
    "name": "6 · 3D-zicht vooraan",
    "bar": "bar/bar-6.png",
-   "status": "judging",
-   "rounds": [],
-   "now": "Real 3D renderer done. Blind round 1 with a fresh critic running."
+   "status": "building",
+   "rounds": [
+    {
+     "n": 1,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r1/ours.png",
+     "why": "Bar picked blind: a huge, bright, foreshortened screen with ceiling lights and strong perspective. Ours is a murky wall of rain streaks: screen, seats and room cannot be told apart, with a black void above the controls.",
+     "gap": "Framing: show the whole screen as one huge, bright trapezoid (left, right and top edges visible) under a dark lit ceiling, framed by angled walls, with the front-row floor and seat backs at the bottom. Remove the black band and bright line below the screen. Keep the rain on the screen only, not over the whole view."
+    }
+   ],
+   "now": "Lost round 1. The 3D builder is fixing the framing (whole screen as a bright trapezoid, ceiling and walls in view)."
   },
   {
    "id": "snelheid",
@@ -169,6 +193,18 @@
   {
    "t": "12:47",
    "text": "Snelheid: perf gate PASSES (581 ms worst switch, 60 fps)."
+  },
+  {
+   "t": "12:47",
+   "text": "5 · 3D-zicht achterin: round 1, critic picked the bar blind."
+  },
+  {
+   "t": "12:47",
+   "text": "6 · 3D-zicht vooraan: round 1, critic picked the bar blind."
+  },
+  {
+   "t": "12:47",
+   "text": "4 · Stoelenkaart + 3D: round 1, critic picked OURS blind."
   }
  ]
 }
