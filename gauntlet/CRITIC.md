@@ -19,7 +19,10 @@ Judge only on:
 
 Ignore completely: camera or capture artefacts (blur, moiré, tilt, glare, compression, resolution),
 brand names, which films are shown, language, and whether imagery is photographic. One image may be a
-phone photo of a monitor; that is never a reason to prefer or reject it.
+phone photo of a monitor; that is never a reason to prefer or reject it. That photo had captions and a
+watermark painted out, which can leave a blank, smeared or empty-looking patch (for example a row with
+a checkbox but no label, or a card with no text). Treat any such patch as if the original content were
+there and well designed; never count it against that image.
 
 Be harsh and decisive. No ties. Write your verdict to `<round_dir>/verdict.json`:
 `{"winner": "A" or "B", "confidence": "low|medium|high", "why": "<2–3 sentences, concrete>"}`

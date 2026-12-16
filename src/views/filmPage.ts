@@ -1,8 +1,8 @@
 // Film hero + showings list. Owned by the Voorstellingen builder.
 import './filmPage.css';
 import { endTime, filmById, getOccupied, hallById, seatsFree } from '../data/demo';
-import type { Cinema, Film, Hall, Showing } from '../data/types';
-import { bestSeat, seatsOf } from '../hall/layout';
+import type { Cinema, Film, Hall, SeatInfo, Showing } from '../data/types';
+import { bestSeat, seatVerdict, seatsOf } from '../hall/layout';
 import { posterURL } from '../posters/posters';
 import { filteredShowings, set, state, subscribe, type AppState, type SortKey } from '../state';
 import { mountFilters } from './filters';
@@ -66,7 +66,7 @@ function toggleSaved(id: string): boolean {
 }
 
 // --- Per-showing facts (cached) ----------------------------------------------------------------
-interface Facts { cinema: Cinema; hall: Hall; total: number; free: number; view: number; recommend: number }
+interface Facts { cinema: Cinema; hall: Hall; total: number; free: number; view: number; best: SeatInfo | undefined; recommend: number }
 const factsCache = new Map<string, Facts>();
 function facts(s: Showing): Facts {
   const hit = factsCache.get(s.id);
@@ -74,7 +74,8 @@ function facts(s: Showing): Facts {
   const { hall, cinema } = hallById(s.hallId)!;
   const total = seatsOf(hall).length;
   const free = seatsFree(s);
-  const view = bestSeat(hall, getOccupied(s))?.score ?? 0;
+  const best = bestSeat(hall, getOccupied(s));
+  const view = best?.score ?? 0;
   // "Aanbevolen": the best overall night out. Mostly how good the best free seat is and how much
   // room is left, then the screen experience (size + format), a sensible start time (not too early,
   // not too late) and a little bit of distance.
@@ -85,7 +86,7 @@ function facts(s: Showing): Facts {
   const FMT: Record<string, number> = { IMAX: 1, 'Dolby Atmos': 0.75, '4DX': 0.6, '3D': 0.35, '2D': 0 };
   const experience = 0.55 * clamp(hall.screen.width / 20) + 0.45 * (FMT[s.format] ?? 0);
   const recommend = (free === 0 ? -1 : 0) + 0.38 * (view / 100) + 0.24 * avail + 0.18 * experience + 0.12 * timeFit + 0.08 * near;
-  const f = { cinema, hall, total, free, view, recommend };
+  const f = { cinema, hall, total, free, view, best, recommend };
   factsCache.set(s.id, f);
   return f;
 }
@@ -128,8 +129,8 @@ function mix(a: string, b: string, t: number): string {
 }
 
 const thumbCache = new Map<string, string>();
-export function hallThumb(hall: Hall, film: Film): string {
-  const key = `${hall.id}|${film.id}`;
+export function hallThumb(hall: Hall, film: Film, format: Showing['format'] = '2D'): string {
+  const key = `${hall.id}|${film.id}|${format}`;
   const hit = thumbCache.get(key);
   if (hit) return hit;
   const W = 96, H = 64;
@@ -143,7 +144,9 @@ export function hallThumb(hall: Hall, film: Film): string {
   const aimZ = 0;
   const pitch = Math.atan2(camY - aimY, camZ - aimZ);
   const cs = Math.cos(pitch), sn = Math.sin(pitch);
-  const f = 56, cx = W / 2, cy = 23;
+  // Same metres-per-pixel on the screen wall for every hall: big halls show a big screen,
+  // small halls a small one, so the thumbnails compare true sizes.
+  const f = (76 * camZ) / 26, cx = W / 2, cy = 23;
   const P = (x: number, y: number, z: number): [number, number] => {
     const dy = y - camY, dz = z - camZ;
     const depth = -dy * sn - dz * cs;
@@ -156,7 +159,7 @@ export function hallThumb(hall: Hall, film: Film): string {
   const R = hall.roomWidth / 2;
   const ceil = Math.max(scr.bottom + scr.height + 1.4, lastFloor + 3.6);
   const zn = camZ - 0.7;
-  const wall = hall.wallColor;
+  const wall = mix(hall.wallColor, hall.seatColor, 0.22);
   const [, c1, c2] = film.palette;
   const glow = mix(mix(c1, c2, 0.5), '#ffffff', 0.35);
 
@@ -186,6 +189,18 @@ export function hallThumb(hall: Hall, film: Film): string {
     }
   }
 
+  // Dolby Atmos: rows of speakers in the ceiling.
+  const extras: string[] = [];
+  if (format === 'Dolby Atmos') {
+    for (let k = 0; k < 4; k++) for (const xs of [-0.55, -0.18, 0.18, 0.55]) {
+      const z = 1.5 + ((lastZ - 1.5) * k) / 3.4;
+      const [x0, y0] = P(xs * R, ceil - 0.05, z);
+      const [x1] = P(xs * R + 0.5, ceil - 0.05, z);
+      const r = Math.min(1.5, Math.max(0.45, Math.abs(x1 - x0) * 0.55));
+      extras.push(`<circle cx="${x0.toFixed(2)}" cy="${y0.toFixed(2)}" r="${r.toFixed(2)}" fill="#c9d4ff" opacity=".8"/>`);
+    }
+  }
+
   // Rows of seat backs, far to near, each as dashed strokes so every seat shows.
   const seats = seatsOf(hall);
   const rowsSvg: string[] = [];
@@ -203,7 +218,7 @@ export function hallThumb(hall: Hall, film: Film): string {
     const sw = hall.seatWidth;
     const lift = row.kind === 'premium' || row.kind === 'love' ? 0.2 : 0;
     const base = mix(hall.seatColor, '#000000', 0.12 + 0.25 * (1 - ri / Math.max(1, nRows - 1)));
-    const lit = mix(hall.seatColor, glow, 0.45 + lift);
+    const lit = format === '4DX' ? mix(hall.seatColor, '#7fe6ff', 0.75) : mix(hall.seatColor, glow, 0.45 + lift);
     for (const seg of segs) {
       if (!seg.length) continue;
       const x0 = seg[0].x - sw * 0.42, x1 = seg[seg.length - 1].x + sw * 0.42;
@@ -224,6 +239,7 @@ export function hallThumb(hall: Hall, film: Film): string {
 <linearGradient id="sc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${mix(c1, '#ffffff', 0.45)}"/><stop offset=".55" stop-color="${mix(mix(c1, c2, 0.5), '#ffffff', 0.55)}"/><stop offset="1" stop-color="${mix(c2, '#ffffff', 0.4)}"/></linearGradient>
 <radialGradient id="gl" cx="${(sc[0] / W).toFixed(3)}" cy="${(sc[1] / H).toFixed(3)}" r=".7"><stop offset="0" stop-color="${glow}" stop-opacity=".3"/><stop offset=".5" stop-color="${glow}" stop-opacity=".05"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient>
 <filter id="bl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2"/></filter>
+<filter id="bx" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
 </defs>
 <rect width="${W}" height="${H}" fill="${mix(wall, '#000000', 0.45)}"/>
 <polygon points="${poly([P(-R, ceil, 0), P(R, ceil, 0), P(R, ceil, zn), P(-R, ceil, zn)])}" fill="${mix(wall, '#000000', 0.55)}"/>
@@ -233,7 +249,8 @@ export function hallThumb(hall: Hall, film: Film): string {
 <polygon points="${poly([P(-R, 0, 0), P(R, 0, 0), P(R, lastFloor, zn), P(-R, lastFloor, zn)])}" fill="${mix(wall, '#000000', 0.6)}"/>
 ${lights.join('')}
 <rect width="${W}" height="${H}" fill="url(#gl)"/>
-<path d="${screenPath}" fill="${glow}" filter="url(#bl)" opacity=".85"/>
+<path d="${screenPath}" fill="${glow}" filter="url(#${format === 'IMAX' ? 'bx' : 'bl'})" opacity="${format === 'IMAX' ? 1 : 0.85}"/>
+${extras.join('')}
 <path d="${screenPath}" fill="url(#sc)"/>
 <g fill="none">${rowsSvg.join('')}</g>
 </svg>`;
@@ -277,13 +294,6 @@ function seatsLevel(fx: Facts): { cls: string; text: string } {
   return { cls: 'is-ok', text: `${fx.free} stoelen vrij` };
 }
 
-function viewWord(score: number): string {
-  if (score >= 88) return 'Topzicht';
-  if (score >= 75) return 'Goed zicht';
-  if (score >= 60) return 'Redelijk zicht';
-  return 'Beperkt zicht';
-}
-
 function cardHTML(s: Showing, film: Film, selected: boolean): string {
   const fx = facts(s);
   const lvl = seatsLevel(fx);
@@ -292,11 +302,11 @@ function cardHTML(s: Showing, film: Film, selected: boolean): string {
   return `
   <li>
     <button type="button" class="fp-card${selected ? ' is-sel' : ''}" data-showing="${s.id}" aria-pressed="${selected}" aria-label="${esc(label)}" ${fx.free === 0 ? 'aria-disabled="true"' : ''}>
-      <img class="fp-thumb" src="${hallThumb(fx.hall, film)}" alt="" width="96" height="64" decoding="async">
+      <img class="fp-thumb" src="${hallThumb(fx.hall, film, s.format)}" alt="" width="96" height="64" decoding="async">
       <span class="fp-info">
         <span class="fp-cinema"><b>${esc(fx.cinema.name)}</b><span class="fp-travel" title="${esc(fx.cinema.address)}, ${esc(fx.cinema.area)}">${fx.cinema.name.includes(fx.cinema.area) ? '' : `${esc(fx.cinema.area)} · `}${esc(fx.cinema.travel)}</span></span>
         <span class="fp-hall">${esc(fx.hall.name)}${badges.map((b) => `<span class="fp-badge${b === s.format && b !== '2D' ? ' is-fmt' : ''}">${b}</span>`).join('')}</span>
-        <span class="fp-seats ${lvl.cls}"><i class="fp-dot" aria-hidden="true"></i>${lvl.text}${fx.free ? `<span class="fp-view${fx.view >= 88 ? ' is-top' : ''}" title="Beste vrije stoel: kijkscore ${fx.view} van 100">${ICON.eye}${viewWord(fx.view)}</span>` : ''}</span>
+        <span class="fp-seats ${lvl.cls}"><i class="fp-dot" aria-hidden="true"></i>${lvl.text}${fx.free && fx.best ? `<span class="fp-view${fx.view >= 88 ? ' is-top' : ''}" title="Beste vrije stoel: rij ${fx.best.row}, stoel ${fx.best.number} · kijkscore ${fx.view} van 100">${ICON.eye}${seatVerdict(fx.best)}</span>` : ''}</span>
       </span>
       <span class="fp-when">
         <span class="fp-time">${s.time}</span>

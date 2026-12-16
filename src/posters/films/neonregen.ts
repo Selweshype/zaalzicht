@@ -67,7 +67,7 @@ export function neonregen(f: Film): string {
     const lvl = hs.z0 < 20 ? 0.8 : hs.z0 < 40 ? 0.6 : 0.45;
     for (let fl = 0; fl < floors; fl++) {
       for (const c of [0.22, 0.5, 0.78]) {
-        if (rand() > 0.3) continue;
+        if (rand() > 0.24) continue;
         const col = winCols[Math.floor(rand() * winCols.length)];
         const Y0 = 1.6 + fl * 2.9, Y1 = Y0 + 1.5;
         const za = hs.z0 + (c - 0.075) * hs.w, zb = hs.z0 + (c + 0.075) * hs.w;
@@ -147,7 +147,7 @@ export function neonregen(f: Film): string {
   const TY = 494;
   const titleCore = word(ANTON, T, 200, TY, tSize, { anchor: 'middle', track: 12 });
   // one letter (the second E) flickers: dimmer core
-  const tubes = `<g fill="#fff4fa">${titleCore}</g>`;
+  const tubes = `<g fill="#fff4fa">${titleCore.replace('<path ', `<path id="${id('t')}" `)}</g>`;
   const cast = text(112, 40, 'SEM ACHTERBERG', { size: 10.5, wt: 600, ls: 1.6, fill: '#d9f3f4', anchor: 'middle' }) + text(290, 40, 'NOOR HALSEMA', { size: 10.5, wt: 600, ls: 1.6, fill: '#d9f3f4', anchor: 'middle' });
 
   const defs = [
@@ -210,7 +210,7 @@ ${cast}
 ${text(200, 66, f.tagline, { size: 12.5, fill: '#bfe6ea', anchor: 'middle', ls: 0.3, op: 0.92 })}
 ${text(200, TY - tSize * 0.86 - 12, 'EEN FILM VAN JORIS DE LINT', { size: 8.5, wt: 700, ls: 2.4, fill: '#ffd3ea', anchor: 'middle', op: 0.9 })}
 <g filter="url(#${id('tglow')})">${tubes}</g>
-<g mask="url(#${id('refm')})" opacity=".55"><g transform="translate(0 ${TY + 3}) scale(1 -.62) translate(0 ${-TY})" filter="url(#${id('ripple')})"><g fill="${pink}">${word(ANTON, T, 200, TY, tSize, { anchor: 'middle', track: 12 })}</g></g></g>
+<g mask="url(#${id('refm')})" opacity=".55"><g transform="translate(0 ${TY + 3}) scale(1 -.62) translate(0 ${-TY})" filter="url(#${id('ripple')})"><use href="#${id('t')}" fill="${pink}"/></g></g>
 ${footer(f, 548, { fill: '#a9cfd6', date: '#e9f7f8', op: 0.8 })}
 ${grainRect(id('n'), 0.35)}`;
   void tW; void FAM; void TIGHT8;

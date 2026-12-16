@@ -1,5 +1,5 @@
 {
- "updated": "07:59 (UTC)",
+ "updated": "08:01 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
@@ -37,9 +37,17 @@
    "id": "filter",
    "name": "3 · Filter zaalbeleving",
    "bar": "bar/bar-3.png",
-   "status": "judging",
-   "rounds": [],
-   "now": "Round 1: blind critic judging"
+   "status": "building",
+   "rounds": [
+    {
+     "n": 1,
+     "winner": "ours",
+     "ours": "rounds/filter-r1/ours.png",
+     "why": "Ours picked blind: clearer hierarchy, subtitle explains the counts, icon + label + hint + right-aligned count per row, disabled 4DX says when it is available, high-contrast CTA. (Part of the reasoning leaned on a row the caption cleaning had blanked; re-judging after the fix.)",
+     "gap": "The open panel does not fit a 1440x780 laptop viewport: the last row and the only apply button sit below the fold. Cap its height to the viewport, scroll the list, keep header and CTA footer sticky, tighten rows to ~48 px."
+    }
+   ],
+   "now": "Won round 1, but one reason came from a cleaning artefact in the bar crop. Builder fixes the viewport bug, then a fresh critic re-judges blind."
   },
   {
    "id": "stoelenkaart",
@@ -122,6 +130,14 @@
   {
    "t": "07:59",
    "text": "Voorstellingen round 1: critic picked OURS blind."
+  },
+  {
+   "t": "08:01",
+   "text": "3 · Filter zaalbeleving: round 1, critic picked OURS blind."
+  },
+  {
+   "t": "08:01",
+   "text": "Filter round 1: critic picked OURS blind; re-judge scheduled because a cleaned-out row in the bar crop influenced it. Critic rules now say to ignore cleaned patches."
   }
  ]
 }

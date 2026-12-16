@@ -8,16 +8,20 @@ export function koraal(f: Film): string {
   const [deep, coral, aqua] = f.palette;
   const rand = rng(303);
   let fish = '';
-  for (let i = 0; i < 120; i++) {
-    const t = i / 120;
-    const a = t * Math.PI * 6.2 + rand() * 0.3;
-    const rr = 18 + t * 118 + rand() * 10;
-    const x = 200 + Math.cos(a) * rr, y = 284 + Math.sin(a) * rr * 0.52 - t * 30;
-    const s = 0.6 + t * 0.7;
+  for (let i = 0; i < 150; i++) {
+    const t = i / 150;
+    const a = t * Math.PI * 9 + rand() * 0.5;
+    const rr = 26 + t * 70 + rand() * 14;
+    const x = 200 + Math.cos(a) * rr, y = 430 - t * 250 + Math.sin(a) * rr * 0.28 + (rand() - 0.5) * 12;
+    const s = 0.7 + Math.sin(a) * 0.25 + t * 0.4;
     fish += `<use href="#${id('f')}" transform="translate(${r(x)} ${r(y)}) rotate(${Math.round((a * 180) / Math.PI + 90)}) scale(${r(s)})" opacity="${r(0.5 + rand() * 0.5)}"/>`;
   }
   const branch = (x: number, y: number, s: number, col: string) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 0C-2-20-16-30-20-52M0 0C2-24 10-36 8-60M-6-24C-20-30-30-28-36-40M4-30C16-36 24-48 22-62M-12-40C-12-50-8-56-4-64" stroke="${col}" stroke-width="5" stroke-linecap="round" fill="none"/>`;
-  const fan = (x: number, y: number, s: number) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 0C-30-10-40-50-30-70C-10-84 20-84 34-66C44-46 30-10 0 0Z" fill="${aqua}" opacity=".85"/><path transform="translate(${x} ${y}) scale(${s})" d="M0 0L-24-62M0 0L0-80M0 0L26-60M0 0L-34-36M0 0L34-30" stroke="#0a5a5a" stroke-width="1.5"/>`;
+  const fan = (x: number, y: number, s: number) => {
+    let d = '';
+    for (let i = 0; i < 13; i++) { const a = -Math.PI * (0.12 + (i / 12) * 0.76); d += `M0 0q${r(Math.cos(a) * 20)} ${r(Math.sin(a) * 34)} ${r(Math.cos(a) * 34 + (i % 2 ? 6 : -6))} ${r(Math.sin(a) * 52)}`; }
+    return `<g transform="translate(${x} ${y}) scale(${s})"><path d="${d}" stroke="${aqua}" stroke-width="5" stroke-linecap="round" fill="none" opacity=".9"/><ellipse cx="0" cy="2" rx="12" ry="6" fill="#2a9d8f"/></g>`;
+  };
   const defs = [
     lin(id('sea'), [[0, '#3fb7bf'], [0.25, '#0f6a84'], [0.6, deep], [1, '#01101a']]),
     lin(id('ray'), [[0, '#fff', 0.5], [1, '#fff', 0]]),
@@ -32,7 +36,7 @@ export function koraal(f: Film): string {
 <path d="M0 18Q50 8 100 18T200 18T300 18T400 18V0H0Z" fill="#9be9e6" opacity=".35"/>
 ${fish}
 <path d="M-10 600V470C30 450 60 462 90 450C130 434 170 452 210 444C260 434 300 452 340 440C370 432 390 440 410 446V600Z" fill="#031a24"/>
-${branch(70, 470, 1.3, coral)}${fan(136, 462, 0.9)}${branch(300, 462, 1.1, coral)}${fan(352, 470, 1.1)}${branch(226, 456, 0.8, '#ffb08f')}
+${branch(70, 470, 1.3, coral)}${fan(150, 470, 0.7)}${branch(118, 476, 0.9, '#ff9e7a')}${branch(30, 480, 0.8, '#ffb08f')}${branch(380, 476, 0.9, coral)}${branch(300, 462, 1.1, coral)}${fan(352, 470, 1.1)}${branch(226, 456, 0.8, '#ffb08f')}
 <ellipse cx="190" cy="466" rx="34" ry="20" fill="#e2704a"/><path d="M162 462q14-10 28 0t28 0M166 470q12-8 24 0t24 0" stroke="#a94a2f" stroke-width="1.6" fill="none"/>
 <rect x="12" y="12" width="376" height="576" fill="none" stroke="#e9fbf8" stroke-width="1.2" opacity=".7"/>
 ${text(200, 48, 'EEN DOCUMENTAIRE VAN ESMEE RIFF', { size: 8.5, wt: 600, fill: '#e9fbf8', anchor: 'middle', ls: 3.2 })}

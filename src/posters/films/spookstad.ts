@@ -38,13 +38,13 @@ export function spookstad(f: Film): string {
 <path d="M64 170L76 40L88 170Z" fill="${ink}"/><circle cx="76" cy="268" r="11" fill="${paper}"/><path d="M76 268V261M76 268l5 3" stroke="${ink}" stroke-width="2"/>
 <path d="M0 600L${VX} ${VY}L400 600Z" fill="#d9d4c9"/>
 <path d="M${VX} ${VY}L180 600M${VX} ${VY}L220 600" stroke="#bdb6a8" stroke-width="1"/>
-<path d="M195 372L150 600H176ZM205 372L232 600H258Z" fill="${ink}" opacity=".9"/>
+<path d="M193 372L104 600H150ZM207 372L262 600H306Z" fill="${ink}" opacity=".82"/>
 <g fill="${ink}"><circle cx="195" cy="358" r="2.6"/><path d="M192.6 361h4.8l.6 11h-6z"/><circle cx="205" cy="357" r="2.6"/><path d="M202.6 360h4.8l.6 12h-6z"/></g>
 ${title}
 ${text(200, 136, 'IEDEREEN IS WEG. BEHALVE ZIJ.', { size: 11, wt: 800, fill: red, anchor: 'middle', ls: 2.6 })}
 ${text(200, 32, 'JADE TROMP      ILIAS BERK', { size: 10, wt: 700, fill: ink, anchor: 'middle', ls: 3 })}
 <rect y="522" width="400" height="78" fill="${paper}" opacity=".9"/>
-${text(200, 518, 'EEN FILM VAN KIM HAAR', { size: 8, wt: 800, fill: paper, anchor: 'middle', ls: 3 })}
+${text(200, 516, 'EEN FILM VAN KIM HAAR', { size: 8, wt: 800, fill: ink, anchor: 'middle', ls: 3 })}
 ${footer(f, 534, { fill: '#3a3a3a', date: ink, op: 0.9 })}
 ${grainRect(id('n'), 0.4, 'multiply')}`;
   return svgRoot(f, defs, body);
