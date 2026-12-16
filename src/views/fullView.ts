@@ -75,9 +75,9 @@ export function mountFullView(root: HTMLElement) {
             </div>
             <button type="button" class="fv-swap" aria-expanded="false" aria-controls="fv-nav" title="Andere stoel kiezen (of gebruik de pijltjestoetsen)">
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3v13M6 16l-3-3M6 16l3-3M14 17V4M14 4l-3 3M14 4l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Stoel</span></button>
-            <button type="button" class="fv-btn fv-primary" data-go="center">
+            <button type="button" class="fv-btn fv-primary" data-go="center" aria-label="Terug naar het doek">
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 2-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 2.5v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              Terug naar het doek</button>
+              <span class="fv-long">Terug naar het doek</span><span class="fv-short">Centreer</span></button>
           </div>
         </div>
       </div>`;

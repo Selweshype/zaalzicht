@@ -149,22 +149,26 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
 
   // ---------------------------------------------------------------- stage, screen, masking, front wall
   const black: V3 = [0.006, 0.0055, 0.006];
-  const bezel: V3 = [0.22, 0.2, 0.2];
+  const bezel: V3 = [0.03, 0.026, 0.027]; // dark matte frame: catches a little spill, never reads as a light strip
   const stX = Math.min(hw - 0.05, sc.width / 2 + 0.9);
   st.box(-stX, 0, zWall, stX, stageH, zStage, [0.1, 0.09, 0.09], { skip: '-y-z', nu: Math.ceil(stX / 1.2), nv: 3 });
   {
     // stage front: warm lit nosing, a row of small floor LEDs and a soft wash onto the stage face and carpet
     st.box(-stX, stageH - 0.028, zStage - 0.01, stX, stageH + 0.004, zStage + 0.022, [0, 0, 0], { skip: '-y-z', emi: [1.7, 0.62, 0.2], nu: Math.ceil(stX / 1.2) });
+    const zS2 = zStage + 0.42, hS2 = stageH * 0.5;
     const nl = Math.max(4, Math.round((2 * stX) / 0.75));
-    for (let k = 0; k <= nl; k++) { const x = -stX + 0.15 + ((2 * stX - 0.3) * k) / nl; point([x, 0.05, zStage + 0.03], [0.55, 0.3, 0.14], 0.07); }
+    for (let k = 0; k <= nl; k++) { const x = -stX + 0.15 + ((2 * stX - 0.3) * k) / nl; point([x, 0.04, zS2 + 0.03], [0.55, 0.3, 0.14], 0.07); }
     const cc: V3 = [0.12, 0.05, 0.018];
+    // a carpeted step in front of the stage, with its own (dimmer) lit nosing: a second edge that gives the floor depth
+    st.box(-stX + 0.3, 0, zStage, stX - 0.3, hS2, zS2, [0.05, 0.04, 0.042], { skip: '-y-z', nu: Math.ceil(stX / 1.2), nv: 2 });
+    st.box(-stX + 0.3, hS2 - 0.022, zS2 - 0.01, stX - 0.3, hS2 + 0.004, zS2 + 0.018, [0, 0, 0], { skip: '-y-z', emi: [0.9, 0.34, 0.11], nu: Math.ceil(stX / 1.2) });
     const gq = (p0: V3, p1: V3, p2: V3, p3: V3, c0: V3, c1: V3, n: V3) => {
       const i0 = glow.vert(p0[0], p0[1], p0[2], n[0], n[1], n[2], [0, 0, 0], c0, 1), i1 = glow.vert(p1[0], p1[1], p1[2], n[0], n[1], n[2], [0, 0, 0], c0, 1);
       const i2 = glow.vert(p2[0], p2[1], p2[2], n[0], n[1], n[2], [0, 0, 0], c1, 1), i3 = glow.vert(p3[0], p3[1], p3[2], n[0], n[1], n[2], [0, 0, 0], c1, 1);
       glow.idx.push(i0, i1, i2, i0, i2, i3, i0, i2, i1, i0, i3, i2);
     };
     gq([-stX, stageH - 0.03, zStage + 0.005], [stX, stageH - 0.03, zStage + 0.005], [stX, stageH * 0.35, zStage + 0.005], [-stX, stageH * 0.35, zStage + 0.005], cc, [0, 0, 0], [0, 0, 1]);
-    gq([-stX, 0.006, zStage], [stX, 0.006, zStage], [stX, 0.006, zStage + 1.4], [-stX, 0.006, zStage + 1.4], mul(cc, 0.8), [0, 0, 0], [0, 1, 0]);
+    gq([-stX + 0.3, 0.006, zS2], [stX - 0.3, 0.006, zS2], [stX - 0.3, 0.006, zS2 + 1.6], [-stX + 0.3, 0.006, zS2 + 1.6], mul(cc, 0.7), [0, 0, 0], [0, 1, 0]);
   }
   st.quad([-hw, -0.1, zWall], [hw, -0.1, zWall], [hw, yC, zWall], [-hw, yC, zWall], [0.05, 0.044, 0.046], { nu: Math.ceil(W / 2), nv: Math.ceil(yC / 2) });
   // masking: black border following the curve, plus side returns back to the wall

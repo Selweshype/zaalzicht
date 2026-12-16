@@ -281,7 +281,7 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
   const glow = glowLayer(0.25);
   // street surface (left), then its puddle reflections
   const streetQ = (cam: Cam): Pt[] => [proj(cam, -XF, ST, 2), proj(cam, -XQ, ST, 2), proj(cam, -XQ, ST, 700), proj(cam, -XF, ST, 700)];
-  fillPoly(g, streetQ(camN), linG(g, 0, vy, 0, H, [[0, '#8a3484'], [0.12, '#2a1740'], [0.5, '#120b1c'], [1, '#07050c']]));
+  fillPoly(g, streetQ(camN), linG(g, 0, vy, 0, H, [[0, '#8a3484'], [0.12, '#3a1f54'], [0.5, '#22143a'], [1, '#1a0f2c']]));
   {
     const refl = canvas(W / 2, H / 2);
     const rg = ctx(refl);
@@ -307,7 +307,7 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
     g.globalAlpha = 1;
     // wet sheen toward the light, and soft pools of colour on the cobbles
     g.globalCompositeOperation = 'lighter';
-    g.fillStyle = radG(g, 700, H, 900, [[0, 'rgba(120,40,90,0.2)'], [1, 'rgba(0,0,0,0)']]);
+    g.fillStyle = radG(g, 700, H, 900, [[0, 'rgba(140,50,110,0.32)'], [1, 'rgba(0,0,0,0)']]);
     g.fillRect(0, vy, W, H - vy);
     const cr = makeRng('cobbles');
     for (let i = 0; i < 14; i++) {

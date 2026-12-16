@@ -222,7 +222,9 @@ export function screenMaterial(map: THREE.Texture): THREE.ShaderMaterial {
         vec3 c = texture2D(map, vUv).rgb;
         vec3 b = 0.5 * (texture2D(map, vUv + uTx * 1.5).rgb + texture2D(map, vUv - uTx * 1.5).rgb);
         c = max(c + (c - b) * 0.45, 0.0);                       // light unsharp mask
-        c = (1.0 - exp(-2.3 * c * vHot * uGain)) / (1.0 - exp(-2.3)); // ~1.9x in the shadows, soft shoulder, no clipping
+        c = clamp(c * vHot * uGain, 0.0, 1.0);
+        c = c * (1.5 - 0.5 * c);                                  // darks lifted ~1.5x, gentle shoulder keeps highlight detail
+        c = mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 0.92);
         gl_FragColor = vec4(c, 1.0);
       }`,
   });

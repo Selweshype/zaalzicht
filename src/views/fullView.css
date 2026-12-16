@@ -90,3 +90,21 @@
 .fv-info .fv-title{font-size:14px;color:var(--ink)}
 .fv-info .fv-meta{color:var(--ink-2)}
 .fv-shade-bottom{height:150px;background:linear-gradient(0deg,rgba(4,3,6,.82) 0%,rgba(4,3,6,.55) 45%,rgba(4,3,6,0))}
+
+/* round 8: dark pill close button; slimmer one-line card on phones */
+.fv-close{border-radius:999px;background:rgba(8,7,11,.86);border-color:rgba(255,255,255,.16);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+@media (max-width:640px){
+  .fv-close{top:10px;right:10px;height:34px;padding:0 12px}
+  .fv-dock{bottom:10px;gap:5px}
+  .fv-info .fv-meta{display:none}
+  .fv-info{font-size:12px}
+  .fv-pill{flex-wrap:nowrap;padding:3px;gap:3px}
+  .fv-pill .fv-seat{padding:0 6px;height:34px}
+  .fv-pill .fv-score small,.fv-pill .fv-score em{display:none}
+  .fv-pill .fv-primary{height:34px;padding:0 10px}
+  .fv-shade-bottom{height:110px}
+}
+.fv-short{display:none}
+@media (max-width:640px){.fv-long{display:none}.fv-short{display:inline}.fv-swap span{display:none}.fv-swap{padding:0 9px}}
+.fv-pill .fv-primary span{color:inherit;font:inherit;opacity:1}
+@media (max-width:640px){.fv-pill .fv-primary{flex-shrink:0;white-space:nowrap;gap:6px}.fv-pill .fv-primary svg{width:15px;height:15px;flex-shrink:0}.fv-pill .fv-seat{flex:0 1 auto;min-width:0}}

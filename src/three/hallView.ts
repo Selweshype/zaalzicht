@@ -92,8 +92,10 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
     const portrait = cssW / cssH < 1.05;
     // Wide but rectilinear: enough to see the side walls from the back and the whole screen height up front.
     const base = portrait ? 66 : mode === 'full' ? 74 : 58;
-    const max = portrait ? 80 : mode === 'full' ? 82 : 70;
-    const fov = Math.min(max, Math.max(base, span + 18));
+    const max = portrait ? 98 : mode === 'full' ? 82 : 70;
+    // phones in portrait: keep at least ~58 degrees across, so a front-row view shows the screen, not one detail of it
+    const portraitMin = portrait && mode === 'full' ? Math.min(100, (2 * Math.atan(Math.tan(29 * D2R) / (cssW / cssH))) / D2R) : 0;
+    const fov = Math.min(max, Math.max(base, span + 18, portraitMin));
     // Aim at the screen's visual centre, but for close seats keep its lower edge, the stage and the floor
     // in frame (well above the overlay) so the view reads as 'looking up at a huge screen', not as a flat picture.
     // A little low (the overlay dock sits at the bottom). When the screen is taller than the view (front rows),
