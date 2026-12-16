@@ -105,6 +105,7 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
   let tween: Tween | null = null;
   let settleQueue: { id: string; resolve: (() => void)[] } | null = null;
 
+  const rowOf = (id: string) => seatById(opts.hall, id)?.rowIndex ?? 99;
   function apply(p: Pose) {
     camera.position.set(p.x, p.y, p.z);
     camera.rotation.set(p.pitch + pitchOff, p.yaw + yawOff, 0);
@@ -117,11 +118,12 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
     tYaw = 0; tPitch = 0; lookK = 0.2;
     if (jump) {
       if (tween) tween.resolve.forEach((r) => r());
-      tween = null; cur = to; seatNow = id; yawOff = pitchOff = 0; apply(cur); needs = true;
+      tween = null; cur = to; seatNow = id; hs?.setViewRow(rowOf(id)); yawOff = pitchOff = 0; apply(cur); needs = true;
       return new Promise((res) => { settleQueue = { id, resolve: [res] }; });
     }
     if (!tween && seatNow === id) return new Promise((res) => { settleQueue = { id, resolve: [res] }; needs = true; });
     if (tween) tween.resolve.forEach((r) => r()); // superseded
+    hs?.setViewRow(Math.max(rowOf(seatNow), rowOf(id)));
     const from = { ...cur };
     const dist = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
     let resolveFn: () => void = () => {};
@@ -169,7 +171,7 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
       cur = { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e + Math.sin(Math.PI * e) * tween.lift, z: a.z + (b.z - a.z) * e,
         yaw: a.yaw + (b.yaw - a.yaw) * e, pitch: a.pitch + (b.pitch - a.pitch) * e, fov: a.fov + (b.fov - a.fov) * e };
       moving = true;
-      if (k >= 1) { cur = { ...b }; settled = tween; tween = null; }
+      if (k >= 1) { cur = { ...b }; settled = tween; tween = null; hs?.setViewRow(rowOf(settled.seatId)); }
     }
     const f = 1 - Math.pow(1 - lookK, Math.min(4, dt / 16.7));
     if (Math.abs(tYaw - yawOff) > 2e-4 || Math.abs(tPitch - pitchOff) > 2e-4) {
@@ -203,7 +205,7 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
   canvas.addEventListener('pointermove', (e) => {
     if (!dragging || e.pointerId !== dragging.id) return;
     const k = (camera.fov * D2R) / Math.max(200, cssH);
-    tYaw = Math.max(-1.35, Math.min(1.35, tYaw + (e.clientX - dragging.x) * k));
+    tYaw = Math.max(-1.05, Math.min(1.05, tYaw + (e.clientX - dragging.x) * k));
     tPitch = Math.max(-0.6, Math.min(0.65, tPitch + (e.clientY - dragging.y) * k));
     dragging.x = e.clientX; dragging.y = e.clientY;
   });
@@ -222,7 +224,7 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
       const filmChanged = !!p.filmId && p.filmId !== opts.filmId;
       const occChanged = !!p.occupied && p.occupied !== opts.occupied;
       opts = { ...opts, ...p };
-      if (hallChanged || !hs) { build(); go(opts.seatId, true); return; }
+      if (hallChanged || !hs) { build(); seatNow = ''; go(opts.seatId, true); return; }
       if (filmChanged) { art = screenArt(opts.filmId); hs.setArt(art); watchArt(); needs = true; }
       if (occChanged) { hs.setOccupied(opts.occupied); needs = true; }
       if (p.seatId && p.seatId !== seatNow) go(p.seatId);
@@ -262,6 +264,7 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
   build();
   api.mount(container, init.mode);
   cur = pose(opts.seatId) ?? cur;
+  hs?.setViewRow(rowOf(opts.seatId));
   apply(cur);
   raf = requestAnimationFrame(loop);
   return api;

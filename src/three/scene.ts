@@ -21,6 +21,8 @@ export interface HallScene {
   setArt(art: HTMLCanvasElement): void;
   setOccupied(occ: Set<string>): void;
   setPointScale(px: number): void;
+  /** Skip drawing instanced rows more than 2 rows behind this row (they are behind the camera). */
+  setViewRow(row: number): void;
   artSig(art: HTMLCanvasElement): number;
   dispose(): void;
 }
@@ -340,11 +342,16 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   }
   const armMesh = new THREE.InstancedMesh(armGeo, instancedMaterial('seat'), arms.length);
   arms.forEach((a, i) => { m4.makeTranslation(a.x, a.s.floorY, a.s.z); armMesh.setMatrixAt(i, m4); });
+  const armRows = arms.map((a) => a.s.rowIndex);
 
   // ---------------------------------------------------------------- people (instanced)
   const personGeo = personGeometry();
   const personMat = instancedMaterial('people');
   let people: THREE.InstancedMesh | null = null;
+  let peopleRows: number[] = [];
+  let viewRow = R;
+  const upTo = (rows: number[], r: number) => { let n = 0; while (n < rows.length && rows[n] <= r) n++; return n; };
+  const seatRows = seats.map((x) => x.rowIndex);
 
   // ---------------------------------------------------------------- meshes
   const rig: Rig = { scr: new Float32Array(NX * NY * 10), ns: NX * NY, L: new Float32Array(L), nl: L.length / 10, sky: [0.012, 0.010, 0.010], gnd: [0.004, 0.0035, 0.0035], bounce: [0, 0, 0] };
@@ -549,6 +556,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     const list = seats.filter((s) => occ.has(s.id));
     people = new THREE.InstancedMesh(personGeo, personMat, Math.max(1, list.length));
     people.count = list.length;
+    peopleRows = list.map((x) => x.rowIndex);
     const cloth = new Float32Array(list.length * 3), hair = new Float32Array(list.length * 3), skin = new Float32Array(list.length * 3);
     const CL = ['#1d2230', '#151515', '#2b2b30', '#3d1d22', '#2f3324', '#27364d', '#4a3a2a', '#3a3a3f', '#5b5048', '#1f2a25', '#442a3a', '#6a6a70'];
     const HR = ['#0d0a08', '#1a120c', '#2a1c12', '#3d2716', '#5a3a1e', '#7a5a34', '#9c8c7a', '#1c1c1c', '#4b2a18'];
@@ -572,6 +580,13 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     personGeo.setAttribute('iSkin', new THREE.InstancedBufferAttribute(skin, 3));
     setProbes(personGeo, probes(list.map((s) => [s.x, s.floorY + 1.15, s.z + 0.05]), art2));
     group.add(people);
+    applyViewRow();
+  }
+  function applyViewRow() {
+    const r = viewRow + 2;
+    seatMesh.count = plateMesh.count = upTo(seatRows, r);
+    armMesh.count = upTo(armRows, r);
+    if (people) people.count = upTo(peopleRows, r);
   }
 
   applyArt(art2);
@@ -581,6 +596,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     setArt(a) { tex.image = a; tex.needsUpdate = true; applyArt(analyse(a, sc.width / sc.height)); },
     setOccupied(o) { if (o !== occ) { occ = o; buildPeople(); } },
     setPointScale(px) { ptMat.uniforms.uScale.value = px; },
+    setViewRow(r) { if (r !== viewRow) { viewRow = r; applyViewRow(); } },
     artSig(a) { return analyse(a, sc.width / sc.height).sig; },
     dispose() {
       group.traverse((o) => {
@@ -602,8 +618,8 @@ function seatGeometry(sw: number, fabric: V3): THREE.BufferGeometry {
   const P: { x: number; y: number; nx: number; ny: number }[] = [];
   P.push({ x: -h, y: y0, nx: 0, ny: -1 }, { x: h, y: y0, nx: 0, ny: -1 });
   P.push({ x: h, y: y0, nx: 1, ny: 0 });
-  for (let a = 0; a <= 4; a++) { const t = (a / 4) * (Math.PI / 2); P.push({ x: h - rr + Math.cos(t) * rr, y: y1 - rr + Math.sin(t) * rr, nx: Math.cos(t), ny: Math.sin(t) }); }
-  for (let a = 0; a <= 4; a++) { const t = Math.PI / 2 + (a / 4) * (Math.PI / 2); P.push({ x: -h + rr + Math.cos(t) * rr, y: y1 - rr + Math.sin(t) * rr, nx: Math.cos(t), ny: Math.sin(t) }); }
+  for (let a = 0; a <= 3; a++) { const t = (a / 3) * (Math.PI / 2); P.push({ x: h - rr + Math.cos(t) * rr, y: y1 - rr + Math.sin(t) * rr, nx: Math.cos(t), ny: Math.sin(t) }); }
+  for (let a = 0; a <= 3; a++) { const t = Math.PI / 2 + (a / 3) * (Math.PI / 2); P.push({ x: -h + rr + Math.cos(t) * rr, y: y1 - rr + Math.sin(t) * rr, nx: Math.cos(t), ny: Math.sin(t) }); }
   P.push({ x: -h, y: y0, nx: -1, ny: 0 });
   const zf = (x: number, y: number) => 0.17 + (y - y0) * 0.2 - 0.05 * (x / h) * (x / h);
   const th = (y: number) => 0.15 - (y - y0) * 0.05;
