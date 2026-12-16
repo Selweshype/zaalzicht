@@ -214,11 +214,17 @@ export function bakedMaterial(additive = false, map?: THREE.Texture): THREE.Shad
 /** Screen: the film still, shown as is (display values), with the projector's gentle hot spot. */
 export function screenMaterial(map: THREE.Texture): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
-    uniforms: { map: { value: map }, uGain: { value: 1 } },
+    uniforms: { map: { value: map }, uGain: { value: 1 }, uTx: { value: new THREE.Vector2(1 / 2048, 1 / 857) } },
     vertexShader: `attribute float aHot; varying float vHot; varying vec2 vUv;
       void main(){ vHot = aHot; vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform sampler2D map; uniform float uGain; varying float vHot; varying vec2 vUv;
-      void main(){ vec3 c = texture2D(map, vUv).rgb * vHot * uGain; c += (1.0 - c) * c * 0.55; gl_FragColor = vec4(c, 1.0); }`,
+    fragmentShader: `uniform sampler2D map; uniform float uGain; uniform vec2 uTx; varying float vHot; varying vec2 vUv;
+      void main(){
+        vec3 c = texture2D(map, vUv).rgb;
+        vec3 b = 0.5 * (texture2D(map, vUv + uTx * 1.5).rgb + texture2D(map, vUv - uTx * 1.5).rgb);
+        c = max(c + (c - b) * 0.45, 0.0);                       // light unsharp mask
+        c = (1.0 - exp(-2.3 * c * vHot * uGain)) / (1.0 - exp(-2.3)); // ~1.9x in the shadows, soft shoulder, no clipping
+        gl_FragColor = vec4(c, 1.0);
+      }`,
   });
 }
 
@@ -257,6 +263,10 @@ export function instancedMaterial(kind: 'seat' | 'people' | 'plate'): THREE.Shad
         vec3 c = alb * E * aAo + rim * uRim * aAo * (iKey * (0.25 + alb * 1.5) + iTop * 0.08);
         #if !PEOPLE && !PLATE
         c += alb * rr * rr * (iAmb * 0.9 + iTop * 0.35 + iKey * 0.25) * aAo; // velvet sheen at grazing angles
+        // nearest rows: darker and less saturated so the eye goes to the screen first
+        vec3 io = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+        float near = 1.0 - smoothstep(2.0, 6.0, length(io.xz - cameraPosition.xz));
+        c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), 0.62 * near) * (1.0 - 0.6 * near) + rim * near * iKey * 0.4;
         #endif
         vC = toDisplay(c);
         #if PLATE

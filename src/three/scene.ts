@@ -13,7 +13,7 @@ import {
 } from './kit';
 
 const SCR_L = 7.5;
-const SPILL = 0.55;     // extra screen-coloured spill on the room (irradiance near the screen)      // screen radiance scale (linear)
+const SPILL = 1.25;     // extra screen-coloured spill on the room (irradiance near the screen)      // screen radiance scale (linear)
 const BOUNCE = 0.022;   // share of screen light that bounces around the room
 const NX = 8, NY = 4;   // screen light samples
 
@@ -445,8 +445,8 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   // Screen
   const tex = new THREE.CanvasTexture(art);
   tex.colorSpace = THREE.NoColorSpace;
-  tex.minFilter = THREE.LinearMipmapNearestFilter;
-  tex.anisotropy = 4;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.anisotropy = 16; // three clamps this to what the GPU supports
   const scrGeo = new THREE.BufferGeometry();
   const SX = 40, SY = 6;
   const sp: number[] = [], suv: number[] = [], shot: number[] = [], sidx: number[] = [];
@@ -476,7 +476,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     const tint = mix3(mul(avg, 1 / Math.max(avg[0], avg[1], avg[2], 1e-4)), [1, 1, 1], 0.35);
     const k = Math.min(1, 0.35 + lum * 3);
     // halo: bands around the screen edge
-    const hc = mul(tint, 0.13 * k), off = Math.min(0.9, sc.height * 0.1);
+    const hc = mul(tint, 0.24 * k), off = Math.min(1.5, sc.height * 0.16);
     const band = (pa: V3, pb: V3, da: V3) => {
       const i0 = g.vert(pa[0], pa[1], pa[2], 0, 0, 1, [0, 0, 0], hc, 1), i1 = g.vert(pb[0], pb[1], pb[2], 0, 0, 1, [0, 0, 0], hc, 1);
       const i2 = g.vert(pb[0] + da[0], pb[1] + da[1], pb[2] + da[2], 0, 0, 1, [0, 0, 0], [0, 0, 0], 1), i3 = g.vert(pa[0] + da[0], pa[1] + da[1], pa[2] + da[2], 0, 0, 1, [0, 0, 0], [0, 0, 0], 1);
@@ -557,14 +557,28 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     }
     rig.bounce = mul(info.avg, SCR_L * BOUNCE * Math.min(1.6, (sc.width * sc.height) / 90));
     const mx = Math.max(info.avg[0], info.avg[1], info.avg[2], 1e-4);
-    const spillC = mix3(mul(info.avg, 1 / mx), [1, 0.85, 0.75], 0.3);
-    const spillD = Math.max(6, sc.width * 0.6);
+    const spillAvg = mix3(mul(info.avg, 1 / mx), [1, 0.85, 0.75], 0.15);
+    // colour per screen column, so the left wall picks up the left of the image, etc.
+    const cols: V3[] = [];
+    for (let i = 0; i < NX; i++) {
+      const c: V3 = [0, 0, 0];
+      for (let j = 0; j < NY; j++) { const q = info.cells[j * NX + i]; c[0] += q[0]; c[1] += q[1]; c[2] += q[2]; }
+      const m2 = Math.max(c[0], c[1], c[2], 1e-4);
+      cols.push(mix3(mix3(mul(c, 1 / m2), [1, 0.85, 0.75], 0.15), spillAvg, 0.35));
+    }
+    const spillAt = (x: number): V3 => {
+      const u = Math.max(0, Math.min(NX - 1.001, ((x / (sc.width / 2) + 1) / 2) * NX - 0.5));
+      const i = Math.floor(u), t = u - i;
+      return mix3(cols[i], cols[Math.min(NX - 1, i + 1)], t);
+    };
+    const spillD = Math.max(5, sc.width * 0.42);
     // static colours
     const out = stCol.array as Float32Array;
     const e: V3 = [0, 0, 0];
     for (let v = 0; v < nV; v++) {
       // screen spill: the room glows in the film's colour, strongest near the screen end
       const pz = Math.max(0, st.p[v * 3 + 2]), f = (SPILL / (1 + (pz / spillD) * (pz / spillD))) * (0.65 + 0.35 * Math.max(0, -st.n[v * 3 + 2]));
+      const spillC = spillAt(st.p[v * 3]);
       e[0] = roomE[v * 3] + rig.bounce[0] + spillC[0] * f; e[1] = roomE[v * 3 + 1] + rig.bounce[1] + spillC[1] * f; e[2] = roomE[v * 3 + 2] + rig.bounce[2] + spillC[2] * f;
       eScreen(rig, st.p[v * 3], st.p[v * 3 + 1], st.p[v * 3 + 2], st.n[v * 3], st.n[v * 3 + 1], st.n[v * 3 + 2], e);
       const ao = st.o[v];

@@ -367,7 +367,7 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
   finish(out, {
     seed: 2091, bloom: 0.7, bloomPre: 'brightness(0.8) contrast(2.8)', bloomBlur: 40,
     highlights: '#ff5fae', shadows: '#0f6f74', gradeAlpha: 0.32,
-    lift: '#020308', vignette: 0.72, vx: 950, vy: 420, grain: 0.1,
+    lift: '#020308', vignette: 0.72, vx: 950, vy: 420, grain: 0,
   });
 }
 

@@ -84,3 +84,9 @@
 .fv-close svg{width:15px;height:15px}
 @media (pointer:coarse){.fv-close kbd{display:none}}
 @media (max-width:640px){.fv-close span{display:inline}.fv-pill{flex-wrap:wrap;justify-content:center}.fv-nav{flex-wrap:wrap;justify-content:center}}
+
+/* round 6: readable info line over a soft scrim */
+.fv-info{font-size:12.5px;color:var(--ink-2);opacity:1}
+.fv-info .fv-title{font-size:14px;color:var(--ink)}
+.fv-info .fv-meta{color:var(--ink-2)}
+.fv-shade-bottom{height:150px;background:linear-gradient(0deg,rgba(4,3,6,.82) 0%,rgba(4,3,6,.55) 45%,rgba(4,3,6,0))}

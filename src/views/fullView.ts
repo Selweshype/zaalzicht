@@ -61,7 +61,7 @@ export function mountFullView(root: HTMLElement) {
         <div class="fv-shade fv-shade-top"></div><div class="fv-shade fv-shade-bottom"></div>
         <button class="fv-close" type="button" aria-label="Sluiten (Esc)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sluiten</span><kbd>Esc</kbd></button>
         <div class="fv-dock" role="group" aria-label="Stoel en zicht">
-          <div class="fv-info"><span class="fv-demo" title="Alle gegevens zijn demogegevens">DEMO</span><span class="fv-title"></span><span class="fv-meta"></span><span class="fv-drag">Sleep om rond te kijken</span></div>
+          <div class="fv-info"><span class="fv-demo" title="Alle gegevens zijn demogegevens">DEMO</span><span class="fv-title"></span><span class="fv-meta"></span></div>
           <div class="fv-nav" id="fv-nav" role="group" aria-label="Andere stoel" hidden>
             <button type="button" class="fv-btn" data-go="left"><span aria-hidden="true">‹</span> Stoel links</button>
             <button type="button" class="fv-btn" data-go="front"><span aria-hidden="true">↑</span> Rij naar voren</button>
