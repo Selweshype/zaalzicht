@@ -98,8 +98,11 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
     // in frame (well above the overlay) so the view reads as 'looking up at a huge screen', not as a flat picture.
     // A little low (the overlay dock sits at the bottom). When the screen is taller than the view (front rows),
     // look up instead so its curved top edge and the ceiling coffers above it stay in frame.
-    const pitch = (pB + pT) / 2 + (span + 18 > fov + 0.5 ? 4 : mode === 'full' ? -3 : -1) * D2R;
-    return { x: s.x, y: s.eyeY, z: s.z, yaw: (yawL + yawR) / 2, pitch, fov };
+    // From further back look lower, so the seats fill the bottom third and the ceiling stays modest.
+    const far = Math.max(0, Math.min(1, (34 - span) / 14));
+    const fovF = mode === 'full' && !portrait ? fov - 3 * far : fov;
+    const pitch = (pB + pT) / 2 + (span + 18 > fov + 0.5 ? 4 : mode === 'full' ? -3 - 7 * far : -1 - 4 * far) * D2R;
+    return { x: s.x, y: s.eyeY, z: s.z, yaw: (yawL + yawR) / 2, pitch, fov: fovF };
   }
   let cur: Pose = pose(opts.seatId) ?? { x: 0, y: 1.2, z: 10, yaw: 0, pitch: 0, fov: 60 };
   let seatNow = opts.seatId;

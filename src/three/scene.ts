@@ -12,7 +12,8 @@ import {
   glowPointsMaterial, hexLin, instancedMaterial, letterUv, mix3, mul, numberCell, screenMaterial, toDisplay,
 } from './kit';
 
-const SCR_L = 7.5;      // screen radiance scale (linear)
+const SCR_L = 7.5;
+const SPILL = 0.55;     // extra screen-coloured spill on the room (irradiance near the screen)      // screen radiance scale (linear)
 const BOUNCE = 0.022;   // share of screen light that bounces around the room
 const NX = 8, NY = 4;   // screen light samples
 
@@ -147,10 +148,10 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   }
 
   // ---------------------------------------------------------------- stage, screen, masking, front wall
-  const black: V3 = [0.006, 0.006, 0.007];
+  const black: V3 = [0.022, 0.02, 0.022];
   const stX = Math.min(hw - 0.05, sc.width / 2 + 0.9);
-  st.box(-stX, 0, zWall, stX, stageH, zStage, [0.05, 0.045, 0.048], { skip: '-y-z', nu: Math.ceil(stX / 1.2), nv: 3 });
-  st.quad([-hw, -0.1, zWall], [hw, -0.1, zWall], [hw, yC, zWall], [-hw, yC, zWall], [0.01, 0.009, 0.01], { nu: Math.ceil(W / 2), nv: Math.ceil(yC / 2) });
+  st.box(-stX, 0, zWall, stX, stageH, zStage, [0.1, 0.09, 0.09], { skip: '-y-z', nu: Math.ceil(stX / 1.2), nv: 3 });
+  st.quad([-hw, -0.1, zWall], [hw, -0.1, zWall], [hw, yC, zWall], [-hw, yC, zWall], [0.05, 0.044, 0.046], { nu: Math.ceil(W / 2), nv: Math.ceil(yC / 2) });
   // masking: black border following the curve, plus side returns back to the wall
   const NS = 36;
   const mb = 0.32;
@@ -298,9 +299,9 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   }
 
   // ---------------------------------------------------------------- ceiling: coffers + downlights
-  const ceil: V3 = [0.02, 0.018, 0.021];
+  const ceil: V3 = [0.075, 0.066, 0.068];
   st.quad([-hw, yC, zWall], [hw, yC, zWall], [hw, yC, zBack], [-hw, yC, zBack], ceil, { nu: Math.ceil(W / 1.6), nv: Math.ceil((zBack - zWall) / 1.6) });
-  const beam: V3 = [0.06, 0.055, 0.058];
+  const beam: V3 = [0.16, 0.145, 0.145];
   const zBeams: number[] = [];
   for (let z = zWall + 1.9; z < zBack - 0.8; z += 3.2) zBeams.push(z);
   for (const z of zBeams) st.box(-hw, yC - 0.36, z - 0.14, hw, yC, z + 0.14, beam, { skip: '+y', nu: Math.ceil(W / 1.6) });
@@ -469,7 +470,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     const tint = mix3(mul(avg, 1 / Math.max(avg[0], avg[1], avg[2], 1e-4)), [1, 1, 1], 0.35);
     const k = Math.min(1, 0.35 + lum * 3);
     // halo: bands around the screen edge
-    const hc = mul(tint, 0.06 * k), off = Math.min(1.2, sc.height * 0.12);
+    const hc = mul(tint, 0.13 * k), off = Math.min(0.9, sc.height * 0.1);
     const band = (pa: V3, pb: V3, da: V3) => {
       const i0 = g.vert(pa[0], pa[1], pa[2], 0, 0, 1, [0, 0, 0], hc, 1), i1 = g.vert(pb[0], pb[1], pb[2], 0, 0, 1, [0, 0, 0], hc, 1);
       const i2 = g.vert(pb[0] + da[0], pb[1] + da[1], pb[2] + da[2], 0, 0, 1, [0, 0, 0], [0, 0, 0], 1), i3 = g.vert(pa[0] + da[0], pa[1] + da[1], pa[2] + da[2], 0, 0, 1, [0, 0, 0], [0, 0, 0], 1);
@@ -549,11 +550,16 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       rig.scr.set([x, sc.bottom + ((j + 0.5) * sc.height) / NY, z, nx, 0, nz, area, c[0] * SCR_L, c[1] * SCR_L, c[2] * SCR_L], k * 10);
     }
     rig.bounce = mul(info.avg, SCR_L * BOUNCE * Math.min(1.6, (sc.width * sc.height) / 90));
+    const mx = Math.max(info.avg[0], info.avg[1], info.avg[2], 1e-4);
+    const spillC = mix3(mul(info.avg, 1 / mx), [1, 0.85, 0.75], 0.3);
+    const spillD = Math.max(6, sc.width * 0.6);
     // static colours
     const out = stCol.array as Float32Array;
     const e: V3 = [0, 0, 0];
     for (let v = 0; v < nV; v++) {
-      e[0] = roomE[v * 3] + rig.bounce[0]; e[1] = roomE[v * 3 + 1] + rig.bounce[1]; e[2] = roomE[v * 3 + 2] + rig.bounce[2];
+      // screen spill: the room glows in the film's colour, strongest near the screen end
+      const pz = Math.max(0, st.p[v * 3 + 2]), f = (SPILL / (1 + (pz / spillD) * (pz / spillD))) * (0.65 + 0.35 * Math.max(0, -st.n[v * 3 + 2]));
+      e[0] = roomE[v * 3] + rig.bounce[0] + spillC[0] * f; e[1] = roomE[v * 3 + 1] + rig.bounce[1] + spillC[1] * f; e[2] = roomE[v * 3 + 2] + rig.bounce[2] + spillC[2] * f;
       eScreen(rig, st.p[v * 3], st.p[v * 3 + 1], st.p[v * 3 + 2], st.n[v * 3], st.n[v * 3 + 1], st.n[v * 3 + 2], e);
       const ao = st.o[v];
       toDisplay(st.a[v * 3] * e[0] * ao + st.e[v * 3], st.a[v * 3 + 1] * e[1] * ao + st.e[v * 3 + 1], st.a[v * 3 + 2] * e[2] * ao + st.e[v * 3 + 2], out, v * 3);
@@ -605,9 +611,9 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
           .multiply(new THREE.Matrix4().makeScale(sx, sy, sz)).multiply(new THREE.Matrix4().makeTranslation(-HC[0], -HC[1], -HC[2]));
         hairOf.push(i); hairM.push(m4.clone().multiply(loc));
       }
-      cloth.set(hexLin(CL[Math.floor(r() * CL.length)], 0.9), i * 3);
-      hair.set(hexLin(HR[Math.floor(r() * HR.length)], 0.9), i * 3);
-      skin.set(hexLin(SK[Math.floor(r() * SK.length)], 0.85), i * 3);
+      cloth.set(hexLin(CL[Math.floor(r() * CL.length)], 0.6), i * 3);
+      hair.set(hexLin(HR[Math.floor(r() * HR.length)], 0.55), i * 3);
+      skin.set(hexLin(SK[Math.floor(r() * SK.length)], 0.45), i * 3);
     });
     personGeo.setAttribute('iCloth', new THREE.InstancedBufferAttribute(cloth, 3));
     personGeo.setAttribute('iHair', new THREE.InstancedBufferAttribute(hair, 3));

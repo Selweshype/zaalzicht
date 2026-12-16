@@ -218,7 +218,7 @@ export function screenMaterial(map: THREE.Texture): THREE.ShaderMaterial {
     vertexShader: `attribute float aHot; varying float vHot; varying vec2 vUv;
       void main(){ vHot = aHot; vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `uniform sampler2D map; uniform float uGain; varying float vHot; varying vec2 vUv;
-      void main(){ gl_FragColor = vec4(texture2D(map, vUv).rgb * vHot * uGain, 1.0); }`,
+      void main(){ vec3 c = texture2D(map, vUv).rgb * vHot * uGain; c += (1.0 - c) * c * 0.55; gl_FragColor = vec4(c, 1.0); }`,
   });
 }
 
@@ -227,7 +227,7 @@ export function instancedMaterial(kind: 'seat' | 'people' | 'plate'): THREE.Shad
   const people = kind === 'people', plate = kind === 'plate';
   return new THREE.ShaderMaterial({
     defines: { PEOPLE: people ? 1 : 0, PLATE: plate ? 1 : 0 },
-    uniforms: { map: { value: plate ? getAtlas() : null }, uRim: { value: people ? 0.35 : 0.7 } },
+    uniforms: { map: { value: plate ? getAtlas() : null }, uRim: { value: people ? 0.22 : 0.7 } },
     vertexShader: `
       attribute vec3 aAlb; attribute float aAo;
       attribute vec3 iAmb; attribute vec3 iKey; attribute vec3 iDir; attribute vec3 iTop;
@@ -251,6 +251,9 @@ export function instancedMaterial(kind: 'seat' | 'people' | 'plate'): THREE.Shad
         float kd = max(dot(n, iDir), 0.0);
         vec3 E = iAmb * (0.72 + 0.28 * n.y) + iKey * kd + iTop * max(n.y, 0.0);
         float rr = 1.0 - max(dot(n, v), 0.0); float rim = rr * rr * rr * max(dot(-v, iDir) * 0.8 + 0.2, 0.0);
+        #if PEOPLE
+        E *= 0.35 + 0.65 * clamp(n.y * 0.6 + 0.55, 0.0, 1.0); // soft top-lit form, darker under the chin and shoulders
+        #endif
         vec3 c = alb * E * aAo + rim * uRim * aAo * (iKey * (0.25 + alb * 1.5) + iTop * 0.08);
         vC = toDisplay(c);
         #if PLATE
