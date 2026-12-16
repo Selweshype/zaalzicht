@@ -24,6 +24,7 @@ ${flame('M-34-50C-30-30-24-6-6 22C-30 4-40-22-38-44Z')}${flame('M34-50C30-30 24-
     lin(id('gold'), [[0, '#fff1b8'], [0.3, '#d8a63c'], [0.55, '#8a5f17'], [0.8, '#e6bd5a'], [1, '#6e4a12']], 0, 0, 1, 1),
     rad(id('paint'), [[0, '#3a3420'], [0.6, '#1a170d'], [1, '#080704']], 0.5, 0.45, 0.7),
     rad(id('spot'), [[0, '#fff1c8', 0.35], [1, '#fff1c8', 0]]),
+    hand,
     `<filter id="${id('sh')}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-opacity=".7"/></filter>`,
     grainDef(id('n'), 0.75, 0.55),
   ].join('');

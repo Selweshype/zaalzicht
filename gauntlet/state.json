@@ -29,9 +29,9 @@
    "id": "filter",
    "name": "3 · Filter zaalbeleving",
    "bar": "bar/bar-3.png",
-   "status": "building",
+   "status": "judging",
    "rounds": [],
-   "now": "Round 1: builder resumed after the usage-limit pause"
+   "now": "Round 1: blind critic judging"
   },
   {
    "id": "stoelenkaart",
@@ -102,6 +102,10 @@
   {
    "t": "07:58",
    "text": "Voorstellingen round 1 built; blind critic started. Stoelenkaart panel built; its round waits for the 3D builder."
+  },
+  {
+   "t": "07:58",
+   "text": "Filter round 1 built; blind critic started."
   }
  ]
 }
