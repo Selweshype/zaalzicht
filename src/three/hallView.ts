@@ -4,7 +4,7 @@
 // frame once it is still. Seat switches tween in <= 560 ms and then dispatch 'mt:seat-settled'.
 import * as THREE from 'three';
 import type { HallView, HallViewOptions } from '../contracts';
-import { seatById } from '../hall/layout';
+import { seatById, seatsOf } from '../hall/layout';
 import { screenArt } from './screenArt';
 import { buildHall, type HallScene } from './scene';
 
@@ -104,6 +104,27 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
     const far = Math.max(0, Math.min(1, (34 - span) / 14));
     const fovF = mode === 'full' && !portrait ? fov + 5 * far : fov;
     const pitch = (pB + pT) / 2 + (span + 18 > fov + 0.5 ? 4 : portrait ? 0 : mode === 'full' ? -3 - 13 * far : -1 - 2 * far) * D2R;
+    if (portrait && mode === 'full') {
+      // Phone in portrait: a rectilinear view can't hold a wide screen from close by, so for framing only the
+      // camera steps back along the aisle (at the eye height of the row it reaches) until the whole screen width fits.
+      const asp = cssW / cssH, VMAX = 100;
+      const hMax = 2 * Math.atan(Math.tan((VMAX / 2) * D2R) * asp);
+      const all = seatsOf(opts.hall);
+      const zMax = Math.max(...all.map((q) => q.z));
+      let z = s.z, y = s.eyeY, yl = yawL, yr = yawR;
+      for (let i = 0; i < 80; i++) {
+        yl = Math.atan2(sc.width / 2 + s.x, z - ze); yr = Math.atan2(-(sc.width / 2 - s.x), z - ze);
+        if ((yl - yr) * 1.06 <= hMax || z >= zMax) break;
+        z = Math.min(zMax, z + 0.25);
+        let best = Infinity;
+        for (const q of all) { const d = Math.abs(q.z - z); if (d < best) { best = d; y = q.eyeY; } }
+      }
+      const hNeed = (yl - yr) * 1.06;
+      const vf = Math.min(VMAX, Math.max(base, (2 * Math.atan(Math.tan(hNeed / 2) / asp)) / D2R));
+      const dh2 = Math.hypot(s.x * 0.5, z);
+      const pB2 = Math.atan2(sc.bottom - y, dh2), pT2 = Math.atan2(sc.bottom + sc.height - y, dh2);
+      return { x: s.x, y, z, yaw: (yl + yr) / 2, pitch: (pB2 + pT2) / 2 + 3 * D2R, fov: vf };
+    }
     return { x: s.x, y: s.eyeY, z: s.z, yaw: (yawL + yawR) / 2, pitch, fov: fovF };
   }
   let cur: Pose = pose(opts.seatId) ?? { x: 0, y: 1.2, z: 10, yaw: 0, pitch: 0, fov: 60 };

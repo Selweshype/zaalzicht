@@ -154,14 +154,14 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   st.box(-stX, 0, zWall, stX, stageH, zStage, [0.1, 0.09, 0.09], { skip: '-y-z', nu: Math.ceil(stX / 1.2), nv: 3 });
   {
     // stage front: warm lit nosing, a row of small floor LEDs and a soft wash onto the stage face and carpet
-    st.box(-stX, stageH - 0.028, zStage - 0.01, stX, stageH + 0.004, zStage + 0.022, [0, 0, 0], { skip: '-y-z', emi: [1.7, 0.62, 0.2], nu: Math.ceil(stX / 1.2) });
+    st.box(-stX, stageH - 0.028, zStage - 0.01, stX, stageH + 0.004, zStage + 0.022, [0, 0, 0], { skip: '-y-z', emi: [0.32, 0.13, 0.045], nu: Math.ceil(stX / 1.2) });
     const zS2 = zStage + 0.42, hS2 = stageH * 0.5;
     const nl = Math.max(4, Math.round((2 * stX) / 0.75));
     for (let k = 0; k <= nl; k++) { const x = -stX + 0.15 + ((2 * stX - 0.3) * k) / nl; point([x, 0.04, zS2 + 0.03], [0.55, 0.3, 0.14], 0.07); }
     const cc: V3 = [0.12, 0.05, 0.018];
     // a carpeted step in front of the stage, with its own (dimmer) lit nosing: a second edge that gives the floor depth
     st.box(-stX + 0.3, 0, zStage, stX - 0.3, hS2, zS2, [0.05, 0.04, 0.042], { skip: '-y-z', nu: Math.ceil(stX / 1.2), nv: 2 });
-    st.box(-stX + 0.3, hS2 - 0.022, zS2 - 0.01, stX - 0.3, hS2 + 0.004, zS2 + 0.018, [0, 0, 0], { skip: '-y-z', emi: [0.9, 0.34, 0.11], nu: Math.ceil(stX / 1.2) });
+    st.box(-stX + 0.3, hS2 - 0.022, zS2 - 0.01, stX - 0.3, hS2 + 0.004, zS2 + 0.018, [0, 0, 0], { skip: '-y-z', emi: [0.22, 0.09, 0.03], nu: Math.ceil(stX / 1.2) });
     const gq = (p0: V3, p1: V3, p2: V3, p3: V3, c0: V3, c1: V3, n: V3) => {
       const i0 = glow.vert(p0[0], p0[1], p0[2], n[0], n[1], n[2], [0, 0, 0], c0, 1), i1 = glow.vert(p1[0], p1[1], p1[2], n[0], n[1], n[2], [0, 0, 0], c0, 1);
       const i2 = glow.vert(p2[0], p2[1], p2[2], n[0], n[1], n[2], [0, 0, 0], c1, 1), i3 = glow.vert(p3[0], p3[1], p3[2], n[0], n[1], n[2], [0, 0, 0], c1, 1);
@@ -197,8 +197,8 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     if (free > 0.7) {
       for (const s of [-1, 1]) for (const f of free > 1.6 ? [0.35, 0.7] : [0.5]) {
         const x = s * (xe + free * f);
-        st.quad([x - 0.025, 0.3, zWall + 0.02], [x + 0.025, 0.3, zWall + 0.02], [x + 0.025, yC - 0.5, zWall + 0.02], [x - 0.025, yC - 0.5, zWall + 0.02], [0, 0, 0], { emi: [2.0, 1.25, 0.6] });
-        const cc: V3 = [0.22, 0.13, 0.06];
+        st.quad([x - 0.025, 0.3, zWall + 0.02], [x + 0.025, 0.3, zWall + 0.02], [x + 0.025, yC - 0.5, zWall + 0.02], [x - 0.025, yC - 0.5, zWall + 0.02], [0, 0, 0], { emi: [0.55, 0.26, 0.1] });
+        const cc: V3 = [0.16, 0.08, 0.03];
         const a0 = glow.vert(x, 0.3, zWall + 0.03, 0, 0, 1, [0, 0, 0], cc, 1), a1 = glow.vert(x, yC - 0.5, zWall + 0.03, 0, 0, 1, [0, 0, 0], cc, 1);
         for (const d of [-0.45, 0.45]) {
           const b0 = glow.vert(x + d, 0.3, zWall + 0.03, 0, 0, 1, [0, 0, 0], [0, 0, 0], 1), b1 = glow.vert(x + d, yC - 0.5, zWall + 0.03, 0, 0, 1, [0, 0, 0], [0, 0, 0], 1);
@@ -301,7 +301,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       for (let z = za; z < zb3; z += 2) light([s * (hw - 0.15), slope(z) + 0.93, z], mul(WARM, 0.09), LIGHT_FACING, nrm);
     }
     // ceiling cove line
-    wq(s, zWall + 0.6, zBack, yC - 0.34, yC - 0.3, 0.05, [0, 0, 0], { emi: [1.2, 0.72, 0.36] });
+    wq(s, zWall + 0.6, zBack, yC - 0.34, yC - 0.3, 0.05, [0, 0, 0], { emi: [0.24, 0.11, 0.045] });
     for (let z = zWall + 2; z < zBack; z += 3.5) light([s * (hw - 0.2), yC - 0.25, z], mul(WARM, 0.07), LIGHT_OMNI);
     // front exit: door + NOODUITGANG sign sticking out of the wall
     const zd0 = curve + 0.6, zd1 = zd0 + 1.1;
@@ -500,14 +500,25 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       const i2 = g.vert(pb[0] + da[0], pb[1] + da[1], pb[2] + da[2], 0, 0, 1, [0, 0, 0], [0, 0, 0], 1), i3 = g.vert(pa[0] + da[0], pa[1] + da[1], pa[2] + da[2], 0, 0, 1, [0, 0, 0], [0, 0, 0], 1);
       g.idx.push(i0, i1, i2, i0, i2, i3);
     };
+    const ec = mul(tint, 0.6 * k);
+    const edge = (pa: V3, pb: V3, da: V3) => {
+      const i0 = g.vert(pa[0], pa[1], pa[2], 0, 0, 1, [0, 0, 0], ec, 1), i1 = g.vert(pb[0], pb[1], pb[2], 0, 0, 1, [0, 0, 0], ec, 1);
+      const i2 = g.vert(pb[0] + da[0], pb[1] + da[1], pb[2] + da[2], 0, 0, 1, [0, 0, 0], [0, 0, 0], 1), i3 = g.vert(pa[0] + da[0], pa[1] + da[1], pa[2] + da[2], 0, 0, 1, [0, 0, 0], [0, 0, 0], 1);
+      g.idx.push(i0, i1, i2, i0, i2, i3);
+    };
     for (let kk = 0; kk < NS; kk++) {
       const [xa, za] = scrPt(-1 + (2 * kk) / NS), [xb, zb2] = scrPt(-1 + (2 * (kk + 1)) / NS);
       band([xa, sTop, za + 0.05], [xb, sTop, zb2 + 0.05], [0, off, 0]);
       band([xa, sc.bottom, za + 0.05], [xb, sc.bottom, zb2 + 0.05], [0, -Math.min(off, sc.bottom - 0.05), 0]);
+      // a thin hot rim right at the picture edge, and the picture's light pooling on the stage below it
+      edge([xa, sTop, za + 0.04], [xb, sTop, zb2 + 0.04], [0, 0.07, 0]);
+      edge([xa, sc.bottom, za + 0.04], [xb, sc.bottom, zb2 + 0.04], [0, -0.07, 0]);
+      band([xa, stageH + 0.008, za + 0.06], [xb, stageH + 0.008, zb2 + 0.06], [0, 0, Math.max(0.3, zStage - za - 0.06)]);
     }
     for (const s of [-1, 1]) {
       const [xe, ze] = scrPt(s);
       band([xe, sc.bottom, ze + 0.05], [xe, sTop, ze + 0.05], [s * off, 0, 0]);
+      edge([xe, sc.bottom, ze + 0.04], [xe, sTop, ze + 0.04], [s * 0.07, 0, 0]);
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3));

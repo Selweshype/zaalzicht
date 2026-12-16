@@ -108,3 +108,9 @@
 @media (max-width:640px){.fv-long{display:none}.fv-short{display:inline}.fv-swap span{display:none}.fv-swap{padding:0 9px}}
 .fv-pill .fv-primary span{color:inherit;font:inherit;opacity:1}
 @media (max-width:640px){.fv-pill .fv-primary{flex-shrink:0;white-space:nowrap;gap:6px}.fv-pill .fv-primary svg{width:15px;height:15px;flex-shrink:0}.fv-pill .fv-seat{flex:0 1 auto;min-width:0}}
+
+/* round 9: one compact caption zone with air between caption and pill */
+.fv-dock{gap:9px}
+.fv-info{color:var(--ink);padding:5px 12px;border-radius:999px;background:rgba(8,7,11,.62);box-shadow:0 0 18px 6px rgba(8,7,11,.4);text-shadow:none}
+.fv-info .fv-meta{color:var(--ink-2)}
+@media (max-width:640px){.fv-dock{gap:8px}}
