@@ -1,665 +1,635 @@
-// Neonregen: Amsterdam, 2091. A rain-soaked canal at night, seen over the shoulder of a figure
-// with a lit umbrella. Neon blade signs on the canal houses, a lit three-arch bridge, megatowers
-// in the haze, reflections in the canal and in the wet cobbles.
+// Neonregen: Amsterdam, 2091. A long rain-soaked canal seen down its length into a neon-hazed
+// horizon: gabled canal houses receding into fog on both sides, a lit three-arch bridge in the
+// mid-distance, megatowers in a magenta and teal sky, a small figure with an umbrella on the quay.
+// Painted as a dense matte painting: perspective facades with texture and lit windows, layered fog,
+// a darkened blurred mirror of the whole scene in the water.
 import {
-  G, H, W, Pt, SANS, Rng,
-  addGlow, blurred, canvas, cloudTexture, ctx, fillPoly, finish, glowLayer, linG, litByScene, makeRng,
-  mix, poly, radG, rgba, ripple, smearV, smoothPath, spot, bloom,
+  G, H, W, Pt, SANS, Rng, RGB,
+  addGlow, blurred, bloom, canvas, cloudTexture, ctx, glowLayer, GlowLayer, linG, makeRng,
+  mix, poly, radG, rgb, rgba, ripple, smoothPath, spot, tintMask,
 } from './kit';
-import { Cam, House, gableProfile, proj, quadX, quadZ, Gable } from './persp';
 
-const XF = 18;      // facade plane |X|
-const XQ = 11;      // quay edge |X|
-const ST = 1.4;     // street height above water
-const ZB = 45;      // bridge front face
-const ZB1 = 52;     // bridge back face
+const F = 1100;       // focal length (px)
+const VX = 1000;      // vanishing point
+const VY = 360;
+const E = 7;          // eye height above the water
+const ST = 1.8;       // street height above the water
+const XF = 16;        // facade plane |X|
+const XQ = 10;        // quay wall |X|
+const ZB = 95;        // bridge front face
+const ZFAR = 380;
 
-// distance haze: deep violet up close, warm magenta-pink toward the horizon glow
-const fogAt = (Z: number): [string, number] => [mix('#2a1846', '#a8408a', Math.min(1, Math.max(0, (Z - 18) / 260))), Math.min(0.94, 1 - Math.exp(-(Z - 6) / 78))];
-const WIN = ['#ffb468', '#ffd7a0', '#5ff0e0', '#ff5fae', '#8fb0ff'];
+const pj = (X: number, Y: number, z: number, m: number): Pt => [VX + (X * F) / z, VY + ((E - (m > 0 ? Y : -0.62 * Y)) * F) / z];
+const fogT = (z: number): number => Math.min(0.95, 1 - Math.exp(-(z - 8) / 95));
+const fogCol = (z: number): string => { const k = Math.min(1, Math.max(0, (z - 14) / 330)); return k < 0.4 ? mix('#2d1b4e', '#3c52a8', k / 0.4) : mix('#3c52a8', '#e47cbc', (k - 0.4) / 0.6); };
+const WIN = ['#ffb468', '#ffd7a0', '#ffc27a', '#5ff0e0', '#ff5fae', '#9ab4ff', '#ffe0b8'].map(rgb);
+const col = (c: RGB, a: number): string => `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
+const NEON = ['#ff4fa8', '#3ff0e0', '#ffb03a', '#9a6bff', '#ff6a5a'];
+const WORDS = ['BAR', 'HOTEL', 'RAMEN', 'KINO', 'CAFE', 'DISCO', 'SAKE', 'NOODLE', '24H'];
+const BRICK = ['#4f2c3c', '#3d3350', '#5e3544', '#2f3d58', '#4d3b36', '#40304a', '#58404a', '#35404e'];
 
-interface Item { z: number; draw: (g: G, cam: Cam, glow: G | null) => void }
-interface Sign { side: -1 | 1; z: number; h0: number; h1: number; text: string; color: string; core: string }
+type Draw = (g: G, gl: G, m: number) => void;
+interface Item { z: number; draw: Draw }
+interface House {
+  s: number; z0: number; dz: number; h: number; base: string; prof: Pt[]; cols: number; floors: number;
+  lit: number; sign: number; balc: number; bright: number; seed: number;
+}
+
+const PROFILES: Pt[][] = [
+  [[0, 0], [0, 0.3], [1, 0.3], [1, 0]],
+  [[0, 0], [0, 0.6], [0.18, 0.6], [0.18, 1.2], [0.34, 1.2], [0.34, 1.9], [0.66, 1.9], [0.66, 1.2], [0.82, 1.2], [0.82, 0.6], [1, 0.6], [1, 0]],
+  [[0, 0], [0, 0.5], [0.22, 0.5], [0.3, 1.6], [0.36, 2.6], [0.64, 2.6], [0.7, 1.6], [0.78, 0.5], [1, 0.5], [1, 0]],
+  [[0, 0], [0, 0.4], [0.5, 2.4], [1, 0.4], [1, 0]],
+  Array.from({ length: 13 }, (_, i): Pt => { const t = i / 12; return [t, 0.4 + 2.2 * Math.pow(Math.sin(Math.PI * t), 0.9)]; }),
+];
+
+function brickTile(R: Rng): HTMLCanvasElement {
+  const c = canvas(128, 64);
+  const g = ctx(c);
+  for (let row = 0; row < 16; row++) {
+    for (let k = -1; k < 8; k++) {
+      const x = k * 16 + (row % 2) * 8;
+      const r = R();
+      g.fillStyle = r < 0.2 ? `rgba(255,190,220,${R.r(0.05, 0.13)})` : r < 0.35 ? `rgba(120,200,255,${R.r(0.03, 0.08)})` : `rgba(0,0,0,${R.r(0.12, 0.38)})`;
+      g.fillRect(x + 1, row * 4 + 1, 14, 3);
+    }
+  }
+  return c;
+}
 
 export function paintNeonregen(out: HTMLCanvasElement): void {
-  const R = makeRng('neonregen-2091');
+  const R = makeRng('neonregen-matte');
   const g = ctx(out);
-  const base: Cam = { vx: 900, vy: 386, f: 1500, eye: 3.0, cx: -11.5, mirror: false };
-  const camN: Cam = { ...base };
-  const camW: Cam = { ...base, mirror: true, hm: 0 };
-  const camS: Cam = { ...base, mirror: true, hm: ST };
-  const { vx, vy } = base;
 
-  // ---------------------------------------------------------------- sky
-  const sky = canvas();
+  // ------------------------------------------------------------------ textures
+  const brickPat = g.createPattern(brickTile(R), 'repeat')!;
+  const mottle = tintMask(cloudTexture(31, 512, 512, { contrast: 1.7 }), '#07040f');
+  const mottlePat = g.createPattern(mottle, 'repeat')!;
+
+  // ------------------------------------------------------------------ sky
+  const sky = canvas(W / 2, (VY + 4) / 2);
   const sg = ctx(sky);
-  sg.fillStyle = linG(sg, 0, 0, 0, H, [
-    [0, '#04070f'], [0.18, '#0d0c22'], [0.32, '#27164a'], [0.4, '#6a2468'], [vy / H, '#d2468f'], [vy / H + 0.04, '#e06aa6'], [1, '#e06aa6'],
+  sg.scale(0.5, 0.5);
+  sg.fillStyle = linG(sg, 0, 0, 0, VY + 2, [
+    [0, '#0a0e2e'], [0.2, '#1a1a5a'], [0.42, '#41206e'], [0.65, '#8a2c88'], [0.86, '#e0529e'], [1, '#ffb0d8'],
   ]);
-  sg.fillRect(0, 0, W, H);
-  // the city glow behind the bridge, and a teal wash from the hologram
-  spot(sg, 1260, vy - 30, 900, '#ff3d9a', 0.55, 0.42);
-  spot(sg, 1200, vy - 8, 460, '#ffd2e8', 0.5, 0.34);
-  spot(sg, 1560, 150, 520, '#1fd1c1', 0.32, 0.7);
-  // low clouds: dark tops, pink undersides
-  const cl = cloudTexture(77, W, Math.round(H * 0.55), { contrast: 2.6, stretch: 0.55 });
+  sg.fillRect(0, 0, W, VY + 2);
+  sg.fillStyle = '#ffb0d8';
+  sg.fillRect(0, VY + 1, W, 4);
+  spot(sg, 760, 130, 640, '#22d6c4', 0.75, 0.7);
+  spot(sg, 1330, 200, 520, '#2a8cff', 0.35, 0.7);
+  spot(sg, 1560, 140, 700, '#ff3d9a', 0.45, 0.6);
+  spot(sg, 1000, 50, 520, '#3a5cff', 0.25, 0.6);
+  spot(sg, VX, VY - 4, 980, '#ff6cb8', 0.8, 0.5);
+  spot(sg, VX, VY - 6, 420, '#fff0f6', 0.95, 0.55);
+  // clouds
+  const cl = cloudTexture(77, W / 2, Math.round(VY * 0.45), { contrast: 2.3, stretch: 0.5 });
   const cg = ctx(cl);
   cg.globalCompositeOperation = 'source-in';
-  cg.fillStyle = linG(cg, 0, 0, 0, cl.height, [[0, '#05060e'], [0.5, '#1b1032'], [1, '#7a2a6e']]);
+  cg.fillStyle = linG(cg, 0, 0, 0, cl.height, [[0, '#120c36'], [0.55, '#4a1e6e'], [1, '#e05aa8']]);
   cg.fillRect(0, 0, W, cl.height);
-  sg.globalAlpha = 0.85;
-  sg.drawImage(cl, 0, -20);
+  sg.globalAlpha = 0.6;
+  sg.drawImage(cl, 0, 6, W, VY * 0.9);
   sg.globalAlpha = 1;
-  // megatowers in the haze: drawn on their own layer, softened, so the far city is low-contrast
-  const tl = canvas(W / 2, H / 2);
+  // megatowers, softened so the far city stays low-contrast
+  const tl = canvas(W / 2, VY / 2 + 4);
   const tg = ctx(tl);
   tg.scale(0.5, 0.5);
-  const towers: Array<[number, number, number, number]> = [[930, 70, 200, 0.55], [1010, 56, 120, 0.5], [1110, 90, 60, 0.6], [1240, 70, 170, 0.7], [1395, 118, 30, 0.8], [1545, 150, 95, 0.95], [1720, 80, 140, 0.8], [1830, 120, 210, 0.9], [1960, 110, 150, 0.6]];
-  for (const [tx, tw, top, k] of towers) {
-    tg.fillStyle = linG(tg, 0, top, 0, vy, [[0, `rgba(44,24,72,${0.0})`], [0.12, `rgba(44,24,72,${0.7 * k})`], [0.6, `rgba(70,30,92,${k})`], [1, `rgba(150,52,126,${k})`]]);
-    tg.fillRect(tx - tw / 2, top, tw, vy - top + 4);
-    tg.fillRect(tx - tw * 0.32, top - 60, tw * 0.64, 70);
-    tg.fillStyle = linG(tg, tx - tw / 2, 0, tx + tw / 2, 0, [[0, 'rgba(255,90,170,0.0)'], [0.85, 'rgba(255,90,170,0)'], [1, `rgba(255,120,190,${0.3 * k})`]]);
-    tg.fillRect(tx - tw / 2, top, tw, vy - top);
-    for (let y = top + 14; y < vy - 6; y += R.r(14, 26)) {
-      if (R.chance(0.5)) continue;
-      tg.fillStyle = rgba(R.pick(WIN), R.r(0.1, 0.28) * k);
-      const x = tx - tw / 2 + R.r(4, tw - 14);
-      tg.fillRect(x, y, R.r(5, 12), 6);
-    }
-  }
-  sg.drawImage(blurred(tl, 1, 1.4), 0, 0, W, H);
-  for (const [tx, , top] of towers) spot(sg, tx, top - 128, 14, '#ff2a2a', 0.45);
-  // giant hologram billboard on the tallest tower, soft and glowing
-  const hx = 1545, hy0 = 92, hy1 = 300;
-  spot(sg, hx, (hy0 + hy1) / 2, 260, '#1fd1c1', 0.35, 1.1);
-  sg.fillStyle = linG(sg, 0, hy0, 0, hy1, [[0, 'rgba(31,209,193,0.5)'], [1, 'rgba(31,209,193,0.18)']]);
-  sg.fillRect(hx - 46, hy0, 92, hy1 - hy0);
-  sg.save();
-  sg.font = `800 30px ${SANS}`;
-  sg.textAlign = 'center';
-  sg.fillStyle = 'rgba(220,255,250,0.9)';
-  'ONTHOUD'.split('').forEach((ch, i) => sg.fillText(ch, hx, hy0 + 34 + i * 28.5));
-  sg.restore();
-  // flying traffic: soft lights only
-  for (let i = 0; i < 9; i++) {
-    const x = R.r(960, 1900), y = R.r(120, 330);
-    spot(sg, x, y, R.r(6, 12), R.chance(0.5) ? '#ffe0f0' : '#ff5a5a', 0.7);
-  }
-  // haze over the towers
-  sg.fillStyle = linG(sg, 0, 0, 0, vy, [[0, 'rgba(20,12,40,0)'], [0.55, 'rgba(120,40,110,0.18)'], [1, 'rgba(230,110,170,0.55)']]);
-  sg.fillRect(0, 0, W, vy);
-  // ---------------------------------------------------------------- the world
-  const items: Item[] = [];
-  const houses: House[] = [];
-  const signs: Sign[] = [
-    { side: -1, z: 17.5, h0: 5.2, h1: 15, text: 'HOTEL', color: '#ff3d9a', core: '#ffd1e6' },
-    { side: -1, z: 29, h0: 4.8, h1: 10.5, text: 'KOFFIE', color: '#1fd1c1', core: '#d8fffb' },
-    { side: -1, z: 52, h0: 4.6, h1: 15.5, text: 'GEHEUGEN', color: '#ff3d9a', core: '#ffe0ef' },
-    { side: -1, z: 84, h0: 5, h1: 11, text: 'BAR', color: '#ffb02e', core: '#fff0c8' },
-    { side: -1, z: 130, h0: 5, h1: 13, text: 'APOTHEEK', color: '#1fd1c1', core: '#d8fffb' },
-    { side: 1, z: 64, h0: 4.8, h1: 13, text: 'KAMERS', color: '#1fd1c1', core: '#d8fffb' },
-    { side: 1, z: 96, h0: 5, h1: 12, text: 'NACHT', color: '#ff3d9a', core: '#ffd1e6' },
-    { side: 1, z: 150, h0: 5, h1: 11, text: 'RAMEN', color: '#ffb02e', core: '#fff0c8' },
-    { side: 1, z: 220, h0: 5, h1: 12, text: 'HOTEL', color: '#ff3d9a', core: '#ffd1e6' },
+  const towers: Array<[number, number, number, number]> = [
+    [330, 80, 215, 0.5], [430, 60, 250, 0.45], [560, 70, 150, 0.6], [640, 54, 90, 0.55], [720, 92, 190, 0.7], [790, 58, 50, 0.6],
+    [860, 100, 130, 0.8], [940, 46, 24, 0.7], [1090, 62, 70, 0.8], [1170, 110, 150, 0.85], [1240, 48, 36, 0.7], [1320, 92, 105, 0.8],
+    [1400, 60, 195, 0.7], [1480, 82, 130, 0.65], [1570, 50, 225, 0.55], [1660, 70, 190, 0.5], [1760, 90, 235, 0.45],
   ];
-  const gables: Gable[] = ['step', 'neck', 'bell', 'spout', 'cornice', 'neck', 'bell', 'block', 'step'];
-  const cols = ['#0c1220', '#130f1c', '#0b1519', '#18111c', '#0f1726', '#1a1214'];
-  for (const side of [-1, 1] as const) {
-    let z = side === -1 ? 4 : ZB1 + 0.5;
-    while (z < 430) {
-      if (side === -1 && z > ZB - 4 && z < ZB1 + 0.5) { z = ZB1 + 0.5; continue; }
-      const wd = R.r(5.4, 9.2);
-      const floors = R.i(4, 5);
-      const he = ST + 0.8 + floors * R.r(2.9, 3.3);
-      const cc = wd > 7.4 ? 3 : 2;
-      const lit = Array.from({ length: floors * cc }, () => (R.chance(z < 60 ? 0.34 : 0.42) ? 1 + Math.min(4, Math.floor(Math.pow(R(), 1.3) * 5)) : 0));
-      houses.push({ side, z0: z, wd, base: ST, he, hg: R.r(3.6, 6.4), gable: R.pick(gables), color: R.pick(cols), lit, floors, cols: cc });
-      z += wd + (R.chance(0.06) ? R.r(1, 3) : 0.04);
+  for (const [tx, tw, top, k] of towers) {
+    tg.fillStyle = linG(tg, 0, top, 0, VY, [[0, 'rgba(40,24,100,0)'], [0.1, `rgba(40,24,100,${0.95 * k})`], [0.6, `rgba(90,40,130,${k})`], [1, `rgba(220,90,170,${k})`]]);
+    const tw2 = tw * 0.5;
+    tg.fillRect(tx - tw2 / 2, top, tw2, VY - top + 4);
+    tg.fillRect(tx - tw2 * 0.18, top - 26, tw2 * 0.36, 28);
+    if (R() < 0.5) spot(tg, tx, top, 14, '#ff4060', 0.7);
+  }
+  sg.save();
+  sg.filter = 'blur(1.4px)';
+  sg.drawImage(tl, 0, 0, W, VY + 8);
+  sg.restore();
+  spot(sg, VX, VY - 8, 640, '#ff8cc8', 0.55, 0.4);
+
+  // ------------------------------------------------------------------ world items
+  const items: Item[] = [];
+
+  // houses
+  const houses: House[] = [];
+  for (const s of [-1, 1]) {
+    let z = 8 + R.r(0, 3);
+    while (z < ZFAR) {
+      const dz = 5 + 0.03 * z + R.r(-0.6, 1.4);
+      const near = z < 130;
+      houses.push({
+        s, z0: z, dz, h: R.r(11, 19), base: R.pick(BRICK), prof: R.pick(PROFILES),
+        cols: Math.max(2, Math.round(dz / 2.1)), floors: 0, lit: R.r(0.35, 0.75), sign: (houses.length + (s > 0 ? 1 : 0)) % (near ? 3 : 5) === 0 ? 1 : 0,
+        balc: R() < 0.35 ? 1 : 0, bright: R.r(0.8, 1.15), seed: Math.floor(R() * 1e6),
+      });
+      houses[houses.length - 1].floors = Math.floor((houses[houses.length - 1].h - ST - 1.2) / 3.1);
+      z += dz;
     }
   }
-  for (const hs of houses) {
-    items.push({ z: hs.z0 + hs.wd, draw: (gg, cam, gl) => drawHouse2(gg, cam, hs, gl, R) });
-  }
-  // shopfronts on the left, ground floor, bright
-  const shops: Array<[number, number, string, string]> = [[23, 6.5, '#ffb468', '#ff8a3a'], [33.5, 7, '#c8fff7', '#1fd1c1'], [41, 3.6, '#ff8cc6', '#ff3d9a'], [62, 6, '#ffd7a0', '#ff9b50']];
-  for (const [z0, wd, c1, c2] of shops) {
-    items.push({ z: z0 + wd - 0.01, draw: (gg, cam, gl) => {
-      const X = -XF;
-      const q: Pt[] = [proj(cam, X, ST + 0.25, z0 + 0.3), proj(cam, X, ST + 2.7, z0 + 0.3), proj(cam, X, ST + 2.7, z0 + wd - 0.3), proj(cam, X, ST + 0.25, z0 + wd - 0.3)];
-      const [fog, ft] = fogAt(z0);
-      const a = cam.mirror ? 0.75 : 1;
-      poly(gg, q);
-      const top = Math.min(q[1][1], q[2][1]), bot = Math.max(q[0][1], q[3][1]);
-      gg.fillStyle = linG(gg, 0, top, 0, bot, [[0, rgba(mix(mix(c1, '#3a1a30', 0.3), fog, ft * 0.5), a)], [1, rgba(mix(mix(c2, '#2a1020', 0.25), fog, ft * 0.5), a)]]);
-      gg.fill();
-      // mullions and a silhouette or two inside
-      gg.strokeStyle = 'rgba(10,8,16,0.55)';
-      gg.lineWidth = Math.max(1, 1500 * 0.1 / z0);
-      for (let k = 1; k < 4; k++) {
-        const u = z0 + 0.3 + ((wd - 0.6) * k) / 4;
-        const p0 = proj(cam, X, ST + 0.25, u), p1 = proj(cam, X, ST + 2.7, u);
-        gg.beginPath(); gg.moveTo(p0[0], p0[1]); gg.lineTo(p1[0], p1[1]); gg.stroke();
+  const signWords: string[] = [];
+  const drawHouse = (h: House): Draw => (g2, gl, m) => {
+    const { s, z0, dz } = h;
+    if (m < 0 && z0 < 24) return;
+    const zc = z0 + dz / 2;
+    const sc = F / zc;
+    const t = fogT(zc);
+    const fc = fogCol(zc);
+    const P = (u: number, v: number): Pt => pj(s * XF, v, z0 + u * dz, m);
+    const top = mix(mix(h.base, '#0a0818', 0.55), fc, t);
+    const bot = mix(mix(h.base, '#b04888', 0.22), fc, t * 0.92);
+    const pts: Pt[] = [P(0, ST)];
+    for (const [u, v] of h.prof) pts.push(P(u, h.h + v));
+    pts.push(P(1, ST));
+    const yTop = P(0.5, h.h + 1)[1], yBot = P(0.5, ST)[1];
+    g2.fillStyle = linG(g2, 0, yTop, 0, yBot, [[0, top], [1, bot]]);
+    poly(g2, pts);
+    g2.fill();
+    if (sc > 16 && m === 1) {
+      let bx0 = 1e9, bx1 = -1e9, by0 = 1e9, by1 = -1e9;
+      for (const p of pts) { bx0 = Math.min(bx0, p[0]); bx1 = Math.max(bx1, p[0]); by0 = Math.min(by0, p[1]); by1 = Math.max(by1, p[1]); }
+      bx0 = Math.max(0, bx0); by0 = Math.max(0, by0); bx1 = Math.min(W, bx1); by1 = Math.min(H, by1);
+      g2.save();
+      poly(g2, pts);
+      g2.clip();
+      brickPat.setTransform(new DOMMatrix().scale(sc / 128));
+      g2.fillStyle = brickPat;
+      g2.globalAlpha = 0.75 * (1 - t);
+      g2.fillRect(bx0, by0, bx1 - bx0, by1 - by0);
+      g2.restore();
+      // string courses between the floors
+      g2.fillStyle = rgba('#06030e', 0.2 * (1 - t));
+      for (let f = 1; f <= h.floors + 1; f++) {
+        const v = ST + 0.2 + f * 3.0 - 0.1;
+        poly(g2, [P(0, v), P(1, v), P(1, v + 0.28), P(0, v + 0.28)]);
+        g2.fill();
       }
-      // fascia sign band
-      const band: Pt[] = [proj(cam, X, ST + 2.85, z0 + 0.3), proj(cam, X, ST + 3.3, z0 + 0.3), proj(cam, X, ST + 3.3, z0 + wd - 0.3), proj(cam, X, ST + 2.85, z0 + wd - 0.3)];
-      fillPoly(gg, band, rgba(c2, 0.75 * a));
-      if (gl) {
-        poly(gl, q); gl.fillStyle = rgba(c2, cam.mirror ? 0.2 : 0.14); gl.fill(); poly(gl, band); gl.fill();
-        const mx = (q[0][0] + q[2][0]) / 2, my = (q[0][1] + q[2][1]) / 2;
-        spot(gl, mx, my, (bot - top) * 1.1, c2, cam.mirror ? 0.1 : 0.16, 0.8);
+    }
+    if (m === 1) {
+    // cornice band under the roofline
+    const cb: Pt[] = [P(0, h.h - 0.5), P(1, h.h - 0.5), P(1, h.h), P(0, h.h)];
+    g2.fillStyle = rgba(mix('#e8a0c8', fc, t), 0.18);
+    poly(g2, cb);
+    g2.fill();
+    }
+    // windows
+    const rr = makeRng(h.seed);
+    const wa = 1 - 0.8 * t;
+    const wu = 0.5 / dz;
+    for (let f = 0; f <= h.floors; f++) {
+      const v0 = ST + 0.9 + f * 3.0;
+      const shop = f === 0;
+      const cols = shop ? Math.max(1, h.cols - 1) : h.cols;
+      const wuu = shop ? wu * 1.5 : wu;
+      const hh = shop ? 2.1 : 1.7;
+      for (let c = 0; c < cols; c++) {
+        const uc = (c + 0.5) / cols;
+        const lit = rr() < (shop ? 0.8 : h.lit);
+        const wr = rr();
+        const wc = WIN[wr < 0.5 ? Math.floor(rr() * 3) : wr < 0.75 ? 3 + (rr() < 0.5 ? 0 : 2) : wr < 0.9 ? 4 : 6];
+        const inten = (0.45 + rr() * 0.55) * h.bright;
+        const half = Math.min(wuu, 0.4 / cols);
+        const q = [P(uc - half, v0), P(uc + half, v0), P(uc + half, v0 + hh), P(uc - half, v0 + hh)];
+        if (sc > 30 && m === 1) {
+          const e = 0.1 / dz;
+          g2.fillStyle = rgba('#05030c', 0.5 * (1 - t));
+          poly(g2, [P(uc - half - e, v0 - 0.12), P(uc + half + e, v0 - 0.12), P(uc + half + e, v0 + hh + 0.12), P(uc - half - e, v0 + hh + 0.12)]);
+          g2.fill();
+        }
+        if (lit) {
+          g2.fillStyle = sc > 30 ? linG(g2, 0, q[3][1], 0, q[0][1], [[0, col(wc, Math.min(1, inten * 0.75) * wa)], [1, col(wc, Math.min(1, inten * 1.1) * wa)]]) : col(wc, Math.min(1, inten) * wa);
+          poly(g2, q);
+          g2.fill();
+          if (sc > 45 && m === 1) {
+            g2.fillStyle = rgba('#12081f', 0.55);
+            const mw = Math.max(2, 0.07 * sc);
+            g2.fillRect((q[0][0] + q[1][0]) / 2 - mw / 2, Math.min(q[2][1], q[3][1]), mw, Math.abs(q[0][1] - q[3][1]));
+          }
+          gl.fillStyle = col(wc, 0.55 * inten * wa);
+          gl.fillRect(Math.min(q[0][0], q[3][0]), Math.min(q[2][1], q[3][1]), Math.abs(q[1][0] - q[0][0]), Math.abs(q[0][1] - q[3][1]));
+          if (sc > 22 && m === 1 && rr() < 0.45) {
+            g2.fillStyle = rgba('#12081f', 0.4 * (1 - t));
+            poly(g2, [q[3], q[2], P(uc + half, v0 + hh * 0.62), P(uc - half, v0 + hh * 0.62)]);
+            g2.fill();
+          }
+        } else if (sc > 8 && m === 1) {
+          g2.fillStyle = rgba(mix('#1a1340', '#e060a0', 0.35 + 0.3 * rr()), (0.55 + 0.2 * rr()) * wa);
+          poly(g2, q);
+          g2.fill();
+        }
+        if (h.balc && f > 0 && f % 2 === 1 && sc > 14 && m === 1) {
+          g2.fillStyle = rgba('#0a0614', 0.65 * (1 - t));
+          poly(g2, [P(uc - half * 1.3, v0 - 0.55), P(uc + half * 1.3, v0 - 0.55), P(uc + half * 1.3, v0 + 0.35), P(uc - half * 1.3, v0 + 0.35)]);
+          g2.fill();
+          if (lit) {
+            g2.fillStyle = col(wc, 0.5 * inten * wa);
+            poly(g2, [P(uc - half * 1.3, v0 + 0.35), P(uc + half * 1.3, v0 + 0.35), P(uc + half * 1.3, v0 + 0.5), P(uc - half * 1.3, v0 + 0.5)]);
+            g2.fill();
+          }
+        }
       }
-    } });
+    }
+    // blade sign
+    if (h.sign && t < 0.8) {
+      const neon = NEON[h.seed % NEON.length];
+      const [sx, sy0] = pj(s * (XF - 0.9), ST + 6.5 + (h.seed % 3), z0 + 0.12 * dz, m);
+      const sy1 = pj(s * (XF - 0.9), ST + 3.4 + (h.seed % 3), z0 + 0.12 * dz, m)[1];
+      const sw = Math.max(2, 0.7 * sc);
+      const a = 1 - t;
+      g2.fillStyle = rgba(neon, 0.9 * a);
+      g2.fillRect(sx - sw / 2, Math.min(sy0, sy1), sw, Math.abs(sy1 - sy0));
+      gl.fillStyle = rgba(neon, 1.0 * a);
+      gl.fillRect(sx - sw / 2, Math.min(sy0, sy1), sw, Math.abs(sy1 - sy0));
+      if (m === 1 && sc > 22) {
+        const word = WORDS[h.seed % WORDS.length];
+        g2.font = `700 ${Math.round(sw * 0.8)}px ${SANS}`;
+        g2.textAlign = 'center';
+        g2.textBaseline = 'middle';
+        const step = Math.abs(sy1 - sy0) / (word.length + 0.5);
+        g2.fillStyle = rgba('#fff4f8', 0.95);
+        for (let i = 0; i < word.length; i++) g2.fillText(word[i], sx, Math.min(sy0, sy1) + step * (i + 0.8));
+      }
+    }
+  };
+  for (const h of houses) items.push({ z: h.z0 + h.dz / 2, draw: drawHouse(h) });
+  signWords.length = 0;
+
+  // lamps
+  for (const s of [-1, 1]) {
+    for (let z = 21 + (s > 0 ? 9 : 0); z < 330; z *= 1.42) {
+      items.push({
+        z, draw: (g2, gl, m) => {
+          const t = fogT(z), sc = F / z;
+          const [x, yb] = pj(s * 11, ST, z, m);
+          const [, yt] = pj(s * 11, ST + 4.4, z, m);
+          const pw = Math.max(1.6, 0.14 * sc);
+          g2.fillStyle = rgba(mix('#0c0818', fogCol(z), t), 0.95);
+          g2.fillRect(x - pw / 2, Math.min(yb, yt), pw, Math.abs(yb - yt));
+          const hr = Math.max(2.5, 0.32 * sc);
+          if (m === 1) {
+            spot(g2, x, yb, sc * 6, '#ffb070', 0.28 * (1 - t), 0.2);
+            spot(g2, x, yb + sc * 1.6, sc * 1.4, '#ffc890', 0.2 * (1 - t), 3.2);
+          }
+          spot(g2, x, yt, hr * 5, '#ffc890', 0.42 * (1 - t * 0.7));
+          g2.fillStyle = rgba('#fff0d8', 0.95 * (1 - t * 0.6));
+          g2.beginPath(); g2.arc(x, yt, hr, 0, 7); g2.fill();
+          gl.fillStyle = rgba('#ffc890', 0.9 * (1 - t * 0.6));
+          gl.beginPath(); gl.arc(x, yt, hr * 1.4, 0, 7); gl.fill();
+        },
+      });
+    }
   }
-  // blade signs: neon boxes sticking out of the facades, facing us
-  for (const s of signs) {
-    items.push({ z: s.z - 0.02, draw: (gg, cam, gl) => drawSign(gg, cam, s, gl) });
+
+  // trees
+  const trees: Array<[number, number]> = [[-1, 33], [1, 28], [-1, 52], [1, 66], [-1, 88], [1, 120], [-1, 150], [1, 190], [-1, 240]];
+  for (const [s, z] of trees) {
+    const seed = Math.floor(R() * 99999);
+    items.push({
+      z, draw: (g2, _gl, m) => {
+        const rr = makeRng(seed);
+        const t = fogT(z), sc = F / z;
+        const dark = mix('#0e1428', fogCol(z), t * 0.9);
+        const mid = mix('#2c5a6c', fogCol(z), t * 0.85);
+        const [x, yb] = pj(s * 13, ST, z, m);
+        const [, yk] = pj(s * 13, ST + 3.4, z, m);
+        const tw = Math.max(1.5, 0.35 * sc);
+        g2.fillStyle = dark;
+        g2.fillRect(x - tw / 2, Math.min(yb, yk), tw, Math.abs(yb - yk));
+        const cy = pj(s * 13, ST + 5.6, z, m)[1];
+        for (let i = 0; i < 16; i++) {
+          const ox = rr.r(-1.8, 1.8) * sc, oy = rr.r(-1.5, 1.2) * sc * m * -1, r = rr.r(0.6, 1.2) * sc;
+          g2.fillStyle = radG(g2, x + ox - r * 0.2, cy + oy - r * 0.25 * m, r, [[0, mid], [0.7, dark], [1, dark]]);
+          g2.beginPath(); g2.arc(x + ox, cy + oy, r, 0, 7); g2.fill();
+        }
+        if (m === 1 && sc > 18) {
+          for (let i = 0; i < 16; i++) spot(g2, x + rr.r(-2.2, 2.2) * sc, cy + rr.r(-1.8, 1.4) * sc, sc * 0.35, i % 2 ? '#ffb468' : '#ff7ac0', 0.5 * (1 - t));
+        }
+      },
+    });
   }
-  // bridge
-  items.push({ z: ZB + 0.01, draw: (gg, cam, gl) => drawBridge(gg, cam, gl) });
-  // quay walls (right side, the left one faces away from us) and street surfaces
-  items.push({ z: 600, draw: (gg, cam) => {
-    const P = (X: number, h: number, Z: number) => proj(cam, X, h, Z);
-    // right street + wall, behind and in front of the bridge as one long strip
-    const yh = P(XQ, ST, 600)[1], yb = P(XQ, ST, 8)[1];
-    const wallG = linG(gg, 0, yh, 0, yb, [[0, '#7a2f78'], [0.35, '#2a1838'], [1, '#0c0812']]);
-    fillPoly(gg, [P(XQ, 0, 8), P(XQ, ST, 8), P(XQ, ST, 600), P(XQ, 0, 600)], wallG);
-    fillPoly(gg, [P(XQ, ST, 8), P(XF, ST, 8), P(XF, ST, 600), P(XQ, ST, 600)], linG(gg, 0, yh, 0, yb, [[0, '#8a3484'], [0.3, '#3a2150'], [1, '#150e1e']]));
-  } });
-  // hazes between depth planes
-  for (const [hz, a] of [[320, 0.35], [170, 0.28], [95, 0.2]] as Array<[number, number]>) {
-    items.push({ z: hz, draw: (gg, cam) => {
-      const y = cam.mirror ? vy + 6 : vy - 6;
-      const h = 1500 * 12 / hz;
-      gg.fillStyle = linG(gg, 0, y - (cam.mirror ? -h : h), 0, y, [[0, 'rgba(210,80,150,0)'], [1, `rgba(220,95,160,${a})`]]);
-      if (cam.mirror) gg.fillRect(0, y, W, h); else gg.fillRect(0, y - h, W, h + 8);
-    } });
+
+  // moored boats
+  const boatCols = ['#1b1630', '#2a1a34', '#14243a', '#2d2230', '#20182e'];
+  const box = (g2: G, m: number, X0: number, X1: number, Y0: number, Y1: number, z0: number, z1: number, s: number, c: string, t: number, fc: string): void => {
+    const cs = mix(c, fc, t);
+    const inner = s < 0 ? X1 : X0;
+    g2.fillStyle = mix(cs, '#000010', 0.15);
+    poly(g2, [pj(inner, Y0, z0, m), pj(inner, Y0, z1, m), pj(inner, Y1, z1, m), pj(inner, Y1, z0, m)]);
+    g2.fill();
+    g2.fillStyle = cs;
+    poly(g2, [pj(X0, Y0, z0, m), pj(X1, Y0, z0, m), pj(X1, Y1, z0, m), pj(X0, Y1, z0, m)]);
+    g2.fill();
+    if (m === 1) {
+      g2.fillStyle = mix(cs, '#ffa0d0', 0.12);
+      poly(g2, [pj(X0, Y1, z0, m), pj(X1, Y1, z0, m), pj(X1, Y1, z1, m), pj(X0, Y1, z1, m)]);
+      g2.fill();
+    }
+  };
+  for (const s of [-1, 1]) {
+    let z = 30 + R.r(0, 8);
+    while (z < 200) {
+      const len = R.r(6, 10) * (0.8 + z / 200), z0 = z;
+      const seed = Math.floor(R() * 99999);
+      const cab = R() < 0.65;
+      const hullC = R.pick(boatCols);
+      const xc = R.r(7.2, 8.6);
+      items.push({
+        z: z0, draw: (g2, gl, m) => {
+          const rr = makeRng(seed);
+          const t = fogT(z0), fc = fogCol(z0), sc = F / z0;
+          const X0 = s * (xc - 1.15), X1 = s * (xc + 1.15);
+          const xa = Math.min(X0, X1), xb = Math.max(X0, X1);
+          box(g2, m, xa, xb, 0, 1.0, z0, z0 + len, s, hullC, t, fc);
+          if (cab) {
+            box(g2, m, xa + 0.3, xb - 0.3, 1.0, 2.5, z0 + len * 0.25, z0 + len * 0.8, s, mix(hullC, '#5a4070', 0.3), t, fc);
+            const inner = s < 0 ? xb - 0.3 : xa + 0.3;
+            for (let i = 0; i < 3; i++) {
+              const za = z0 + len * (0.32 + i * 0.16);
+              const wc = WIN[Math.floor(rr() * 3)];
+              const q = [pj(inner, 1.4, za, m), pj(inner, 1.4, za + len * 0.1, m), pj(inner, 2.2, za + len * 0.1, m), pj(inner, 2.2, za, m)];
+              g2.fillStyle = col(wc, (0.5 + rr() * 0.5) * (1 - t * 0.8));
+              poly(g2, q); g2.fill();
+              gl.fillStyle = col(wc, 0.5 * (1 - t * 0.8));
+              poly(gl, q); gl.fill();
+            }
+          }
+          const [lx, ly] = pj(s * xc, 1.9 + (cab ? 1.3 : 0), z0 + len * 0.1, m);
+          spot(g2, lx, ly, Math.max(3, sc * 1.2), rr() < 0.5 ? '#ffd0a0' : '#ff80c0', 0.8 * (1 - t));
+        },
+      });
+      z += len + R.r(1, 9);
+    }
   }
-  // classic street lamp on the quay
-  const lampZ = 24, lampX = -12.1;
-  items.push({ z: lampZ, draw: (gg, cam, gl) => {
-    const b = proj(cam, lampX, ST, lampZ), t = proj(cam, lampX, ST + 4.4, lampZ);
-    const s = cam.f / lampZ;
-    gg.strokeStyle = '#07060b';
-    gg.lineWidth = 0.13 * s;
-    gg.beginPath(); gg.moveTo(b[0], b[1]); gg.lineTo(t[0], t[1]); gg.stroke();
-    gg.lineWidth = 0.22 * s;
-    gg.beginPath(); gg.moveTo(b[0], b[1]); gg.lineTo(b[0], b[1] + (cam.mirror ? 0.5 : -0.5) * s); gg.stroke();
-    const lx = t[0], ly = t[1] + (cam.mirror ? -0.15 : 0.15) * s;
-    gg.fillStyle = cam.mirror ? 'rgba(255,214,160,0.7)' : '#ffe6c0';
-    gg.beginPath(); gg.ellipse(lx, ly + (cam.mirror ? -0.2 : 0.2) * s, 0.16 * s, 0.28 * s, 0, 0, Math.PI * 2); gg.fill();
-    gg.fillStyle = '#07060b';
-    gg.fillRect(lx - 0.22 * s, ly - (cam.mirror ? -0.08 : 0.08) * s - 0.04 * s, 0.44 * s, 0.08 * s);
-    if (gl) spot(gl, lx, ly + 0.2 * s, 0.9 * s, '#ffd29a', cam.mirror ? 0.5 : 1);
-  } });
-  // Amsterdammertjes along the quay edge
-  for (let z = 7; z < 44; z += 2.3) {
-    items.push({ z, draw: (gg, cam) => {
-      const b = proj(cam, -XQ - 0.35, ST, z), t = proj(cam, -XQ - 0.35, ST + 0.85, z);
-      const s = cam.f / z;
-      gg.fillStyle = cam.mirror ? '#0e0910' : '#1c0d10';
-      gg.fillRect(b[0] - 0.07 * s, Math.min(b[1], t[1]), 0.14 * s, Math.abs(t[1] - b[1]));
-      gg.fillStyle = 'rgba(255,90,170,0.35)';
-      gg.fillRect(b[0] - 0.07 * s, Math.min(b[1], t[1]), 0.03 * s, Math.abs(t[1] - b[1]));
-    } });
+
+  // bridge (own layer so the arches can be cut out)
+  const bl = canvas();
+  const blg = ctx(bl);
+  items.push({
+    z: ZB, draw: (g2, gl, m) => {
+      const t = fogT(ZB) * 0.7, fc = fogCol(ZB);
+      blg.clearRect(0, 0, W, H);
+      const b = blg;
+      const dz = 9;
+      const sc = F / ZB;
+      const body = mix('#34223e', fc, t);
+      b.fillStyle = linG(b, 0, pj(0, 4, ZB, m)[1], 0, pj(0, 0, ZB, m)[1], [[0, mix(body, '#10081c', 0.3)], [1, mix(body, '#a04a88', 0.2)]]);
+      poly(b, [pj(-18, 0, ZB, m), pj(18, 0, ZB, m), pj(18, 3.8, ZB, m), pj(-18, 3.8, ZB, m)]);
+      b.fill();
+      b.save();
+      poly(b, [pj(-18, 0, ZB, m), pj(18, 0, ZB, m), pj(18, 3.8, ZB, m), pj(-18, 3.8, ZB, m)]);
+      b.clip();
+      brickPat.setTransform(new DOMMatrix().scale(sc / 40));
+      b.fillStyle = brickPat; b.globalAlpha = 0.45; b.fillRect(0, 0, W, H);
+      b.restore();
+      if (m === 1) {
+        b.fillStyle = mix('#7a4a80', fc, t);
+        poly(b, [pj(-18, 3.8, ZB, m), pj(18, 3.8, ZB, m), pj(18, 3.8, ZB + dz, m), pj(-18, 3.8, ZB + dz, m)]);
+        b.fill();
+      }
+      b.globalCompositeOperation = 'destination-out';
+      for (const cx of [-10.5, 0, 10.5]) {
+        const arch: Pt[] = [];
+        for (let i = 0; i <= 16; i++) { const a = (i / 16) * Math.PI; arch.push(pj(cx + 4.4 * Math.cos(a), 2.3 * Math.sin(a), ZB, m)); }
+        poly(b, arch);
+        b.fill();
+      }
+      b.globalCompositeOperation = 'source-over';
+      // warm underlight on the arch edges and lamps along the parapet
+      for (const cx of [-10.5, 0, 10.5]) {
+        const [ax, ay] = pj(cx, 0.4, ZB, m);
+        spot(b, ax, ay, sc * 3.6, '#ffa860', 0.3 * (1 - t), 0.5);
+      }
+      for (let X = -17; X <= 17; X += 3.4) {
+        const [lx, ly] = pj(X, 4.3, ZB, m);
+        spot(b, lx, ly, sc * 1.3, '#ffd2a0', 0.8 * (1 - t * 0.6));
+        gl.fillStyle = rgba('#ffd2a0', 0.8 * (1 - t * 0.5));
+        gl.beginPath(); gl.arc(lx, ly, Math.max(1.5, sc * 0.3), 0, 7); gl.fill();
+      }
+      g2.drawImage(bl, 0, 0);
+    },
+  });
+
+  // fog veils between depth groups
+  const veil = (a: number): Draw => (g2) => {
+    spot(g2, VX, VY + 14, 1500, '#ec84c4', a, 0.42);
+    g2.fillStyle = linG(g2, 0, VY - 190, 0, VY + 150, [[0, rgba('#e070b8', 0)], [0.5, rgba('#f08cc8', a * 0.7)], [1, rgba('#e070b8', 0)]]);
+    g2.fillRect(0, VY - 190, W, 340);
+  };
+  for (const [z, a] of [[300, 0.32], [205, 0.24], [140, 0.16], [88, 0.08], [58, 0.04], [36, 0.02]] as Array<[number, number]>) items.push({ z, draw: veil(a) });
+
+  // the figure
+  const fig = canvas(260, 220);
+  {
+    const f = ctx(fig);
+    const s = 44, x0 = 90, yb = 185;
+    const Q = (mx: number, my: number): Pt => [x0 + mx * s, yb - my * s];
+    const body = '#0a0614';
+    // legs with a slight stride
+    const leg = (xh: number, xa: number, up: number) => {
+      f.fillStyle = '#0d0818';
+      poly(f, [Q(xh - 0.075, 0.68), Q(xh + 0.075, 0.68), Q(xa + 0.048, 0.08 + up), Q(xa - 0.048, 0.08 + up)]);
+      f.fill();
+      f.beginPath();
+      f.ellipse(x0 + xa * s + 1.5, yb - (0.035 + up) * s, 0.1 * s, 0.04 * s, 0, 0, 7);
+      f.fill();
+    };
+    leg(-0.07, -0.2, 0);
+    leg(0.07, 0.19, 0.045);
+    // coat
+    f.fillStyle = body;
+    smoothPath(f, [Q(-0.05, 1.52), Q(0.05, 1.52), Q(0.17, 1.47), Q(0.23, 1.35), Q(0.21, 1.15), Q(0.2, 0.95), Q(0.27, 0.68), Q(0.03, 0.6), Q(-0.27, 0.64), Q(-0.2, 0.95), Q(-0.21, 1.15), Q(-0.24, 1.35), Q(-0.17, 1.47)]);
+    f.fill();
+    // arm raised to the umbrella handle
+    poly(f, [Q(0.15, 1.43), Q(0.24, 1.38), Q(0.34, 1.68), Q(0.27, 1.76)]);
+    f.fill();
+    // head
+    f.beginPath(); f.ellipse(x0, yb - 1.62 * s, 0.085 * s, 0.105 * s, 0, 0, 7); f.fill();
+    // pole
+    f.fillRect(x0 + 0.3 * s, yb - 2.06 * s, 0.035 * s + 0.6, 0.45 * s);
+    // umbrella canopy with a faint backlit glow
+    const cx = x0 + 0.2 * s;
+    f.beginPath();
+    f.moveTo(cx - 0.62 * s, yb - 1.82 * s);
+    f.quadraticCurveTo(cx - 0.5 * s, yb - 2.1 * s, cx, yb - 2.14 * s);
+    f.quadraticCurveTo(cx + 0.5 * s, yb - 2.1 * s, cx + 0.62 * s, yb - 1.82 * s);
+    for (let i = 0; i < 5; i++) f.quadraticCurveTo(cx + (0.62 - (i + 0.5) * 0.248) * s, yb - 1.74 * s, cx + (0.62 - (i + 1) * 0.248) * s, yb - 1.82 * s);
+    f.closePath();
+    f.fillStyle = linG(f, 0, yb - 2.14 * s, 0, yb - 1.74 * s, [[0, '#4a2a6c'], [0.5, '#24103c'], [1, '#12081e']]);
+    f.fill();
+    // soft rim light from the horizon on the shoulders and canopy (no stroke)
+    f.globalCompositeOperation = 'source-atop';
+    f.fillStyle = linG(f, x0 - 0.7 * s, 0, x0 + 0.9 * s, 0, [[0, 'rgba(255,120,190,0.10)'], [0.35, 'rgba(255,120,190,0)'], [0.75, 'rgba(255,120,190,0)'], [1, 'rgba(255,150,210,0.32)']]);
+    f.fillRect(0, 0, 260, 220);
+    f.globalCompositeOperation = 'source-over';
   }
-  // the figure: big, on the left third, standing on the quay
-  const FZ = 6, FX = -12.3;
-  items.push({ z: FZ, draw: (gg, cam, gl) => { if (cam.mirror) drawFigure(gg, cam, FX, FZ, gl); } });
+  const figS = 44;
+  items.push({
+    z: 25, draw: (g2, _gl, m) => {
+      if (m !== 1) return;
+      const feetX = 503, feetY = VY + (E - ST) * figS;
+      spot(g2, feetX + 6, feetY - 42, 120, '#ffa0d0', 0.34, 1.0);
+      // wet street reflection: flipped, blurred, fading out
+      const rf = canvas(260, 220);
+      const rg = ctx(rf);
+      rg.save();
+      rg.translate(0, 185 * 2);
+      rg.scale(1, -1);
+      rg.drawImage(fig, 0, 0);
+      rg.restore();
+      rg.globalCompositeOperation = 'destination-in';
+      rg.fillStyle = linG(rg, 0, 185, 0, 185 + 95, [[0, 'rgba(0,0,0,0.55)'], [1, 'rgba(0,0,0,0)']]);
+      rg.fillRect(0, 0, 260, 220);
+      g2.save();
+      g2.filter = 'blur(1.8px)';
+      g2.drawImage(rf, feetX - 90, feetY - 185);
+      g2.filter = 'blur(0.6px)';
+      g2.drawImage(fig, feetX - 90, feetY - 185);
+      g2.restore();
+    },
+  });
 
   items.sort((a, b) => b.z - a.z);
-  // ---------------------------------------------------------------- water (mirror in h = 0)
-  const water = canvas(W / 2, H / 2);
-  const wg = ctx(water);
+
+  // ------------------------------------------------------------------ base ground (street, quay wall)
+  const bbox = (pts: Pt[]): [number, number, number, number] => {
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const p of pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+    return [Math.max(0, x0), Math.max(0, y0), Math.min(W, x1) - Math.max(0, x0), Math.min(H, y1) - Math.max(0, y0)];
+  };
+  const ground = (G2: G, m: number, mirrorOnly: boolean): void => {
+    for (const s of [-1, 1]) {
+      // wall face
+      const wall: Pt[] = [pj(s * XQ, 0, ZFAR, m), pj(s * XQ, 0, 5, m), pj(s * XQ, ST, 5, m), pj(s * XQ, ST, ZFAR, m)];
+      G2.fillStyle = linG(G2, 0, VY, 0, H, [[0, '#a84c8e'], [0.4, '#3c2848'], [1, '#2a1e3c']]);
+      poly(G2, wall); G2.fill();
+      if (mirrorOnly) continue;
+      // street surface
+      const st: Pt[] = [pj(s * XQ, ST, ZFAR, m), pj(s * XF, ST, ZFAR, m), pj(s * XF, ST, 5, m), pj(s * XQ, ST, 5, m)];
+      G2.fillStyle = linG(G2, 0, VY, 0, H, [[0, '#b050a0'], [0.1, '#6a3478'], [0.4, '#2a1d44'], [1, '#1c1232']]);
+      poly(G2, st); G2.fill();
+      G2.save();
+      poly(G2, st); G2.clip();
+      mottlePat.setTransform(new DOMMatrix().scale(1.6));
+      G2.fillStyle = mottlePat; G2.globalAlpha = 0.5;
+      G2.fillRect(...bbox(st));
+      // wet sheen toward the vanishing point
+      spot(G2, VX + s * 160, VY + 60, 700, '#ff8cc8', 0.4, 0.4);
+      G2.restore();
+      // quay-edge lip
+      G2.fillStyle = rgba('#ffb0dc', 0.16);
+      poly(G2, [pj(s * XQ, ST, ZFAR, m), pj(s * (XQ + 0.5), ST, ZFAR, m), pj(s * (XQ + 0.5), ST, 5, m), pj(s * XQ, ST, 5, m)]);
+      G2.fill();
+    }
+  };
+  const run = (G2: G, gl: G, m: number): void => {
+    for (const it of items) it.draw(G2, gl, m);
+  };
+
+  // ---- main frame: sky, ground
+  g.drawImage(sky, 0, 0, W, VY + 4);
+  ground(g, 1, false);
+
+  // ---- water: flipped sky + mirrored scene, blurred, rippled, darkened
+  const wc = canvas(W / 2, H / 2);
+  const wg = ctx(wc);
   wg.scale(0.5, 0.5);
-  wg.fillStyle = linG(wg, 0, vy, 0, H, [[0, '#5a2462'], [0.12, '#1c0f2e'], [1, '#07040e']]);
-  wg.fillRect(0, vy, W, H - vy);
+  wg.fillStyle = linG(wg, 0, VY, 0, H, [[0, '#c0589c'], [0.3, '#3a2262'], [1, '#1a1240']]);
+  wg.fillRect(0, VY, W, H - VY);
   wg.save();
-  wg.translate(0, 2 * vy);
+  wg.translate(0, 2 * VY);
   wg.scale(1, -1);
-  wg.drawImage(sky, 0, 0);
+  wg.globalAlpha = 0.75;
+  wg.drawImage(sky, 0, 0, W, VY + 4);
   wg.restore();
-  const wglow = glowLayer(0.25);
-  for (const it of items) it.draw(wg, camW, wglow.g);
-  addGlow(wg, wglow, [[10, 0.8], [40, 0.6]]);
-  wg.setTransform(1, 0, 0, 1, 0, 0);
-  smearV(water, 2.6, vy / 2);
-  ripple(water, vy / 2, (y) => 0.8 + Math.pow((y - vy / 2) / (H / 2 - vy / 2), 1.2) * 4.5, 4242, 3, 0.045);
-  {
-    // soften the mirror, then add soft glints and dark swells (no dashes)
-    const soft = blurred(water, 0.5, 2.4);
-    wg.clearRect(0, 0, water.width, water.height);
-    wg.drawImage(soft, 0, 0, water.width, water.height);
-    wg.scale(0.5, 0.5);
-    const wr = makeRng('nr-water');
-    for (let i = 0; i < 26; i++) {
-      const k = Math.pow(wr(), 1.3), y = vy + 10 + k * (H - vy - 10), x = wr.r(0, W);
-      spot(wg, x, y, wr.r(60, 200) * (0.5 + k), '#03010a', 0.3, 0.07 + 0.05 * k);
-    }
-    wg.save();
-    wg.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < 34; i++) {
-      const k = Math.pow(wr(), 1.2), y = vy + 8 + k * (H - vy - 10), x = wr.r(900, W);
-      spot(wg, x, y, wr.r(30, 110) * (0.6 + k * 1.2), wr.pick(['#ff3d9a', '#1fd1c1', '#ffb02e', '#ff5fae']), 0.26 + 0.24 * wr(), 0.09 + 0.04 * k);
-    }
-    wg.restore();
-    wg.scale(2, 2);
-  }
-  // water colour: deep, slightly teal, darker toward us
+  ground(wg, -1, true);
+  const glW: GlowLayer = glowLayer(0.25);
+  run(wg, glW.g, -1);
+  addGlow(wg, glW, [[14, 0.7]]);
+  // soften and break up
+  const soft = blurred(wc, 1, 1.5);
   wg.save();
-  wg.scale(0.5, 0.5);
-  wg.globalCompositeOperation = 'multiply';
-  wg.fillStyle = linG(wg, 0, vy, 0, H, [[0, '#f0e0f4'], [0.25, '#b0a0cc'], [1, '#5a6a8c']]);
-  wg.fillRect(0, vy, W, H - vy);
+  wg.setTransform(1, 0, 0, 1, 0, 0);
+  wg.clearRect(0, 0, wc.width, wc.height);
+  wg.drawImage(soft, 0, 0);
   wg.restore();
-  // ---------------------------------------------------------------- compose: sky, water, world
-  g.drawImage(sky, 0, 0);
+  ripple(wc, VY / 2, (y) => 0.6 + (y - VY / 2) * 0.022, 12, 3, 0.12);
+  wg.fillStyle = linG(wg, 0, VY, 0, H, [[0, rgba('#0a0620', 0.3)], [0.4, rgba('#0a0620', 0.45)], [1, rgba('#0a0620', 0.5)]]);
+  wg.fillRect(0, VY, W, H - VY);
+  // soft horizontal ripple highlights, denser and wider toward the viewer
+  wg.save();
+  wg.globalCompositeOperation = 'lighter';
+  const spr = (c: string): HTMLCanvasElement => {
+    const sp = canvas(128, 8);
+    const sx = ctx(sp);
+    sx.translate(64, 4);
+    sx.scale(1, 4 / 64);
+    sx.fillStyle = radG(sx, 0, 0, 64, [[0, rgba(c, 1)], [0.4, rgba(c, 0.4)], [1, rgba(c, 0)]]);
+    sx.fillRect(-64, -64, 128, 128);
+    return sp;
+  };
+  const sprs = [spr('#ff7ac0'), spr('#4de0d4')];
+  for (let i = 0; i < 150; i++) {
+    const y = VY + 6 + Math.pow(R(), 1.7) * (H - VY - 8);
+    const k = (y - VY) / (H - VY);
+    const hw = ((y - VY) / E) * XQ;
+    const x = VX + R.r(-1, 1) * hw * 0.95;
+    wg.globalAlpha = 0.28 + k * 0.4;
+    const w = 50 + k * 260, hh = 3 + k * 10;
+    wg.drawImage(sprs[i % 2], x - w / 2, y - hh / 2, w, hh);
+  }
+  wg.restore();
+  const clip = new Path2D();
+  const L: Pt[] = [], Rr: Pt[] = [];
+  for (const z of [ZFAR, 200, 60, 5]) { L.push(pj(-XQ, 0, z, 1)); Rr.push(pj(XQ, 0, z, 1)); }
+  [...L, ...Rr.reverse()].forEach((p, i) => (i ? clip.lineTo(p[0], p[1]) : clip.moveTo(p[0], p[1])));
+  clip.closePath();
   g.save();
-  g.beginPath(); g.rect(0, vy + 1, W, H); g.clip();
-  g.imageSmoothingQuality = 'high';
-  g.drawImage(water, 0, 0, W, H);
+  g.clip(clip);
+  g.drawImage(wc, 0, 0, W, H);
   g.restore();
 
-  // neon colour pooling on the canal, soft and patchy
-  {
-    const cr2 = makeRng('nr-pool');
-    g.save();
-    g.globalCompositeOperation = 'lighter';
-    g.beginPath(); g.rect(0, vy + 1, W, H); g.clip();
-    for (let i = 0; i < 40; i++) {
-      const y = vy + 14 + Math.pow(cr2(), 1.3) * (H - vy - 20), k = (y - vy) / (H - vy);
-      const x = cr2.r(950, W);
-      g.save();
-      g.translate(x, y); g.scale(1, 0.07 + 0.05 * k);
-      g.fillStyle = radG(g, 0, 0, cr2.r(60, 190) * (0.6 + k), [[0, rgba(cr2.pick(['#ff3d9a', '#1fd1c1', '#ffb02e', '#ff5fae']), 0.22)], [1, 'rgba(0,0,0,0)']]);
-      g.fillRect(-400, -400, 800, 800);
-      g.restore();
-    }
-    g.restore();
-  }
+  // ---- scene items, far to near
+  const glM: GlowLayer = glowLayer(0.25);
+  run(g, glM.g, 1);
+  addGlow(g, glM, [[8, 0.55], [32, 0.5]]);
 
-  const glow = glowLayer(0.25);
-  // street surface (left), then its puddle reflections
-  const streetQ = (cam: Cam): Pt[] => [proj(cam, -XF, ST, 2), proj(cam, -XQ, ST, 2), proj(cam, -XQ, ST, 700), proj(cam, -XF, ST, 700)];
-  fillPoly(g, streetQ(camN), linG(g, 0, vy, 0, H, [[0, '#8a3484'], [0.12, '#3a1f54'], [0.5, '#22143a'], [1, '#1a0f2c']]));
-  {
-    const refl = canvas(W / 2, H / 2);
-    const rg = ctx(refl);
-    rg.scale(0.5, 0.5);
-    const rglow = glowLayer(0.25);
-    for (const it of items) if (it.z < 90) it.draw(rg, camS, rglow.g);
-    addGlow(rg, rglow, [[12, 0.9], [36, 0.7]]);
-    rg.setTransform(1, 0, 0, 1, 0, 0);
-    smearV(refl, 2, vy / 2);
-    ripple(refl, vy / 2, (y) => 0.6 + ((y - vy / 2) / (H / 2 - vy / 2)) * 2.5, 77, 3, 0.04);
-    const reflS = blurred(refl, 0.5, 1.2);
-    const pm = cloudTexture(313, W / 2, H / 2, { contrast: 3.2, stretch: 0.35 });
-    const pg = ctx(pm);
-    pg.globalCompositeOperation = 'source-in';
-    pg.drawImage(reflS, 0, 0);
-    g.save();
-    poly(g, streetQ(camN));
-    g.clip();
-    g.globalAlpha = 0.34;
-    g.drawImage(reflS, 0, 0, W, H);
-    g.globalAlpha = 0.85;
-    g.drawImage(pm, 0, 0, W, H);
-    g.globalAlpha = 1;
-    // wet sheen toward the light, and soft pools of colour on the cobbles
-    g.globalCompositeOperation = 'lighter';
-    g.fillStyle = radG(g, 700, H, 900, [[0, 'rgba(140,50,110,0.32)'], [1, 'rgba(0,0,0,0)']]);
-    g.fillRect(0, vy, W, H - vy);
-    const cr = makeRng('cobbles');
-    for (let i = 0; i < 14; i++) {
-      const y = vy + 40 + Math.pow(cr(), 0.8) * (H - vy - 40), k = (y - vy) / (H - vy);
-      spot(g, cr.r(0, 1000), y, cr.r(80, 220) * (0.5 + k), cr.pick(['#ff3d9a', '#1fd1c1', '#ffb468']), 0.12, 0.1 + 0.05 * k);
-    }
-    g.restore();
+  // ---- atmosphere: light shafts from the horizon, rain mist
+  const sh = canvas(W / 4, H / 4);
+  const shg = ctx(sh);
+  shg.scale(0.25, 0.25);
+  for (const [ang, wd, a] of [[-0.9, 0.12, 0.2], [-0.5, 0.08, 0.16], [-0.15, 0.1, 0.18], [0.3, 0.07, 0.15], [0.7, 0.1, 0.18], [1.05, 0.12, 0.14]] as Array<[number, number, number]>) {
+    const ex = VX + Math.tan(ang) * 700, ey = -120;
+    shg.fillStyle = linG(shg, VX, VY - 30, ex, ey, [[0, rgba('#ffc8e8', a)], [1, rgba('#ff80c0', 0)]]);
+    poly(shg, [[VX - 10, VY - 30], [VX + 10, VY - 30], [ex + wd * 900, ey], [ex - wd * 900, ey]]);
+    shg.fill();
   }
-
-  // world, in three depth planes: far ones are soft, near ones crisp
-  const planes: Array<[number, number, number]> = [[500, 1e9, 0], [130, 500, 1.7], [0, 130, 0]];
-  for (const [z0, z1, bl] of planes) {
-    if (bl === 0) { for (const it of items) if (it.z >= z0 && it.z < z1) it.draw(g, camN, glow.g); continue; }
-    const lay = canvas(W / 2, H / 2);
-    const lg = ctx(lay);
-    lg.scale(0.5, 0.5);
-    for (const it of items) if (it.z >= z0 && it.z < z1) it.draw(lg, camN, glow.g);
-    g.drawImage(blurred(lay, 0.5, bl * 0.9), 0, 0, W, H);
-  }
-
-  // volumetric shafts: soft fans of light falling from the signs, lamp and hologram
-  {
-    const sh = glowLayer(0.25);
-    const fan = (x: number, y: number, len: number, spread: number, col: string, a: number, lean = 0) => {
-      const g2 = sh.g;
-      g2.fillStyle = linG(g2, 0, y, 0, y + len, [[0, rgba(col, a)], [1, rgba(col, 0)]]);
-      poly(g2, [[x - 6, y], [x + 6, y], [x + lean + spread, y + len], [x + lean - spread, y + len]]);
-      g2.fill();
-    };
-    const sg1 = quadZ(camN, 29, -XF, -(XF - 1.35), 4.8, 10.5), sg2 = quadZ(camN, 17.5, -XF, -(XF - 1.35), 5.2, 15);
-    const sg3 = quadZ(camN, 52, -XF, -(XF - 1.35), 4.6, 15.5);
-    fan((sg1[0][0] + sg1[2][0]) / 2, sg1[0][1], 520, 130, '#1fd1c1', 0.3, 40);
-    fan((sg2[0][0] + sg2[2][0]) / 2, sg2[0][1], 560, 190, '#ff3d9a', 0.26, 80);
-    fan((sg3[0][0] + sg3[2][0]) / 2, sg3[0][1], 330, 70, '#ff5fae', 0.4, 30);
-    const lt = proj(camN, lampX, ST + 4.25, lampZ);
-    fan(lt[0], lt[1], 380, 150, '#ffd29a', 0.35);
-    fan(hx, hy1, 130, 120, '#1fd1c1', 0.3);
-    addGlow(g, sh, [[26, 0.6]]);
-  }
-  // halos around the hottest lights
-  {
-    const lt = proj(camN, lampX, ST + 4.25, lampZ);
-    spot(glow.g, lt[0], lt[1], 110, '#ffd29a', 0.5);
-    spot(glow.g, 1560, 190, 300, '#1fd1c1', 0.18, 1.3);
-  }
-  addGlow(g, glow, [[3, 0.9], [8, 1.0], [26, 0.9], [90, 0.65], [220, 0.3]]);
-
-  // low mist hugging the canal and the street
-  {
-    g.save();
-    g.globalCompositeOperation = 'lighter';
-    g.fillStyle = linG(g, 0, vy - 40, 0, vy + 90, [[0, 'rgba(200,70,150,0)'], [0.5, 'rgba(225,95,165,0.3)'], [1, 'rgba(150,50,120,0)']]);
-    g.fillRect(0, vy - 40, W, 130);
-    g.restore();
-  }
-
-  drawFigure(g, camN, FX, FZ, null);
-
-  // ---------------------------------------------------------------- grade
-  finish(out, {
-    seed: 2091, bloom: 0.42, bloomPre: 'brightness(0.8) contrast(2.8)', bloomBlur: 44,
-    highlights: '#ff5fae', shadows: '#0f6f74', gradeAlpha: 0.3,
-    lift: '#010206', vignette: 0.8, vx: 950, vy: 420, grain: 0,
-  });
-  {
-    g.save();
-    g.filter = 'contrast(1.16) brightness(0.94) saturate(1.2)';
-    g.drawImage(out, 0, 0);
-    g.restore();
-  }
-}
-
-// ------------------------------------------------------------------------------------------
-/** Canal house: vertical-gradient facade, soft edge light, glowing windows. */
-function drawHouse2(g: G, c: Cam, hs: House, gl: G | null, rnd: Rng): void {
-  const X = hs.side * XF;
-  const zm = hs.z0 + hs.wd / 2;
-  const [fog, ft] = fogAt(zm);
-  const prof = gableProfile(hs.gable, hs.wd, hs.base, hs.he, hs.hg).map(([u, h]) => proj(c, X, h, hs.z0 + u));
-  const yB = proj(c, X, hs.base, zm)[1], yT = proj(c, X, hs.he + hs.hg * 0.5, zm)[1];
-  const body = mix(hs.color, fog, ft);
-  poly(g, prof);
-  g.fillStyle = zm > 140 && c.mirror ? body : linG(g, 0, yT, 0, yB, [[0, mix(body, '#05040a', 0.35 * (1 - ft))], [0.55, body], [1, mix(mix(body, '#7a2c78', 0.3), fog, ft * 0.5)]]);
-  g.fill();
-  if (!c.mirror) {
-    // neon bounce light along the near pilaster
-    const e = quadX(c, X, hs.z0, hs.z0 + 0.45, hs.base, hs.he);
-    poly(g, e);
-    g.fillStyle = linG(g, 0, yT, 0, yB, [[0, 'rgba(255,110,190,0)'], [1, rgba(mix('#ff6ab4', fog, ft), 0.3 * (1 - ft * 0.6))]]);
-    g.fill();
-  }
-  const fh = (hs.he - hs.base - 0.6) / hs.floors;
-  const far = zm > 260;
-  for (let fl = 0; fl < hs.floors; fl++) {
-    for (let k = 0; k < hs.cols; k++) {
-      const li = hs.lit[fl * hs.cols + k];
-      const uc = (hs.wd * (k + 0.5)) / hs.cols;
-      const ww = Math.min(1.15, (hs.wd / hs.cols) * 0.55);
-      const wh = fh * (fl === 0 ? 0.62 : 0.56);
-      const h0 = hs.base + 0.4 + fl * fh + fh * 0.18;
-      const q = quadX(c, X, hs.z0 + uc - ww / 2, hs.z0 + uc + ww / 2, h0, h0 + wh);
-      if (far && !li) continue;
-      if (li) {
-        const col = WIN[li - 1];
-        const a = c.mirror ? 0.55 : 0.92;
-        const ya = Math.min(q[0][1], q[1][1]), yb = Math.max(q[0][1], q[1][1]);
-        poly(g, q);
-        g.fillStyle = zm < 70 ? linG(g, 0, ya, 0, yb, [[0, rgba(mix(col, fog, ft * 0.7), a * 0.7)], [1, rgba(mix(col, '#fff4e0', 0.25), a)]]) : rgba(mix(col, fog, ft * 0.7), a * 0.85);
-        g.fill();
-        if (!far && !c.mirror && zm < 110) {
-          const m0 = proj(c, X, h0 + wh * 0.62, hs.z0 + uc - ww / 2), m1 = proj(c, X, h0 + wh * 0.62, hs.z0 + uc + ww / 2);
-          g.strokeStyle = rgba('#0a0d12', 0.35);
-          g.lineWidth = Math.max(0.6, (c.f * 0.06) / zm);
-          g.beginPath(); g.moveTo(m0[0], m0[1]); g.lineTo(m1[0], m1[1]); g.stroke();
-        }
-        if (gl) {
-          poly(gl, q); gl.fillStyle = rgba(col, (c.mirror ? 0.35 : 0.8) * (1 - ft * 0.6)); gl.fill();
-        }
-      } else {
-        poly(g, q);
-        g.fillStyle = rgba(fog, 0.14 + rnd() * 0.08);
-        g.fill();
-      }
-    }
-  }
-}
-
-function drawSign(g: G, cam: Cam, s: Sign, gl: G | null): void {
-  const X0 = s.side * XF, X1 = s.side * (XF - 1.35);
-  const q = quadZ(cam, s.z, X0, X1, s.h0, s.h1);
-  const xs = q.map((p) => p[0]), ys = q.map((p) => p[1]);
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const w = x1 - x0, h = y1 - y0;
-  if (x1 < -50 || x0 > W + 50) return;
-  const [fog, ft] = fogAt(s.z);
-  const fade = 1 - ft * 0.55;
-  // backing box with a gradient lit from the tube
-  g.fillStyle = linG(g, x0, 0, x1, 0, [[0, mix(mix('#0b0910', s.color, 0.25), fog, ft)], [0.5, mix(mix('#0b0910', s.color, 0.5), fog, ft)], [1, mix(mix('#0b0910', s.color, 0.2), fog, ft)]]);
-  g.fillRect(x0, y0, w, h);
-  g.strokeStyle = rgba(s.color, 0.95 * fade);
-  g.lineWidth = Math.max(1, w * 0.06);
-  g.strokeRect(x0 + w * 0.08, y0 + w * 0.08, w * 0.84, h - w * 0.16);
-  const n = s.text.length;
-  const step = (h - w * 0.3) / n;
-  const fs = Math.min(w * 0.72, step * 0.92);
-  if (fs > 3) {
-    g.save();
-    g.font = `800 ${fs}px ${SANS}`;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillStyle = cam.mirror ? rgba(s.color, 0.9 * fade) : mix(s.core, fog, ft * 0.4);
-    for (let i = 0; i < n; i++) {
-      const cy = y0 + w * 0.15 + step * (i + 0.5);
-      if (cam.mirror) { g.save(); g.translate(x0 + w / 2, cy); g.scale(1, -1); g.fillText(s.text[n - 1 - i], 0, 0); g.restore(); }
-      else g.fillText(s.text[i], x0 + w / 2, cy);
-    }
-    g.restore();
-  } else {
-    g.fillStyle = rgba(s.color, 0.8 * fade);
-    g.fillRect(x0 + w * 0.3, y0 + w * 0.2, w * 0.4, h - w * 0.4);
-  }
-  if (gl) {
-    gl.fillStyle = rgba(s.color, (cam.mirror ? 0.45 : 0.8) * fade);
-    gl.fillRect(x0 - w * 0.1, y0, w * 1.2, h);
-    spot(gl, x0 + w / 2, y0 + h / 2, Math.max(w, h) * 0.8, s.color, (cam.mirror ? 0.2 : 0.4) * fade, 1);
-  }
-}
-
-function archPts(cam: Cam, cxm: number, half: number, spring: number, crown: number, Z: number, n = 14): Pt[] {
-  const pts: Pt[] = [proj(cam, cxm - half, 0, Z), proj(cam, cxm - half, spring, Z)];
-  for (let i = 1; i < n; i++) {
-    const a = Math.PI - (Math.PI * i) / n;
-    pts.push(proj(cam, cxm + Math.cos(a) * half, spring + Math.sin(a) * (crown - spring), Z));
-  }
-  pts.push(proj(cam, cxm + half, spring, Z), proj(cam, cxm + half, 0, Z));
-  return pts;
-}
-const ARCHES: Array<[number, number, number, number]> = [[-6.6, 2.3, 0.6, 2.0], [0, 3.3, 0.6, 2.95], [6.6, 2.3, 0.6, 2.0]];
-const deckH = (X: number) => ST + 2.75 * (1 - Math.pow(X / 13, 2));
-
-function drawBridge(g: G, cam: Cam, gl: G | null): void {
-  const [fog, ft] = fogAt(ZB);
-  const P = (X: number, h: number, Z = ZB) => proj(cam, X, h, Z);
-  // deck top surface (seen slightly from above on the near side)
-  const topPts: Pt[] = [];
-  for (let X = -XQ - 1; X <= XQ + 1.01; X += 1) topPts.push(P(X, deckH(X)));
-  for (let X = XQ + 1; X >= -XQ - 1.01; X -= 1) topPts.push(P(X, deckH(X), ZB1));
-  fillPoly(g, topPts, mix('#3a2040', fog, ft));
-  // front face with the arches cut out of it
-  const face: Pt[] = [P(-XQ - 1, 0)];
-  for (const [cxm, half, sp, cr] of ARCHES) face.push(...archPts(cam, cxm, half, sp, cr, ZB));
-  face.push(P(XQ + 1, 0));
-  for (let X = XQ + 1; X >= -XQ - 1.01; X -= 0.5) face.push(P(X, deckH(X)));
-  const yd = P(0, deckH(0))[1], y0b = P(0, 0)[1];
-  fillPoly(g, face, linG(g, 0, yd, 0, y0b, [[0, mix('#26142a', fog, ft * 0.85)], [1, mix('#0c060e', fog, ft * 0.9)]]));
-  if (gl) for (const [cxm, half, sp, cr] of ARCHES) { const c = P(cxm, (sp + cr) / 2); spot(gl, c[0], c[1], half * cam.f / ZB * 0.9, '#ff5fae', cam.mirror ? 0.15 : 0.3, 0.8); }
-  // stone bands
-  g.strokeStyle = rgba(mix('#5a2a4a', fog, ft), 0.6);
-  g.lineWidth = Math.max(1, cam.f * 0.06 / ZB);
-  g.beginPath();
-  for (let X = -XQ - 1; X <= XQ + 1.01; X += 0.5) { const p = P(X, deckH(X) - 0.35); X === -XQ - 1 ? g.moveTo(p[0], p[1]) : g.lineTo(p[0], p[1]); }
-  g.stroke();
-  // railing
-  g.strokeStyle = mix('#08060c', fog, ft * 0.8);
-  g.lineWidth = Math.max(1, cam.f * 0.05 / ZB);
-  g.beginPath();
-  for (let X = -XQ - 1; X <= XQ + 1.01; X += 0.5) { const p = P(X, deckH(X) + 1.0); X === -XQ - 1 ? g.moveTo(p[0], p[1]) : g.lineTo(p[0], p[1]); }
-  for (let X = -XQ - 1; X <= XQ + 1.01; X += 0.42) { const a = P(X, deckH(X)), b = P(X, deckH(X) + 1.0); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); }
-  g.stroke();
-  // bulbs along the arches and the deck edge
-  const bulbs: Pt[] = [];
-  for (const [cxm, half, sp, cr] of ARCHES) {
-    const n = Math.round(half * 4.2);
-    for (let i = 0; i <= n; i++) {
-      const a = Math.PI - (Math.PI * i) / n;
-      bulbs.push(P(cxm + Math.cos(a) * (half + 0.28), sp + Math.sin(a) * (cr - sp + 0.28)));
-    }
-  }
-  for (let X = -XQ - 0.6; X <= XQ + 0.6; X += 0.62) bulbs.push(P(X, deckH(X) - 0.18));
-  const bs = Math.max(1.2, cam.f * 0.07 / ZB);
-  for (const [x, y] of bulbs) {
-    g.fillStyle = cam.mirror ? 'rgba(255,220,170,0.8)' : '#fff1d8';
-    g.beginPath(); g.arc(x, y, bs, 0, Math.PI * 2); g.fill();
-    if (gl) { gl.fillStyle = cam.mirror ? 'rgba(255,200,140,0.5)' : 'rgba(255,205,150,1)'; gl.beginPath(); gl.arc(x, y, bs * 2.2, 0, Math.PI * 2); gl.fill(); }
-  }
-  // two bridge lanterns
-  for (const X of [-XQ + 0.3, XQ - 0.3]) {
-    const b = P(X, deckH(X)), t = P(X, deckH(X) + 3.6);
-    g.strokeStyle = mix('#07060b', fog, ft * 0.7);
-    g.lineWidth = Math.max(1, cam.f * 0.1 / ZB);
-    g.beginPath(); g.moveTo(b[0], b[1]); g.lineTo(t[0], t[1]); g.stroke();
-    g.fillStyle = cam.mirror ? 'rgba(255,220,170,0.7)' : '#ffeacc';
-    g.beginPath(); g.arc(t[0], t[1], Math.max(2, cam.f * 0.2 / ZB), 0, Math.PI * 2); g.fill();
-    if (gl) spot(gl, t[0], t[1], cam.f * 1.0 / ZB, '#ffd29a', cam.mirror ? 0.5 : 1);
-  }
-}
-
-function drawFigure(g: G, cam: Cam, FX: number, FZ: number, gl: G | null): void {
-  const s = cam.f / FZ;            // px per metre
-  const [fx, fy] = proj(cam, FX, ST, FZ);
-  const up = cam.mirror ? 1 : -1;  // screen direction of +h
-  const mir = cam.mirror;
-  const P = (dx: number, h: number): Pt => [fx + dx * s, fy + up * h * s];
-  const dark = mir ? '#08060c' : '#050409';
-  const rw = Math.max(2, s * 0.012);
+  const shb = blurred(sh, 1, 5);
   g.save();
-  if (!mir) {
-    // big soft neon glow behind the figure, so the silhouette pops
-    const c = P(0.1, 1.5);
-    g.save();
-    g.globalCompositeOperation = 'lighter';
-    spot(g, c[0], c[1], s * 2.4, '#ff2f94', 0.3, 1.15);
-    spot(g, c[0], c[1] - 0.1 * s, s * 1.1, '#ff9acb', 0.26, 1.1);
-    spot(g, c[0] + s * 1.0, c[1] - s * 0.7, s * 1.3, '#1fd1c1', 0.14, 1);
-    const pf = P(0, 0);
-    spot(g, pf[0] + s * 0.1, pf[1] + 6, s * 1.5, '#ff4aa0', 0.3, 0.1);
-    spot(g, pf[0] + s * 0.1, pf[1] + 6, s * 0.6, '#ffc0e0', 0.25, 0.1);
-    g.restore();
-    
-  }
-  // a shape with a soft magenta/teal rim light on its edges
-  const shape = (path: (ox: number, oy: number) => void, body: string | CanvasGradient, oy = 0): void => {
-    if (!mir) {
-      g.save();
-      g.shadowColor = 'rgba(255,70,160,0.9)'; g.shadowBlur = s * 0.06;
-      path(-rw, oy * rw); g.fillStyle = '#ff5ab0'; g.fill();
-      g.restore();
-      g.save();
-      g.shadowColor = 'rgba(60,235,220,0.8)'; g.shadowBlur = s * 0.05;
-      path(rw * 0.9, -rw * 0.3); g.fillStyle = 'rgba(100,245,230,0.85)'; g.fill();
-      g.restore();
-    }
-    path(0, 0); g.fillStyle = body; g.fill();
-  };
-  const sh = (pts: Pt[]) => (ox: number, oy: number) => { smoothPath(g, pts.map(([x, y]) => [x + ox, y + oy] as Pt), true); };
-  // legs and boots
-  fillPoly(g, [P(-0.2, 0), P(-0.05, 0), P(-0.06, 0.3), P(-0.16, 0.3)], dark);
-  fillPoly(g, [P(0.05, 0), P(0.21, 0.01), P(0.15, 0.3), P(0.04, 0.3)], dark);
-  // long coat with a soft gradient: lifted by the neon at the hem
-  const coat: Pt[] = [P(-0.23, 1.47), P(-0.27, 1.2), P(-0.3, 0.8), P(-0.37, 0.3), P(-0.18, 0.26), P(0.02, 0.28), P(0.31, 0.32), P(0.27, 0.9), P(0.25, 1.25), P(0.21, 1.47)];
-  const cy0 = P(0, 1.5)[1], cy1 = P(0, 0.3)[1];
-  shape(sh(coat), mir ? dark : linG(g, 0, cy0, 0, cy1, [[0, '#1a1426'], [0.5, '#0a0710'], [1, '#07050b']]));
-  // head (hood up) and shoulders
-  const [hx, hy] = P(-0.01, 1.64);
-  shape((ox, oy) => { g.beginPath(); g.ellipse(hx + ox, hy + oy, 0.12 * s, 0.15 * s, 0, 0, Math.PI * 2); }, dark);
-  shape(sh([P(-0.24, 1.46), P(-0.12, 1.56), P(0.1, 1.56), P(0.22, 1.46), P(0.2, 1.38), P(-0.22, 1.38)]), dark);
-  shape(sh([P(0.18, 1.45), P(0.24, 1.3), P(0.12, 1.18), P(0.06, 1.24), P(0.13, 1.32)]), dark);
-  // umbrella: canopy tilted against the wind
-  const tilt = -0.12;
-  const cx = 0.04, ch = 2.02, rx = 0.66, dome = 0.34;
-  const rot = (u: number, v: number): Pt => {
-    const x = u * Math.cos(tilt) - v * Math.sin(tilt), y = u * Math.sin(tilt) + v * Math.cos(tilt);
-    return P(cx + x, ch + y);
-  };
-  const sh0 = P(0.08, 1.2), sh1 = rot(0, dome);
-  const ribs = 8;
-  const rim: Pt[] = [];
-  for (let i = 0; i <= ribs * 4; i++) {
-    const a = (Math.PI * 2 * i) / (ribs * 4);
-    rim.push(rot(Math.cos(a) * rx, Math.sin(a) * 0.07 + 0.014 * Math.abs(Math.sin((a * ribs) / 2))));
-  }
-  const domePts: Pt[] = [];
-  for (let i = 0; i <= 24; i++) {
-    const a = Math.PI - (Math.PI * i) / 24;
-    domePts.push(rot(Math.cos(a) * rx, Math.pow(Math.sin(a), 0.75) * dome));
-  }
-  for (let i = 0; i <= ribs; i++) {
-    const t = i / ribs;
-    const u = rx - 2 * rx * t;
-    domePts.push(rot(u, -0.02 + 0.014 * Math.abs(Math.sin(Math.PI * i))));
-    if (i < ribs) domePts.push(rot(u - rx / ribs, 0.03));
-  }
-  const dy0 = rot(0, dome)[1], dy1 = rot(0, 0)[1];
-  shape((ox, oy) => { poly(g, domePts.map(([x, y]) => [x + ox, y + oy] as Pt)); }, mir ? '#0a0810' : linG(g, 0, dy0, 0, dy1, [[0, '#1b1530'], [1, '#07060c']]), -1.6);
-  // lit underside
-  poly(g, rim);
-  const uc = rot(0, 0.0);
-  g.fillStyle = radG(g, uc[0], uc[1], rx * s, [[0, mir ? 'rgba(120,255,240,0.5)' : 'rgba(170,255,246,0.8)'], [0.4, 'rgba(25,150,145,0.6)'], [1, 'rgba(8,30,36,0.9)']]);
-  g.fill();
-  // faint ribs on the dome
-  g.strokeStyle = 'rgba(80,230,215,0.22)';
-  g.lineWidth = Math.max(1, s * 0.006);
-  for (let i = 1; i < ribs; i++) {
-    const u = -rx + (2 * rx * i) / ribs;
-    const a = rot(u, 0.02), b = rot(u * 0.15, dome * 0.98);
-    g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo((a[0] + b[0]) / 2 + (u > 0 ? 4 : -4), (a[1] + b[1]) / 2 - 6 * (mir ? -1 : 1), b[0], b[1]); g.stroke();
-  }
-  // the shaft and the hand
-  g.strokeStyle = mir ? 'rgba(150,255,245,0.8)' : '#eafffd';
-  g.lineWidth = Math.max(1.5, s * 0.02);
-  g.lineCap = 'round';
-  g.beginPath(); g.moveTo(sh0[0], sh0[1]); g.lineTo(sh1[0], sh1[1]); g.stroke();
-  const hand = P(0.085, 1.27);
-  g.fillStyle = dark;
-  g.beginPath(); g.ellipse(hand[0], hand[1], 0.045 * s, 0.05 * s, 0, 0, Math.PI * 2); g.fill();
-  // teal light from the umbrella spilling on hood and shoulders
-  if (!mir) {
-    g.save();
-    g.globalCompositeOperation = 'lighter';
-    spot(g, hx, hy - 0.04 * s, s * 0.42, '#5ff0e0', 0.35, 1);
-    spot(g, P(-0.05, 1.45)[0], P(-0.05, 1.45)[1], s * 0.5, '#5ff0e0', 0.22, 0.7);
-    g.restore();
-  }
+  g.globalCompositeOperation = 'lighter';
+  g.globalAlpha = 0.55;
+  g.drawImage(shb, 0, 0, W, H);
   g.restore();
-  if (gl) {
-    gl.strokeStyle = mir ? 'rgba(80,240,225,0.6)' : 'rgba(170,255,248,1)';
-    gl.lineWidth = Math.max(2, s * 0.03);
-    gl.beginPath(); gl.moveTo(sh0[0], sh0[1]); gl.lineTo(sh1[0], sh1[1]); gl.stroke();
-    poly(gl, rim);
-    gl.fillStyle = mir ? 'rgba(31,209,193,0.2)' : 'rgba(60,230,215,0.35)';
-    gl.fill();
-  }
-}
+  const mist = tintMask(cloudTexture(9, W / 4, H / 4, { contrast: 1.7, stretch: 0.25 }), '#d8b8f0');
+  g.save();
+  g.globalAlpha = 0.07;
+  g.drawImage(mist, 0, 0, W, H);
+  g.restore();
+  // horizon core: the brightest area of the frame
+  spot(g, VX, VY + 4, 360, '#fff0f8', 0.55, 0.4);
 
-export type { Rng };
+  // ------------------------------------------------------------------ grade
+  bloom(out, { alpha: 0.55, pre: 'brightness(0.9) contrast(2.2)', blur: 28 });
+  g.fillStyle = linG(g, 0, 0, 0, H, [[0, rgba('#3a2a8a', 0.14)], [0.5, rgba('#ff80c0', 0.0)], [1, rgba('#2a1860', 0.1)]]);
+  g.fillRect(0, 0, W, H);
+  g.save();
+  g.translate(VX, H * 0.5);
+  g.scale(1, 0.5);
+  g.fillStyle = radG(g, 0, 0, 1300, [[0, 'rgba(8,4,24,0)'], [0.55, 'rgba(8,4,24,0)'], [1, 'rgba(8,4,24,0.38)']]);
+  g.fillRect(-1300, -1000, 2600, 2000);
+  g.restore();
+}
