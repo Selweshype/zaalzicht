@@ -185,8 +185,8 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   }
 
   // ---------------------------------------------------------------- side walls
-  const wallBase = mul(wallLin, 0.9);
-  const panelA = mix3(mul(wallLin, 2.4), [0.05, 0.045, 0.05], 0.4), panelB = mul(panelA, 0.82);
+  const wallBase = mix3(wallLin, [0.03, 0.026, 0.028], 0.5);
+  const panelA = mix3(mul(wallLin, 3), [0.1, 0.085, 0.085], 0.5), panelB = mul(panelA, 0.8);
   const zp0 = curve + 2.6, zp1 = zBack - 0.25;
   const pw = 1.2, gap = 0.04;
   const ncol = Math.max(1, Math.floor((zp1 - zp0) / pw));
@@ -227,7 +227,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
             glow.idx.push(i0, i1, i2, i0, i2, i3);
           }
         }
-        for (const f of [0.2, 0.5, 0.8]) light([s * (hw - 0.12), ys + (ye - ys) * f, zg], mul(WARM, 0.35), LIGHT_FACING, nrm);
+        for (const f of [0.2, 0.5, 0.8]) light([s * (hw - 0.3), ys + (ye - ys) * f, zg], mul(WARM, 0.7), LIGHT_FACING, nrm);
       }
       // surround speaker on every fourth panel
       if (c % 4 === 2) {
