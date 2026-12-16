@@ -1,0 +1,98 @@
+/* Header. Owned by the Voorstellingen builder. The .top bar itself (sticky, 64 px) comes from app.css. */
+#top { gap: 0; }
+.hd {
+  flex: 1; display: flex; align-items: center; gap: 28px;
+  max-width: 1464px; margin: 0 auto; height: 100%;
+}
+.hd-main { display: flex; align-items: center; gap: 12px; width: var(--col-left); flex: none; }
+.hd-side { flex: 1; display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+
+.hd-logo { display: flex; align-items: center; flex: none; border-radius: 8px; color: var(--ink); text-decoration: none; }
+.hd-logo svg { display: block; }
+.hd-logo-mark { display: none; }
+.hd-logo:focus-visible { outline: none; box-shadow: var(--focus); }
+
+.hd-demo {
+  flex: none; display: inline-flex; align-items: center; height: 22px; padding: 0 7px;
+  font-size: 10.5px; font-weight: 800; letter-spacing: .12em; line-height: 1;
+  color: var(--accent); border: 1.5px solid var(--accent); border-radius: 6px; cursor: help;
+  margin-right: 4px;
+}
+
+.hd-loc {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px 0 14px;
+  background: none; border: 0; border-left: 1px solid var(--line); border-radius: 0;
+  color: var(--ink-2); font-size: 14px; font-weight: 500;
+}
+.hd-loc svg { width: 17px; height: 17px; color: var(--ink-3); }
+.hd-loc:hover { color: var(--ink); }
+.hd-loc:focus-visible { outline: none; box-shadow: var(--focus); border-radius: 8px; }
+
+.hd-search { position: relative; flex: 1; display: flex; align-items: center; }
+.hd-search-ic { position: absolute; left: 12px; top: 50%; translate: 0 -50%; display: flex; color: var(--ink-3); pointer-events: none; }
+.hd-search-ic svg { width: 17px; height: 17px; }
+.hd-input {
+  width: 100%; height: 38px; padding: 0 34px 0 37px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
+  color: var(--ink); font-size: 14px; outline: none; transition: border-color .15s, background .15s;
+}
+.hd-input::placeholder { color: var(--ink-3); }
+.hd-input:hover { border-color: var(--line-2); }
+.hd-input:focus { border-color: var(--accent-line); background: var(--panel-2); }
+.hd-clear {
+  position: absolute; right: 5px; top: 50%; translate: 0 -50%; display: flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-3);
+}
+.hd-clear svg { width: 16px; height: 16px; }
+.hd-clear:hover { color: var(--ink); background: var(--hover); }
+.hd-clear[hidden] { display: none; }
+
+.hd-sug {
+  position: absolute; top: calc(100% + 8px); left: 0; right: 0; min-width: 300px; z-index: 60;
+  padding: 6px; background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--radius);
+  box-shadow: var(--shadow); max-height: 420px; overflow: auto;
+}
+.hd-sug[hidden] { display: none; }
+.hd-sug-head { margin: 6px 10px 4px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.hd-opt { display: flex; align-items: center; gap: 11px; padding: 7px 8px; border-radius: var(--radius-s); cursor: pointer; }
+.hd-opt:hover, .hd-opt[aria-selected="true"] { background: var(--hover); }
+.hd-opt[aria-selected="true"] { box-shadow: inset 0 0 0 1px var(--line-2); }
+.hd-opt img { flex: none; width: 30px; height: 45px; border-radius: 4px; object-fit: cover; background: var(--panel-2); }
+.hd-opt-txt { flex: 1; display: flex; flex-direction: column; line-height: 1.25; }
+.hd-opt-title { font-size: 14px; font-weight: 650; color: var(--ink); }
+.hd-opt-title mark { background: none; color: var(--accent); }
+.hd-opt-meta { font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hd-opt-now { flex: none; font-size: 11px; font-weight: 600; color: var(--ink-3); border: 1px solid var(--line-2); border-radius: 999px; padding: 1px 7px; }
+.hd-opt-all { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 var(--radius-s) var(--radius-s); padding: 11px 10px; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.hd-opt-ic { display: flex; color: var(--accent); }
+.hd-opt-ic svg { width: 17px; height: 17px; }
+.hd-opt-all span:nth-child(2) { flex: 1; }
+.hd-opt kbd { font: 600 11px var(--font); color: var(--ink-3); border: 1px solid var(--line-2); border-radius: 5px; padding: 1px 6px; }
+.hd-none { margin: 10px; font-size: 13.5px; color: var(--ink-2); }
+
+.hd-all {
+  display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 13px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 999px; color: var(--ink);
+  font-size: 14px; font-weight: 600; transition: background .15s, border-color .15s;
+}
+.hd-all svg { width: 18px; height: 18px; color: var(--ink-2); }
+.hd-all:hover { background: var(--panel-2); border-color: var(--line-2); }
+.hd-all:focus-visible, .hd-clear:focus-visible { outline: none; box-shadow: var(--focus); }
+
+@media (max-width: 1000px) {
+  .hd-main { width: auto; flex: 1; }
+  .hd-side { flex: none; }
+}
+@media (max-width: 640px) {
+  #top { padding: 0 14px; }
+  .hd { gap: 8px; }
+  .hd-main { gap: 8px; }
+  .hd-logo-full { display: none; }
+  .hd-logo-mark { display: block; }
+  .hd-loc { padding: 0 6px 0 10px; }
+  .hd-loc span { display: none; }
+  .hd-input { padding-right: 10px; }
+  .hd-sug { position: fixed; top: 64px; left: 10px; right: 10px; min-width: 0; }
+  .hd-all { width: 38px; padding: 0; justify-content: center; }
+  .hd-all span { display: none; }
+}
