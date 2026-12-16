@@ -35,7 +35,7 @@ const dec1 = (n: number) => n.toFixed(1).replace('.', ',');
 /** Free-seat tint by kijkscore: dim green (poor view) to bright mint (top view). */
 function heatColor(score: number): string {
   const t = Math.max(0, Math.min(1, (score - 22) / 70));
-  const lo = [52, 92, 76], mid = [84, 168, 124], hi = [190, 250, 214];
+  const lo = [66, 128, 98], mid = [84, 168, 124], hi = [190, 250, 214];
   const [a, b, u] = t < 0.5 ? [lo, mid, t * 2] : [mid, hi, (t - 0.5) * 2];
   const c = a.map((v, i) => Math.round(v + (b[i] - v) * u));
   return `rgb(${c[0]},${c[1]},${c[2]})`;
@@ -282,6 +282,23 @@ export function mountSeatPanel(el: HTMLElement) {
     sync3D(true);
   }
 
+  // --- scrollable map on narrow screens: fade cues + keep the chosen seat visible ----------------
+  function updateFades() {
+    const max = map.scrollWidth - map.clientWidth;
+    map.classList.toggle('fade-l', map.scrollLeft > 4);
+    map.classList.toggle('fade-r', max > 4 && map.scrollLeft < max - 4);
+  }
+  function scrollSeatIntoView() {
+    const b = primary && ctx ? ctx.btn.get(primary) : null;
+    if (b && map.scrollWidth > map.clientWidth + 4) {
+      const mr = map.getBoundingClientRect(), br = b.getBoundingClientRect();
+      map.scrollTo({ left: map.scrollLeft + (br.left - mr.left) - (mr.width - br.width) / 2, behavior: 'smooth' });
+    }
+    updateFades();
+  }
+  map.addEventListener('scroll', updateFades, { passive: true });
+  window.addEventListener('resize', updateFades);
+
   // --- per seat (cheap) -------------------------------------------------------------------------------
   function applyGroup(ids: string[], prim: string, animate = true) {
     if (!ctx) return;
@@ -340,6 +357,10 @@ export function mountSeatPanel(el: HTMLElement) {
     const n = Math.max(1, state.party);
     btnFront.disabled = !nearestBlock(seat, n, -1);
     btnBack.disabled = !nearestBlock(seat, n, 1);
+    const edge = (b: HTMLButtonElement, why: string) => { if (b.disabled) { b.title = why; b.setAttribute('aria-label', `${b.textContent?.trim()} (niet beschikbaar: ${why})`); } else { b.title = ''; b.removeAttribute('aria-label'); } };
+    edge(btnFront, n > 1 ? 'Voorste rij bereikt, of geen aaneengesloten vrije stoelen voor je gezelschap' : 'Voorste rij bereikt');
+    edge(btnBack, n > 1 ? 'Achterste rij bereikt, of geen aaneengesloten vrije stoelen voor je gezelschap' : 'Achterste rij bereikt');
+    scrollSeatIntoView();
     const bb = bestBlock(n);
     btnBest.classList.toggle('is-on', !!bb && bb.some((x) => x.id === seat.id) && group.length === bb.length && bb.every((x) => group.includes(x.id)));
 
@@ -418,8 +439,8 @@ export function mountSeatPanel(el: HTMLElement) {
     const taken = ctx.occ.has(s.id);
     tip.innerHTML = `<b>Rij ${s.row} · Stoel ${s.number}</b>${KIND_NL[s.kind] ? ` <em>${KIND_NL[s.kind]}</em>` : ''}<br>${taken ? 'Bezet' : `Kijkscore <b style="color:${heatColor(s.score)}">${s.score}</b> · ${seatVerdict(s)}`}`;
     const mr = map.getBoundingClientRect(), br = b.getBoundingClientRect();
-    tip.style.left = `${br.left - mr.left + br.width / 2}px`;
-    tip.style.top = `${br.top - mr.top - 6}px`;
+    tip.style.left = `${br.left - mr.left + map.scrollLeft + br.width / 2}px`;
+    tip.style.top = `${br.top - mr.top + map.scrollTop - 6}px`;
     tip.hidden = false;
   };
   map.addEventListener('pointerover', (e) => showTip((e.target as HTMLElement).closest<HTMLElement>('[data-seat]')));
