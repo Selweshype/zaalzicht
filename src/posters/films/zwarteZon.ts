@@ -106,7 +106,7 @@ export function zwarteZon(f: Film): string {
 <rect width="400" height="600" fill="url(#${id('sky')})"/>
 <ellipse cx="200" cy="${HY}" rx="300" ry="60" fill="url(#${id('hglow')})"/>
 <circle cx="200" cy="196" r="150" fill="url(#${id('cor')})" opacity=".55"/>
-<path d="${rays}" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".5" filter="url(#${id('streak')})"/>
+<path d="${rays}" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".32" filter="url(#${id('streak')})"/>
 <circle cx="200" cy="196" r="74" fill="#fff" filter="url(#${id('blur')})"/>
 <circle cx="200" cy="196" r="66" fill="${ink}"/>
 <circle cx="200" cy="196" r="66.6" fill="none" stroke="#fff" stroke-width="1.4"/>

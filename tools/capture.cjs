@@ -9,7 +9,8 @@ const PIECES = {
   voorstellingen: { aspect: 554 / 985, viewport: { width: 1440, height: 1000 } },
   'alle-films':   { aspect: 534 / 749, viewport: { width: 1440, height: 1000 } },
   filter:         { aspect: 576 / 1004, viewport: { width: 1440, height: 1000 } },
-  stoelenkaart:   { aspect: 484 / 728, viewport: { width: 1440, height: 1000 } },
+  // 1236 px wide: the right column is then 640 px, so the whole panel fits the bar's aspect at 1000 px tall.
+  stoelenkaart:   { aspect: 484 / 728, viewport: { width: 1236, height: 1000 } },
   achterin:       { aspect: 576 / 628, viewport: { width: 1280, height: 900 } },
   vooraan:        { aspect: 576 / 740, viewport: { width: 1280, height: 900 } },
 };
@@ -32,7 +33,7 @@ function toAspect(r, aspect, vw, vh) {
   const cfg = PIECES[piece];
   if (!cfg || !out) { console.error('usage: capture.cjs <piece> <out.png>'); process.exit(2); }
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: cfg.viewport, deviceScaleFactor: 2 });
+  const page = await browser.newPage({ viewport: cfg.viewport, deviceScaleFactor: 1 }); // bar crops are ~550 px wide; 1x is plenty and keeps software WebGL fast
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(url + '#film-neonregen', { waitUntil: 'networkidle' });
@@ -96,8 +97,8 @@ function toAspect(r, aspect, vw, vh) {
     clip = toAspect({ x: 0, y: 0, width: vw, height: vh }, cfg.aspect, vw, vh);
   }
   await page.waitForTimeout(500);
-  await page.screenshot({ path: out, clip });
-  await page.screenshot({ path: out.replace(/\.png$/, '-context.png') });
+  await page.screenshot({ path: out, clip, timeout: 120000 });
+  await page.screenshot({ path: out.replace(/\.png$/, '-context.png'), timeout: 120000 });
   console.log(JSON.stringify({ piece, out, clip, errors }));
   await browser.close();
 })().catch((e) => { console.error(e); process.exit(1); });

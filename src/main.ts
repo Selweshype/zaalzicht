@@ -2,9 +2,9 @@
 import './styles/tokens.css';
 import './styles/app.css';
 import { filmById } from './data/demo';
-import { filteredShowings, set, state, subscribe } from './state';
+import { set, state, subscribe } from './state';
 import { mountHeader } from './views/header';
-import { mountFilmPage } from './views/filmPage';
+import { mountFilmPage, orderedShowings } from './views/filmPage';
 import { mountSeatPanel } from './views/seatPanel';
 import { mountAllFilms } from './views/allFilms';
 import { mountFullView } from './views/fullView';
@@ -37,11 +37,11 @@ subscribe((s, p) => {
 
 // The right panel is never empty: keep a showing selected that matches the filters.
 function ensureShowing() {
-  const list = filteredShowings();
+  const list = orderedShowings(); // filters + current sort, so the top card is the default pick
   if (!list.length) return;
   if (!state.showingId || !list.some((x) => x.id === state.showingId)) set({ showingId: list[0].id });
 }
 subscribe((s, p) => {
-  if (s.filmId !== p.filmId || s.date !== p.date || s.timeOfDay !== p.timeOfDay || s.experiences !== p.experiences || s.cinemaIds !== p.cinemaIds) ensureShowing();
+  if (s.filmId !== p.filmId || s.date !== p.date || s.timeOfDay !== p.timeOfDay || s.experiences !== p.experiences || s.cinemaIds !== p.cinemaIds || s.sort !== p.sort) ensureShowing();
 });
 ensureShowing();

@@ -69,8 +69,8 @@ function dparts(iso: string) {
   return { d, month: MONTHS[m - 1], long, short };
 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-/** Chip text: "Vandaag 15 dec", "Morgen 16 dec", "Za 19 dec". */
-const dateChip = (iso: string) => (iso === allDates[0] || iso === allDates[1] ? dateLabel(iso, 'long') : dateLabel(iso, 'short'));
+/** Chip text, kept short so the row stays on one line: "Vandaag", "Morgen", "Za 19 dec". */
+const dateChip = (iso: string) => dateLabel(iso, 'short');
 /** Inline, mid-sentence: "vandaag", "morgen", "za 19 dec". */
 function dateInline(iso: string) {
   if (iso === allDates[0]) return 'vandaag';
@@ -256,8 +256,8 @@ function refreshDraft() {
   const status = menuEl.querySelector<HTMLElement>('.mtf-status')!;
   status.classList.toggle('is-dirty', dirty);
   status.innerHTML = dirty
-    ? `<span class="mtf-dot"></span><span>${picked} · <b>nog niet toegepast</b></span><span class="mtf-delta"><s>${now}</s> → <b>${n}</b></span>`
-    : `${ic('info')}<span>${draft.length ? `${picked} · toegepast. ` : ''}Wordt pas toegepast als je op de knop klikt</span>`;
+    ? `<span class="mtf-dot"></span><span>${picked} · <b>nog niet toegepast</b></span>${now !== n ? `<span class="mtf-delta"><s>${now}</s> → <b>${n}</b></span>` : ''}`
+    : `${ic('info')}<span>${draft.length ? `${picked} · toegepast. Wijzig en klik op de knop` : 'Wordt pas toegepast als je op de knop klikt'}</span>`;
   const cta = menuEl.querySelector<HTMLButtonElement>('.mtf-cta')!;
   cta.disabled = n === 0;
   cta.innerHTML = n === 0 ? 'Geen voorstellingen' : draft.length === 0 ? `Toon alle <b>${n}</b> ${plural(n)}` : `Toon <b>${n}</b> ${plural(n)}`;
@@ -305,7 +305,8 @@ function cutScrim() {
   const chips = [...root.querySelectorAll<HTMLElement>('.mtf-row > *')].map((c) => c.getBoundingClientRect());
   if (!mobile.matches && chips.length) {
     const p = 6, vw = window.innerWidth, vh = window.innerHeight;
-    const x0 = Math.min(...chips.map((r) => r.left)) - p, x1 = Math.max(...chips.map((r) => r.right)) + p;
+    const rr = root.querySelector<HTMLElement>('.mtf-row')!.getBoundingClientRect();
+    const x0 = Math.max(rr.left, Math.min(...chips.map((r) => r.left))) - p, x1 = Math.min(rr.right, Math.max(...chips.map((r) => r.right))) + p;
     const y0 = Math.min(...chips.map((r) => r.top)) - p, y1 = Math.max(...chips.map((r) => r.bottom)) + p;
     const f = (n: number) => Math.round(n);
     clip = `path(evenodd, "M0 0H${vw}V${vh}H0Z M${f(x0)} ${f(y0)}H${f(x1)}V${f(y1)}H${f(x0)}Z")`;
@@ -328,6 +329,13 @@ function syncMenu() {
     root.classList.toggle('is-menu-open', !!k);
     if (!k) return;
     draft = k === 'exp' ? [...state.experiences] : k === 'cinema' ? [...state.cinemaIds] : [];
+    // A chip half hidden in the sideways-scrolling row slides fully into view first.
+    const row = root.querySelector<HTMLElement>('.mtf-row'), chip = root.querySelector<HTMLElement>(`[data-chip="${k}"]`);
+    if (row && chip) {
+      const cr = chip.getBoundingClientRect(), rr = row.getBoundingClientRect();
+      if (cr.left < rr.left) row.scrollLeft -= rr.left - cr.left + 8;
+      else if (cr.right > rr.right) row.scrollLeft += cr.right - rr.right + 36;
+    }
     scrimEl = document.createElement('div');
     scrimEl.className = 'mtf-scrim';
     lastClip = '';
@@ -446,7 +454,9 @@ function onRootKey(e: KeyboardEvent) {
 
 function render() {
   const fk = root.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.fk : undefined;
+  const keepScroll = root.querySelector<HTMLElement>('.mtf-row')?.scrollLeft ?? 0;
   root.innerHTML = chipsHTML();
+  root.querySelector<HTMLElement>('.mtf-row')!.scrollLeft = keepScroll;
   if (fk) {
     const again = root.querySelector<HTMLElement>(`[data-fk="${fk}"]`) ??
       root.querySelector<HTMLElement>(`[data-fk="chip-${fk.replace(/^reset-/, '').replace('all', 'time')}"]`);
@@ -456,8 +466,8 @@ function render() {
   const row = root.querySelector<HTMLElement>('.mtf-row')!;
   const fade = () => {
     const max = row.scrollWidth - row.clientWidth;
-    row.classList.toggle('fade-l', max > 1 && row.scrollLeft > 1);
-    row.classList.toggle('fade-r', max > 1 && row.scrollLeft < max - 1);
+    row.classList.toggle('fade-l', max > 4 && row.scrollLeft > 4);
+    row.classList.toggle('fade-r', max > 4 && row.scrollLeft < max - 4);
   };
   row.addEventListener('scroll', fade, { passive: true });
   requestAnimationFrame(fade);

@@ -8,7 +8,7 @@ button{cursor:pointer}
 .top .loc{display:flex;align-items:center;gap:6px;color:var(--ink-2);font-size:14px;padding-left:18px;border-left:1px solid var(--line)}
 .top .grow{flex:1}
 .top .demo{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--accent-ink);background:var(--accent);border-radius:6px;padding:3px 7px}
-.page{display:grid;grid-template-columns:minmax(420px,600px) minmax(0,1fr);gap:28px;max-width:1520px;margin:0 auto;padding:0 28px 48px}
+.page{display:grid;grid-template-columns:minmax(420px,var(--col-left,512px)) minmax(0,1fr);gap:28px;max-width:1520px;margin:0 auto;padding:0 28px 48px}
 .page > aside{position:sticky;top:80px;align-self:start;max-height:calc(100vh - 96px)}
 @media (max-width:1000px){.page{grid-template-columns:minmax(0,1fr)}.page > aside{position:static;max-height:none}}
 .demo-note{color:var(--ink-3);font-size:12px}

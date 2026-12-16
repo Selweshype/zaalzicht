@@ -110,6 +110,12 @@ function sorted(list: Showing[], key: SortKey): Showing[] {
   return [...list].sort(cmp[key]);
 }
 
+/** The showings list exactly as the film page shows it (filters + current sort). The first item is
+ *  the natural default selection. */
+export function orderedShowings(st: AppState = state): Showing[] {
+  return sorted(filteredShowings(st), st.sort);
+}
+
 // --- Hall thumbnail: a tiny perspective drawing of the hall, seen from the back ----------------
 function hex(c: string): [number, number, number] {
   const v = c.replace('#', '');
@@ -377,7 +383,7 @@ export function mountFilmPage(el: HTMLElement) {
   const renderList = () => {
     const film = filmById(state.filmId)!;
     const focusedId = (document.activeElement as HTMLElement | null)?.dataset?.showing;
-    order = sorted(filteredShowings(), state.sort);
+    order = orderedShowings();
     count.textContent = String(order.length);
     if (!order.length) {
       list.innerHTML = `<li class="fp-empty"><b>Geen voorstellingen met deze filters</b><span>Probeer een andere dag of wis de filters.</span>

@@ -1,21 +1,29 @@
 {
- "updated": "07:53 (UTC)",
+ "updated": "07:58 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
    "name": "1 · Voorstellingen (film + showings)",
    "bar": "bar/bar-1.png",
-   "status": "building",
+   "status": "judging",
    "rounds": [],
-   "now": "Round 1: builder resumed after the usage-limit pause"
+   "now": "Round 1: blind critic judging"
   },
   {
    "id": "alle-films",
    "name": "2 · Alle films (posters)",
    "bar": "bar/bar-2.png",
-   "status": "judging",
-   "rounds": [],
-   "now": "Round 1: blind critic judging"
+   "status": "won",
+   "rounds": [
+    {
+     "n": 1,
+     "winner": "ours",
+     "ours": "rounds/alle-films-r1/ours.png",
+     "why": "Ours picked blind (medium confidence): more useful (scope line, genre and bookmark chips with counts, selected state, first time per film), titles wrap instead of truncating.",
+     "gap": "Posters are cramped: 684 px modal with 6 columns makes 98 px posters, and two-line titles make the rows uneven. Widen the modal or use 5 columns; give titles a fixed two-line box."
+    }
+   ],
+   "now": "Won round 1 blind. Re-checked in the final sweep once the posters are finished."
   },
   {
    "id": "filter",
@@ -31,7 +39,7 @@
    "bar": "bar/bar-4.png",
    "status": "building",
    "rounds": [],
-   "now": "Round 1: builder resumed after the usage-limit pause"
+   "now": "Panel round 1 done; the blind round waits for the new 3D renderer in the preview"
   },
   {
    "id": "achterin",
@@ -82,6 +90,18 @@
   {
    "t": "07:53",
    "text": "Alle films: round 1 build done; blind critic started."
+  },
+  {
+   "t": "07:57",
+   "text": "2 · Alle films (posters): round 1, critic picked OURS blind."
+  },
+  {
+   "t": "07:58",
+   "text": "Alle films round 1: critic picked OURS blind (medium confidence)."
+  },
+  {
+   "t": "07:58",
+   "text": "Voorstellingen round 1 built; blind critic started. Stoelenkaart panel built; its round waits for the 3D builder."
   }
  ]
 }

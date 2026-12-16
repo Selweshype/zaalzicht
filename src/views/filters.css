@@ -6,7 +6,17 @@
 .mtf-ic { flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- chips ---------- */
-.mtf-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* One line at every width. If active chips need more room, the row scrolls sideways with an edge fade. */
+.mtf-row {
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 8px;
+  overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity;
+  padding: 3px 2px; margin: -3px -2px; scroll-padding-inline: 2px;
+}
+.mtf-row::-webkit-scrollbar { display: none; }
+.mtf-row.fade-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
+.mtf-row.fade-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px); mask-image: linear-gradient(90deg, transparent, #000 28px); }
+.mtf-row.fade-l.fade-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 36px), transparent); }
+.mtf-chip, .mtf-clear-all { scroll-snap-align: start; }
 
 .mtf-chip {
   display: inline-flex; align-items: stretch; height: 40px; flex: none;
@@ -59,16 +69,6 @@
   .mtf-chip-btn { gap: 6px; padding: 0 8px 0 10px; font-size: 13.5px; }
   .mtf-chip-ic { width: 16px; height: 16px; }
 }
-/* Phone: one row that scrolls sideways, with a fade where more chips wait. */
-@container (max-width: 470px) {
-  .mtf-row { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 3px 2px; margin: -3px -2px; scroll-snap-type: x proximity; }
-  .mtf-row::-webkit-scrollbar { display: none; }
-  .mtf-row.fade-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
-  .mtf-row.fade-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px); mask-image: linear-gradient(90deg, transparent, #000 28px); }
-  .mtf-row.fade-l.fade-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 36px), transparent); }
-  .mtf-chip, .mtf-clear-all { scroll-snap-align: start; }
-}
-
 /* ---------- backdrop ---------- */
 .mtf-scrim {
   position: fixed; inset: 0; z-index: 34;
