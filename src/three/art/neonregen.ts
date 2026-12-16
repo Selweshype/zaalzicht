@@ -211,6 +211,8 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
   // ---------------------------------------------------------------- water (mirror in h = 0)
   const water = canvas();
   const wg = ctx(water);
+  wg.fillStyle = '#0b0716';
+  wg.fillRect(0, vy, W, H - vy);
   wg.save();
   wg.translate(0, 2 * vy);
   wg.scale(1, -1);
@@ -220,7 +222,7 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
   for (const it of items) it.draw(wg, camW, wglow.g);
   addGlow(wg, wglow, [[10, 0.8], [40, 0.6]]);
   smearV(water, 7, vy);
-  ripple(water, vy, (y) => 2 + Math.pow((y - vy) / (H - vy), 1.4) * 26, 4242, 2, 0.09);
+  ripple(water, vy, (y) => 1 + Math.pow((y - vy) / (H - vy), 1.3) * 11, 4242, 2, 0.035);
   // water colour: deep, slightly teal, darker toward us
   wg.save();
   wg.globalCompositeOperation = 'multiply';
@@ -307,16 +309,11 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
   addGlow(g, glow, [[6, 1.0], [26, 0.85], [90, 0.6]]);
 
   // ---------------------------------------------------------------- rain
-  const sceneSmall = blurred(out, 0.25, 30);
-  rain(g, makeRng('nr-rain-a'), { n: 2200, angle: 0.16, len: [16, 44], alpha: [0.04, 0.14], color: '#d8d0ff' });
+  const sceneSmall = blurred(out, 0.125, 40, 'brightness(1.9) saturate(1.3)');
+  rain(g, makeRng('nr-rain-a'), { n: 650, angle: 0.14, len: [10, 30], alpha: [0.03, 0.08], color: '#d8d0ff' });
   const mask = canvas();
-  rain(ctx(mask), makeRng('nr-rain-b'), { n: 5200, angle: 0.16, len: [20, 70], alpha: [0.25, 0.9], width: [1, 1.8], color: '#ffffff' });
-  litByScene(g, mask, sceneSmall, 0.75, 'brightness(2.6) saturate(1.4)');
-  // a few close, out-of-focus streaks
-  g.save();
-  g.filter = 'blur(2.5px)';
-  rain(g, makeRng('nr-rain-c'), { n: 70, angle: 0.16, len: [120, 260], alpha: [0.05, 0.14], width: [3, 5], color: '#ffd8f0' });
-  g.restore();
+  rain(ctx(mask), makeRng('nr-rain-b'), { n: 2300, angle: 0.14, len: [10, 38], alpha: [0.12, 0.6], width: [0.8, 1.4], color: '#ffffff' });
+  litByScene(g, mask, sceneSmall, 0.5);
 
   // anamorphic streaks through the hottest lights
   const lampTop = proj(camN, lampX, ST + 4.25, lampZ);
@@ -520,7 +517,7 @@ function drawFigure(g: G, cam: Cam, FX: number, FZ: number, gl: G | null): void 
   // lit underside
   poly(g, rim);
   const uc = rot(0, 0.0);
-  g.fillStyle = radG(g, uc[0], uc[1], rx * s, [[0, cam.mirror ? 'rgba(120,255,240,0.6)' : 'rgba(190,255,248,0.95)'], [0.45, 'rgba(31,209,193,0.55)'], [1, 'rgba(10,60,70,0.4)']]);
+  g.fillStyle = radG(g, uc[0], uc[1], rx * s, [[0, cam.mirror ? 'rgba(120,255,240,0.5)' : 'rgba(170,255,246,0.8)'], [0.4, 'rgba(25,150,145,0.6)'], [1, 'rgba(8,30,36,0.9)']]);
   g.fill();
   // ribs on the dome catching the teal from below
   g.strokeStyle = 'rgba(80,230,215,0.35)';
@@ -564,10 +561,10 @@ function drawFigure(g: G, cam: Cam, FX: number, FZ: number, gl: G | null): void 
   g.restore();
   if (gl) {
     gl.strokeStyle = cam.mirror ? 'rgba(80,240,225,0.6)' : 'rgba(170,255,248,1)';
-    gl.lineWidth = Math.max(3, s * 0.06);
+    gl.lineWidth = Math.max(2, s * 0.03);
     gl.beginPath(); gl.moveTo(sh0[0], sh0[1]); gl.lineTo(sh1[0], sh1[1]); gl.stroke();
     poly(gl, rim);
-    gl.fillStyle = cam.mirror ? 'rgba(31,209,193,0.35)' : 'rgba(60,230,215,0.8)';
+    gl.fillStyle = cam.mirror ? 'rgba(31,209,193,0.2)' : 'rgba(60,230,215,0.3)';
     gl.fill();
   }
 }

@@ -1,5 +1,5 @@
 {
- "updated": "07:51 (UTC)",
+ "updated": "07:53 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
@@ -13,9 +13,9 @@
    "id": "alle-films",
    "name": "2 · Alle films (posters)",
    "bar": "bar/bar-2.png",
-   "status": "building",
+   "status": "judging",
    "rounds": [],
-   "now": "Round 1: builder resumed after the usage-limit pause"
+   "now": "Round 1: blind critic judging"
   },
   {
    "id": "filter",
@@ -78,6 +78,10 @@
   {
    "t": "07:51",
    "text": "Limit reset. All 7 builders resumed with a tighter budget per round."
+  },
+  {
+   "t": "07:53",
+   "text": "Alle films: round 1 build done; blind critic started."
   }
  ]
 }

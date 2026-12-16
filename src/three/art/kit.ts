@@ -43,6 +43,12 @@ const cache = new Map<string, RGB>();
 export function rgb(c: string): RGB {
   const hit = cache.get(c);
   if (hit) return hit;
+  if (c.startsWith('rgb')) {
+    const m = c.match(/[\d.]+/g)!.map(Number);
+    const v: RGB = [m[0], m[1], m[2]];
+    cache.set(c, v);
+    return v;
+  }
   let h = c.replace('#', '');
   if (h.length === 3) h = h.split('').map((x) => x + x).join('');
   const v: RGB = [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
@@ -182,7 +188,6 @@ export function cloudTexture(seed: number, w: number, h: number, opts: { cells?:
   const out = canvas(w, h);
   const og = ctx(out);
   og.imageSmoothingQuality = 'high';
-  og.filter = 'blur(2px)';
   og.drawImage(small, 0, 0, w, h);
   return out;
 }
@@ -346,11 +351,10 @@ export function rain(g: G, rnd: Rng, o: RainOpts): void {
   g.restore();
 }
 /** Colour a white mask with a (brightened, blurred) copy of the scene and add it: rain lit by what is behind it. */
-export function litByScene(dst: G, mask: HTMLCanvasElement, sceneSmall: HTMLCanvasElement, alpha = 1, filter = 'brightness(2.2) saturate(1.3)'): void {
+export function litByScene(dst: G, mask: HTMLCanvasElement, sceneSmall: HTMLCanvasElement, alpha = 1): void {
   const mg = ctx(mask);
   mg.save();
   mg.globalCompositeOperation = 'source-atop';
-  mg.filter = filter;
   mg.drawImage(sceneSmall, 0, 0, mask.width, mask.height);
   mg.restore();
   dst.save();

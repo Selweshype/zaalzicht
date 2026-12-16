@@ -290,7 +290,7 @@ function cardHTML(s: Showing, film: Film, selected: boolean): string {
       <span class="fp-info">
         <span class="fp-cinema"><b>${esc(fx.cinema.name)}</b><span class="fp-travel" title="${esc(fx.cinema.address)}, ${esc(fx.cinema.area)}">${fx.cinema.name.includes(fx.cinema.area) ? '' : `${esc(fx.cinema.area)} · `}${esc(fx.cinema.travel)}</span></span>
         <span class="fp-hall">${esc(fx.hall.name)}${badges.map((b) => `<span class="fp-badge${b === s.format && b !== '2D' ? ' is-fmt' : ''}">${b}</span>`).join('')}</span>
-        <span class="fp-seats ${lvl.cls}"><i class="fp-dot" aria-hidden="true"></i>${lvl.text}${fx.free ? `<span class="fp-view">${viewWord(fx.view)}</span>` : ''}</span>
+        <span class="fp-seats ${lvl.cls}"><i class="fp-dot" aria-hidden="true"></i>${lvl.text}${fx.free ? `<span class="fp-view${fx.view >= 88 ? ' is-top' : ''}" title="Beste vrije stoel: kijkscore ${fx.view} van 100">${ICON.eye}${viewWord(fx.view)}</span>` : ''}</span>
       </span>
       <span class="fp-when">
         <span class="fp-time">${s.time}</span>

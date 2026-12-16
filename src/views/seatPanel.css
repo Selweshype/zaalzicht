@@ -88,7 +88,9 @@
 .sp-map.heat .st{background:var(--h)}
 .sp .st:not(:disabled):hover{transform:scale(1.25);z-index:3}
 .sp .st.is-taken{background:var(--taken);box-shadow:none;opacity:.75;cursor:not-allowed}
-.sp .st.is-best::after{content:"";position:absolute;inset:-2px;border-radius:5px;box-shadow:0 0 0 1.5px var(--accent);opacity:.9;pointer-events:none}
+.sp .st.is-best::before,.sp .st.is-best::after{content:"";position:absolute;left:50%;top:50%;pointer-events:none;clip-path:polygon(50% 0%,62% 36%,100% 37%,69% 59%,80% 96%,50% 74%,20% 96%,31% 59%,0% 37%,38% 36%)}
+.sp .st.is-best::before{width:12px;height:12px;margin:-6.5px 0 0 -6px;background:rgba(12,11,16,.85)}
+.sp .st.is-best::after{width:8px;height:8px;margin:-4.5px 0 0 -4px;background:var(--accent)}
 .sp .st.k-premium{box-shadow:inset 0 -3px 0 rgba(255,255,255,.55);border-radius:5px 5px 2px 2px}
 .sp .st.k-premium.is-taken{box-shadow:inset 0 -3px 0 rgba(255,255,255,.14)}
 .sp .st.love-l{border-radius:5px 1px 1px 5px;width:var(--p)}
@@ -97,7 +99,7 @@
 .sp .st.k-wheelchair.is-taken{background:var(--taken)!important;color:var(--ink-3)}
 .sp .st.k-wheelchair svg{width:78%;height:78%}
 .sp .st.is-sel{background:var(--accent)!important;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25);opacity:1;z-index:2;color:var(--accent-ink)}
-.sp .st.is-sel::after{display:none}
+.sp .st.is-sel::before,.sp .st.is-sel::after{display:none}
 .sp .st.is-primary{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--accent),0 0 14px 2px rgba(255,194,61,.55);z-index:4;animation:sp-pop .26s cubic-bezier(.3,1.6,.5,1)}
 @keyframes sp-pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
 

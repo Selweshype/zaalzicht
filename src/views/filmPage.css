@@ -6,7 +6,7 @@
 .fp-hero {
   position: relative; isolation: isolate;
   display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 26px; align-items: start;
-  padding: 34px 0 26px;
+  padding: 32px 0 20px;
 }
 .fp-hero-bg {
   position: absolute; z-index: -1; top: -64px; right: -24px; bottom: -10px; left: 18%;
@@ -36,7 +36,7 @@
   font-size: 11.5px; font-weight: 800; color: var(--ink); line-height: 1; cursor: help;
 }
 .fp-tagline { margin: 10px 0 0; font-size: 15.5px; line-height: 1.4; color: var(--ink); opacity: .8; max-width: 36ch; }
-.fp-actions { display: flex; gap: 10px; margin-top: 20px; }
+.fp-actions { display: flex; gap: 10px; margin-top: 18px; }
 
 .fp-btn {
   display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px 0 15px;
@@ -67,8 +67,8 @@
 #filters { position: relative; z-index: 20; }
 
 /* --- Showings ------------------------------------------------------------------------------ */
-.fp-shows { margin-top: 20px; padding-top: 22px; border-top: 1px solid var(--line); }
-.fp-listhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.fp-shows { margin-top: 16px; padding-top: 18px; border-top: 1px solid var(--line); }
+.fp-listhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .fp-listhead h2 {
   display: flex; align-items: center; gap: 10px; margin: 0;
   font-size: 22px; font-weight: 700; letter-spacing: -.015em; color: var(--ink);
@@ -109,10 +109,10 @@
 .fp-sort-menu button[aria-checked="true"] b { color: var(--accent); }
 .fp-sort-menu button svg { width: 18px; height: 18px; color: var(--accent); flex: none; }
 
-.fp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.fp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .fp-card {
   position: relative; width: 100%; display: grid; grid-template-columns: 96px minmax(0, 1fr) auto;
-  align-items: center; column-gap: 15px; padding: 11px 18px 11px 11px; text-align: left;
+  align-items: center; column-gap: 15px; padding: 10px 18px 10px 10px; text-align: left;
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink);
   transition: background .15s, border-color .15s, box-shadow .15s;
 }
@@ -149,7 +149,9 @@
 .fp-seats.is-low .fp-dot { background: var(--low); box-shadow: 0 0 0 3px rgba(255,107,125,.16); }
 .fp-seats.is-out { color: var(--ink-3); }
 .fp-seats.is-out .fp-dot { background: var(--ink-3); box-shadow: none; }
-.fp-view { margin-left: 3px; padding-left: 9px; border-left: 1px solid var(--line-2); color: var(--ink-3); font-weight: 500; }
+.fp-view { display: inline-flex; align-items: center; gap: 5px; margin-left: 3px; padding-left: 9px; border-left: 1px solid var(--line-2); color: var(--ink-3); font-weight: 500; }
+.fp-view svg { width: 15px; height: 15px; }
+.fp-view.is-top { color: var(--ink-2); }
 
 .fp-when { display: flex; flex-direction: column; align-items: flex-end; text-align: right; white-space: nowrap; }
 .fp-time { font-size: 25px; font-weight: 700; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--ink); }
