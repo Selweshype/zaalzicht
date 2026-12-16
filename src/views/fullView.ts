@@ -59,15 +59,9 @@ export function mountFullView(root: HTMLElement) {
       <div class="fv" data-piece="fullview" role="dialog" aria-modal="true" aria-label="3D-zicht vanuit je stoel" tabindex="-1">
         <div class="fv-stage"></div>
         <div class="fv-shade fv-shade-top"></div><div class="fv-shade fv-shade-bottom"></div>
-        <header class="fv-top">
-          <div class="fv-film">
-            <span class="fv-demo" title="Alle gegevens zijn demogegevens">DEMO</span>
-            <span class="fv-title"></span>
-          </div>
-          <div class="fv-meta"></div>
-        </header>
         <button class="fv-close" type="button" aria-label="Sluiten (Esc)"><span>Sluiten</span><kbd>Esc</kbd></button>
         <div class="fv-dock" role="group" aria-label="Stoel kiezen">
+          <div class="fv-info"><span class="fv-demo" title="Alle gegevens zijn demogegevens">DEMO</span><span class="fv-title"></span><span class="fv-meta"></span><span class="fv-drag">Sleep om rond te kijken</span></div>
           <div class="fv-row">
             <div class="fv-seat" aria-live="polite">
               <span class="fv-seatname"></span>
@@ -85,7 +79,6 @@ export function mountFullView(root: HTMLElement) {
             <button type="button" class="fv-btn" data-go="right">Stoel rechts <span aria-hidden="true">›</span></button>
           </div>
         </div>
-        <p class="fv-hint">Sleep om rond te kijken · pijltjes wisselen van stoel</p>
       </div>`;
     el = host.firstElementChild as HTMLElement;
     el.querySelector('.fv-close')!.addEventListener('click', close);

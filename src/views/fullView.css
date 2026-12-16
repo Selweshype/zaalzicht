@@ -2,8 +2,8 @@
 .fv{position:fixed;inset:0;z-index:70;background:#040306;color:var(--ink);font-family:var(--font);outline:none;overflow:hidden}
 .fv-stage{position:absolute;inset:0}
 .fv-shade{position:absolute;left:0;right:0;pointer-events:none}
-.fv-shade-top{top:0;height:132px;background:linear-gradient(180deg,rgba(4,3,6,.78),rgba(4,3,6,0))}
-.fv-shade-bottom{bottom:0;height:190px;background:linear-gradient(0deg,rgba(4,3,6,.82),rgba(4,3,6,0))}
+.fv-shade-top{top:0;height:70px;background:linear-gradient(180deg,rgba(4,3,6,.45),rgba(4,3,6,0))}
+.fv-shade-bottom{bottom:0;height:170px;background:linear-gradient(0deg,rgba(4,3,6,.85),rgba(4,3,6,0))}
 .fv-top{position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;text-align:center;max-width:calc(100vw - 200px)}
 .fv-film{display:flex;align-items:center;gap:10px}
 .fv-demo{font-size:10.5px;font-weight:800;letter-spacing:.09em;color:var(--accent-ink);background:var(--accent);border-radius:5px;padding:3px 6px;line-height:1}
@@ -44,3 +44,9 @@
   .fv-dock{bottom:12px;width:calc(100vw - 20px)}
   .fv-seat{width:100%;justify-content:center}
 }
+
+.fv-info{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--ink-2);white-space:nowrap;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.95);padding:0 4px}
+.fv-info .fv-title{font-family:var(--font-display);font-size:17px;letter-spacing:.03em;text-transform:uppercase;color:var(--ink)}
+.fv-info .fv-meta{color:#d9d3e4}
+.fv-drag{padding-left:10px;border-left:1px solid rgba(255,255,255,.22);color:#e9e4f0;font-weight:600}
+@media (max-width:640px){.fv-info{flex-wrap:wrap;justify-content:center;white-space:normal}.fv-drag{display:none}}

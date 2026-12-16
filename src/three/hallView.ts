@@ -90,12 +90,13 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
     const pB = Math.atan2(sc.bottom - s.eyeY, dh), pT = Math.atan2(sc.bottom + sc.height - s.eyeY, dh);
     const span = (pT - pB) / D2R;
     const portrait = cssW / cssH < 1.05;
-    const base = portrait ? 70 : mode === 'full' ? 64 : 54;
-    const max = portrait ? 74 : mode === 'full' ? 70 : 64;
-    const fov = Math.min(max, Math.max(base, span + 9));
+    // Wide but rectilinear: enough to see the side walls from the back and the whole screen height up front.
+    const base = portrait ? 74 : mode === 'full' ? 74 : 58;
+    const max = portrait ? 82 : mode === 'full' ? 82 : 70;
+    const fov = Math.min(max, Math.max(base, span + 18));
     // Aim at the screen's visual centre, but for close seats keep its lower edge, the stage and the floor
     // in frame (well above the overlay) so the view reads as 'looking up at a huge screen', not as a flat picture.
-    const pitch = Math.min((pB + pT) / 2, pB + Math.atan(Math.tan((fov * D2R) / 2) * 0.42));
+    const pitch = (pB + pT) / 2 - (mode === 'full' ? 3 : 1) * D2R; // a little low: the overlay dock sits at the bottom
     return { x: s.x, y: s.eyeY, z: s.z, yaw: (yawL + yawR) / 2, pitch, fov };
   }
   let cur: Pose = pose(opts.seatId) ?? { x: 0, y: 1.2, z: 10, yaw: 0, pitch: 0, fov: 60 };

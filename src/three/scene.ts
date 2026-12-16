@@ -71,7 +71,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   const zStage = curve + 0.75;
   const sw = hall.seatWidth;
   const wallLin = hexLin(hall.wallColor);
-  const seatLin = hexLin(hall.seatColor);
+  const seatLin = mix3(mul(hexLin(hall.seatColor), 1.7), [0.06, 0.05, 0.05], 0.12);
   const slope = (z: number) => Math.max(0, Math.min(R - 1, (z - rowZ(0)) / hall.rowDepth)) * hall.riser;
   const floorAt = (z: number) => { let i = 0; while (i < R - 1 && z >= zb(i)) i++; return fl(i); };
 
@@ -149,9 +149,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   // ---------------------------------------------------------------- stage, screen, masking, front wall
   const black: V3 = [0.006, 0.006, 0.007];
   const stX = Math.min(hw - 0.05, sc.width / 2 + 0.9);
-  st.box(-stX, 0, zWall, stX, stageH, zStage, [0.012, 0.011, 0.012], { skip: '-y-z', nu: Math.ceil(stX / 1.2) });
-  st.box(-stX, stageH - 0.035, zStage, stX, stageH - 0.012, zStage + 0.01, [0, 0, 0], { skip: '-y-z+y', emi: [1.1, 0.7, 0.38] });
-  for (let x = -stX + 1; x < stX; x += 2.5) light([x, stageH, zStage + 0.15], mul(WARM, 0.05), LIGHT_OMNI);
+  st.box(-stX, 0, zWall, stX, stageH, zStage, [0.05, 0.045, 0.048], { skip: '-y-z', nu: Math.ceil(stX / 1.2), nv: 3 });
   st.quad([-hw, -0.1, zWall], [hw, -0.1, zWall], [hw, yC, zWall], [-hw, yC, zWall], [0.01, 0.009, 0.01], { nu: Math.ceil(W / 2), nv: Math.ceil(yC / 2) });
   // masking: black border following the curve, plus side returns back to the wall
   const NS = 36;
@@ -165,6 +163,25 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     const [xe, ze] = scrPt(s);
     const x0 = s < 0 ? xe - mb : xe, x1 = s < 0 ? xe : xe + mb;
     st.box(x0, stageH, zWall, x1, sTop + mb, ze + 0.01, black, { skip: '-y-z' });
+  }
+
+  // lit columns on the front wall either side of the masking
+  {
+    const xe = Math.abs(scrPt(1)[0]) + mb;
+    const free = hw - xe;
+    if (free > 0.7) {
+      for (const s of [-1, 1]) for (const f of free > 1.6 ? [0.35, 0.7] : [0.5]) {
+        const x = s * (xe + free * f);
+        st.quad([x - 0.025, 0.3, zWall + 0.02], [x + 0.025, 0.3, zWall + 0.02], [x + 0.025, yC - 0.5, zWall + 0.02], [x - 0.025, yC - 0.5, zWall + 0.02], [0, 0, 0], { emi: [2.0, 1.25, 0.6] });
+        const cc: V3 = [0.22, 0.13, 0.06];
+        const a0 = glow.vert(x, 0.3, zWall + 0.03, 0, 0, 1, [0, 0, 0], cc, 1), a1 = glow.vert(x, yC - 0.5, zWall + 0.03, 0, 0, 1, [0, 0, 0], cc, 1);
+        for (const d of [-0.45, 0.45]) {
+          const b0 = glow.vert(x + d, 0.3, zWall + 0.03, 0, 0, 1, [0, 0, 0], [0, 0, 0], 1), b1 = glow.vert(x + d, yC - 0.5, zWall + 0.03, 0, 0, 1, [0, 0, 0], [0, 0, 0], 1);
+          glow.idx.push(a0, b0, b1, a0, b1, a1);
+        }
+        for (const t of [0.2, 0.5, 0.8]) light([x, 0.3 + (yC - 0.8) * t, zWall + 0.15], mul(WARM, 0.3), LIGHT_FACING, [0, 0, 1]);
+      }
+    }
   }
 
   // ---------------------------------------------------------------- side walls
@@ -192,11 +209,11 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       const x0 = s < 0 ? -hw : hw - ins, x1 = s < 0 ? -hw + ins : hw;
       st.box(x0, yb, za, x1, yTop, zb3, mul(alb, 0.7), { skip: s < 0 ? '-x+x+y' : '+x-x+y', nv: 2 });
       // light slot every third gap: vertical warm line with a soft wash
-      if ((c + 1) % 3 === 0 && c < ncol - 1) {
+      if ((c + 1) % 2 === 0 && c < ncol - 1) {
         const zg = zb3 + gap / 2, ys = yb + 0.05, ye = yTop - 0.05;
-        wq(s, zg - 0.016, zg + 0.016, ys, ye, 0.02, [0, 0, 0], { emi: [1.6, 1.0, 0.5] });
+        wq(s, zg - 0.02, zg + 0.02, ys, ye, 0.02, [0, 0, 0], { emi: [2.2, 1.35, 0.65] });
         const gx = s * (hw - 0.085);
-        const cc: V3 = [0.2, 0.12, 0.055];
+        const cc: V3 = [0.3, 0.18, 0.08];
         const nv = 6;
         for (let j = 0; j < nv; j++) {
           const ya2 = ys + ((ye - ys) * j) / nv, yb2 = ys + ((ye - ys) * (j + 1)) / nv;
@@ -263,9 +280,9 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   }
 
   // ---------------------------------------------------------------- ceiling: coffers + downlights
-  const ceil: V3 = [0.014, 0.013, 0.015];
+  const ceil: V3 = [0.02, 0.018, 0.021];
   st.quad([-hw, yC, zWall], [hw, yC, zWall], [hw, yC, zBack], [-hw, yC, zBack], ceil, { nu: Math.ceil(W / 1.6), nv: Math.ceil((zBack - zWall) / 1.6) });
-  const beam: V3 = [0.03, 0.028, 0.03];
+  const beam: V3 = [0.06, 0.055, 0.058];
   const zBeams: number[] = [];
   for (let z = zWall + 1.9; z < zBack - 0.8; z += 3.2) zBeams.push(z);
   for (const z of zBeams) st.box(-hw, yC - 0.36, z - 0.14, hw, yC, z + 0.14, beam, { skip: '+y', nu: Math.ceil(W / 1.6) });
@@ -412,7 +429,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     sp.push(x, sc.bottom + v * sc.height, z);
     suv.push(i / SX, v);
     const dv = v * 2 - 1;
-    shot.push(1 - 0.1 * u * u - 0.08 * dv * dv);
+    shot.push(1.1 - 0.1 * u * u - 0.08 * dv * dv);
   }
   for (let j = 0; j < SY; j++) for (let i = 0; i < SX; i++) { const a = j * (SX + 1) + i; sidx.push(a, a + 1, a + SX + 2, a, a + SX + 2, a + SX + 1); }
   scrGeo.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
@@ -432,7 +449,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     const tint = mix3(mul(avg, 1 / Math.max(avg[0], avg[1], avg[2], 1e-4)), [1, 1, 1], 0.35);
     const k = Math.min(1, 0.35 + lum * 3);
     // halo: bands around the screen edge
-    const hc = mul(tint, 0.2 * k), off = Math.min(2.2, sc.height * 0.22);
+    const hc = mul(tint, 0.06 * k), off = Math.min(1.2, sc.height * 0.12);
     const band = (pa: V3, pb: V3, da: V3) => {
       const i0 = g.vert(pa[0], pa[1], pa[2], 0, 0, 1, [0, 0, 0], hc, 1), i1 = g.vert(pb[0], pb[1], pb[2], 0, 0, 1, [0, 0, 0], hc, 1);
       const i2 = g.vert(pb[0] + da[0], pb[1] + da[1], pb[2] + da[2], 0, 0, 1, [0, 0, 0], [0, 0, 0], 1), i3 = g.vert(pa[0] + da[0], pa[1] + da[1], pa[2] + da[2], 0, 0, 1, [0, 0, 0], [0, 0, 0], 1);
@@ -446,20 +463,6 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     for (const s of [-1, 1]) {
       const [xe, ze] = scrPt(s);
       band([xe, sc.bottom, ze + 0.05], [xe, sTop, ze + 0.05], [s * off, 0, 0]);
-    }
-    // haze beam: four faces from the lens to the screen corners, brightest near the lens
-    const [xl, zl] = scrPt(-1), [xr, zr] = scrPt(1);
-    const corners: V3[] = [[xl, sc.bottom, zl], [xr, sc.bottom, zr], [xr, sTop, zr], [xl, sTop, zl]];
-    const b0 = mul(tint, 0.05 + 0.04 * k), b1 = mul(tint, 0.012 + 0.012 * k);
-    for (const [shrink, f] of [[1, 1], [0.55, 0.9]] as [number, number][]) {
-      const cs = corners.map((c): V3 => [c[0] * shrink, sc.bottom + sc.height / 2 + (c[1] - sc.bottom - sc.height / 2) * shrink, c[2]]);
-      for (let e = 0; e < 4; e++) {
-        const a = cs[e], b = cs[(e + 1) % 4];
-        const i0 = g.vert(lens[0], lens[1], lens[2], 0, 0, 1, [0, 0, 0], mul(b0, f), 1);
-        const i1 = g.vert(a[0], a[1], a[2], 0, 0, 1, [0, 0, 0], mul(b1, f), 1);
-        const i2 = g.vert(b[0], b[1], b[2], 0, 0, 1, [0, 0, 0], mul(b1, f), 1);
-        g.idx.push(i0, i1, i2);
-      }
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3));
@@ -498,7 +501,8 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       top.set([t[0], t[1], t[2]], i * 3);
       const h: V3 = [0, 0, 0];
       for (const [nx, nz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) eRoom(rig, x, y, z, nx, 0, nz, h);
-      amb.set([h[0] / 4 + rig.bounce[0], h[1] / 4 + rig.bounce[1], h[2] / 4 + rig.bounce[2]], i * 3);
+      // house lights at pre-show level + screen light bounced off the room (tints the seat backs)
+      amb.set([h[0] / 4 + rig.bounce[0] + kr * 0.2 + 0.03, h[1] / 4 + rig.bounce[1] + kg * 0.2 + 0.026, h[2] / 4 + rig.bounce[2] + kb * 0.2 + 0.024], i * 3);
     });
     return { amb, key, dir, top };
   };
@@ -564,11 +568,11 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     const q = new THREE.Quaternion(), e = new THREE.Euler(), sc3 = new THREE.Vector3(), p = new THREE.Vector3();
     list.forEach((s, i) => {
       const r = mulberry32(hash(s.id + hall.id));
-      const k = 0.9 + r() * 0.17;
+      const k = 0.84 + r() * 0.16;
       e.set((r() - 0.5) * 0.08, (r() - 0.5) * 0.25, (r() - 0.5) * 0.1);
       q.setFromEuler(e);
       sc3.set(k * (0.95 + r() * 0.1), k, k);
-      p.set(s.x + (r() - 0.5) * 0.06, s.floorY + (r() - 0.5) * 0.03, s.z + (r() - 0.5) * 0.05);
+      p.set(s.x + (r() - 0.5) * 0.06, s.floorY - 0.1 + (r() - 0.5) * 0.08, s.z + 0.04 + (r() - 0.5) * 0.05);
       m4.compose(p, q, sc3);
       people!.setMatrixAt(i, m4);
       cloth.set(hexLin(CL[Math.floor(r() * CL.length)], 0.9), i * 3);
@@ -624,7 +628,7 @@ function seatGeometry(sw: number, fabric: V3): THREE.BufferGeometry {
   const zf = (x: number, y: number) => 0.17 + (y - y0) * 0.2 - 0.05 * (x / h) * (x / h);
   const th = (y: number) => 0.15 - (y - y0) * 0.05;
   const ao = (y: number) => 0.55 + 0.45 * (y - y0) / (y1 - y0);
-  const back = mul(fabric, 0.85);
+  const back = mul(fabric, 0.95);
   // back face (seen from the rows behind) and front face, fanned from the centre
   const cy = (y0 + y1) / 2;
   const cB = m.vert(0, cy, zf(0, cy) + th(cy), 0, -0.15, 1, back, undefined, ao(cy));
@@ -662,7 +666,7 @@ function seatGeometry(sw: number, fabric: V3): THREE.BufferGeometry {
 }
 function armGeometry(): THREE.BufferGeometry {
   const m = new MB();
-  const dark: V3 = [0.02, 0.019, 0.021], pad: V3 = [0.04, 0.036, 0.038], rim: V3 = [0.09, 0.088, 0.092];
+  const dark: V3 = [0.03, 0.028, 0.03], pad: V3 = [0.085, 0.078, 0.08], rim: V3 = [0.14, 0.135, 0.14];
   m.box(-0.028, 0, -0.24, 0.028, 0.62, 0.3, dark, { skip: '-y', ao: (_x, y) => 0.3 + 0.6 * (y / 0.62) });
   m.box(-0.042, 0.62, -0.3, 0.042, 0.665, 0.34, pad, { skip: '-y', ao: 0.95 });
   // cupholder ring at the front of the armrest
