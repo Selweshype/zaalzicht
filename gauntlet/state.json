@@ -15,7 +15,7 @@
      "gap": "Row thumbnails all look like the same generic render. Make each one the real view from the best free seat in that hall (true screen size, seat colour, IMAX/4DX/Dolby cues)."
     }
    ],
-   "now": "Won round 1 blind. Follow-up fixes: consistent seat labels with the panel, 390 px spacing."
+   "now": "Won round 1 blind. Bug fixes done (matching seat labels, 390 px spacing, header offset, distinct hall thumbnails). Re-judged in the final sweep."
   },
   {
    "id": "alle-films",
@@ -138,6 +138,10 @@
   {
    "t": "08:01",
    "text": "Filter round 1: critic picked OURS blind; re-judge scheduled because a cleaned-out row in the bar crop influenced it. Critic rules now say to ignore cleaned patches."
+  },
+  {
+   "t": "08:01",
+   "text": "Voorstellingen: critic's bugs fixed and thumbnails now differ by hall."
   }
  ]
 }

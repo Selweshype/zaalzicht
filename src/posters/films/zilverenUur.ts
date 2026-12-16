@@ -35,16 +35,15 @@ export function zilverenUur(f: Film): string {
   ].join('');
   const body = `
 <rect width="400" height="600" fill="url(#${id('bg')})"/>
-<path d="M200 70L40 404H360Z" fill="url(#${id('cone')})" opacity=".35"/>
+<path d="M200 70L30 404H370Z" fill="url(#${id('cone')})" opacity=".6"/><ellipse cx="196" cy="398" rx="150" ry="34" fill="url(#${id('halo')})" opacity=".55"/>
 <ellipse cx="200" cy="300" rx="170" ry="120" fill="url(#${id('pink')})"/>
 <rect y="404" width="400" height="196" fill="url(#${id('floor')})"/>
 <path d="M0 404H400" stroke="${silver}" stroke-width=".6" opacity=".4"/>
 <circle cx="200" cy="72" r="70" fill="url(#${id('halo')})"/>
 <path d="M200 0V54" stroke="${silver}" stroke-width="1.4"/>
 ${drops}
-<g fill="${ink}" stroke="${ink}">${dancers}</g>
-<g fill="none" stroke="${silver}" stroke-width="1.1" opacity=".9">${dancers.replace(/stroke-width="\d+"/g, 'stroke-width="1"')}</g>
-<g mask="url(#${id('m')})"><g transform="translate(0 808) scale(1 -1)" fill="#0b0a10" stroke="#0b0a10" filter="url(#${id('b')})" opacity=".8">${dancers}</g></g>
+<g transform="translate(200 404) scale(1.32) translate(-200 -404)"><g fill="#0a090e" stroke="#0a090e">${dancers}</g><g fill="none" stroke="#fff" stroke-width=".7" opacity=".55">${dancers.replace(/stroke-width="\d+"/g, 'stroke-width=".7"')}</g></g>
+<g mask="url(#${id('m')})"><g transform="translate(0 808) scale(1 -1) translate(200 404) scale(1.32) translate(-200 -404)" fill="#0b0a10" stroke="#0b0a10" filter="url(#${id('b')})" opacity=".8">${dancers}</g></g>
 <ellipse cx="190" cy="405" rx="120" ry="5" fill="${silver}" opacity=".18"/>
 ${text(200, 36, 'RIA BLOEM      HANS AKKER', { size: 10, wt: 600, fill: silver, anchor: 'middle', ls: 3.2 })}
 ${text(200, 444, 'ELKE LIEFDE HEEFT EEN LAATSTE DANS', { size: 8.5, wt: 700, fill: rose, anchor: 'middle', ls: 3 })}

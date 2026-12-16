@@ -193,11 +193,11 @@ export function hallThumb(hall: Hall, film: Film, format: Showing['format'] = '2
   const extras: string[] = [];
   if (format === 'Dolby Atmos') {
     for (let k = 0; k < 4; k++) for (const xs of [-0.55, -0.18, 0.18, 0.55]) {
-      const z = 1.5 + ((lastZ - 1.5) * k) / 3.4;
+      const z = 1.5 + (lastZ * 0.5 * k) / 3;
       const [x0, y0] = P(xs * R, ceil - 0.05, z);
       const [x1] = P(xs * R + 0.5, ceil - 0.05, z);
-      const r = Math.min(1.5, Math.max(0.45, Math.abs(x1 - x0) * 0.55));
-      extras.push(`<circle cx="${x0.toFixed(2)}" cy="${y0.toFixed(2)}" r="${r.toFixed(2)}" fill="#c9d4ff" opacity=".8"/>`);
+      const r = Math.min(0.95, Math.max(0.4, Math.abs(x1 - x0) * 0.45));
+      extras.push(`<circle cx="${x0.toFixed(2)}" cy="${y0.toFixed(2)}" r="${r.toFixed(2)}" fill="#c9d4ff" opacity=".7"/>`);
     }
   }
 

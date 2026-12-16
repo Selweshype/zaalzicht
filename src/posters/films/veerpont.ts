@@ -47,7 +47,7 @@ ${heads}
   const ts = fit(ANTON, T, 344, 6);
   const defs = [
     lin(id('w'), [[0, '#03070f'], [0.12, '#081224'], [0.6, navy], [1, '#050a14']]),
-    rad(id('lamp'), [[0, orange, 0.75], [0.25, orange, 0.35], [1, orange, 0]]),
+    rad(id('lamp'), [[0, '#ffd08a', 0.95], [0.3, orange, 0.5], [1, orange, 0]]),
     `<filter id="${id('rip')}" filterUnits="userSpaceOnUse" x="0" y="0" width="400" height="600"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.05" numOctaves="3" seed="5"/><feColorMatrix values="0 0 0 0 .6 0 0 0 0 .75 0 0 0 0 .95 0 0 0 1.6 -.85"/></filter>`,
     `<filter id="${id('b6')}"><feGaussianBlur stdDeviation="6"/></filter><filter id="${id('b2')}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>`,
     `<filter id="${id('g')}" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`,
