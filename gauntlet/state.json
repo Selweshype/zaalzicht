@@ -1,5 +1,5 @@
 {
- "updated": "12:57 (UTC)",
+ "updated": "13:02 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
@@ -98,6 +98,13 @@
      "ours": "rounds/achterin-r3/ours.png",
      "why": "Bar picked blind: a large bright screen as the clear focal point, light strips raking into depth along the side wall, glossy seat backs catching screen light. Ours: a small dim screen in a big dark box, with the ceiling grid taking the top 40% and toy-like avatars.",
      "gap": "Screen scale and screen light: the screen at about 55-60% of the frame width from the back, the ceiling at most 20%, a brighter screen, and its colour glowing on seat backs, heads and walls. Remove the stray dark object at the left edge and the skewed seat-number plates."
+    },
+    {
+     "n": 4,
+     "winner": "bar",
+     "ours": "rounds/achterin-r4/ours.png",
+     "why": "Bar picked blind: the screen is the dominant light source, seat rows recede at a believable scale, wall and ceiling strips add depth. Ours has more detail and a clear control bar, but oversized cartoonish foreground seat backs and heads break the sense of scale.",
+     "gap": "Foreground scale and materials: the nearest seat backs and heads fill about 40% of the frame as flat low-poly blobs. Show many smaller seats with soft velvet shading and a screen-tinted rim; much smaller or no heads in the nearest 2 rows; subtle seat-number plates."
     }
    ],
    "now": "Lost round 1. The 3D builder is fixing the room geometry, light and audience."
@@ -128,6 +135,13 @@
      "ours": "rounds/vooraan-r3/ours.png",
      "why": "Bar picked blind: the screen throws warm light onto a visible panelled ceiling and side wall, with a strong oblique perspective. Ours: a near-black void ceiling with spot dots, a screen that casts no light, and a hard dark band under it.",
      "gap": "No light from the screen onto the room: screen-coloured spill on the ceiling, side walls and front floor; visible ceiling panels with a sheen; soft bloom at the screen edges; no hard black band below the screen."
+    },
+    {
+     "n": 4,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r4/ours.png",
+     "why": "Bar picked blind: steep front-row perspective, a screen cleanly framed by dark masking, a ceiling grid with lights, almost no UI. Ours is flatter: a low-detail rain picture with overlay-like streaks, box-like room, and a three-row control stack filling the bottom third.",
+     "gap": "Screen picture and UI weight: a richer high-contrast film frame (rain picture being reworked), a visible dark masking frame with a bezel, and the bottom UI cut to one small pill (seat, kijkscore, back), with the seat-nav chips out of the main view."
     }
    ],
    "now": "Lost round 1. The 3D builder is fixing the framing (whole screen as a bright trapezoid, ceiling and walls in view)."
@@ -257,6 +271,14 @@
   {
    "t": "12:57",
    "text": "Capture: seats moved further off-centre (back row 80%, front row 15% across) to match the bar's oblique vantage."
+  },
+  {
+   "t": "13:02",
+   "text": "5 · 3D-zicht achterin: round 4, critic picked the bar blind."
+  },
+  {
+   "t": "13:02",
+   "text": "6 · 3D-zicht vooraan: round 4, critic picked the bar blind."
   }
  ]
 }
