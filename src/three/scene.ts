@@ -116,8 +116,8 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   const point = (p: V3, c: V3, size: number) => { pts.push(p[0], p[1], p[2]); ptC.push(c[0], c[1], c[2]); ptS.push(size); };
 
   // ---------------------------------------------------------------- floor, risers, aisle steps
-  const carpet: V3 = [0.03, 0.024, 0.026];
-  const aisleCarpet: V3 = [0.04, 0.03, 0.03];
+  const carpet: V3 = [0.06, 0.045, 0.048];
+  const aisleCarpet: V3 = [0.075, 0.055, 0.055];
   for (let i = 0; i < R; i++) {
     const z0 = i === 0 ? zStage : zb(i - 1), z1 = i === R - 1 ? zBack : zb(i), y = fl(i);
     const ao = (x: number, _y: number, z: number) => {
@@ -186,7 +186,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
 
   // ---------------------------------------------------------------- side walls
   const wallBase = mix3(wallLin, [0.03, 0.026, 0.028], 0.5);
-  const panelA = mix3(mul(wallLin, 3), [0.1, 0.085, 0.085], 0.5), panelB = mul(panelA, 0.8);
+  const panelA = mix3(mul(wallLin, 3), [0.16, 0.13, 0.125], 0.6), panelB = mul(panelA, 0.78);
   const zp0 = curve + 2.6, zp1 = zBack - 0.25;
   const pw = 1.2, gap = 0.04;
   const ncol = Math.max(1, Math.floor((zp1 - zp0) / pw));
@@ -208,6 +208,24 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       // panel edges (depth) facing the screen and the back
       const x0 = s < 0 ? -hw : hw - ins, x1 = s < 0 ? -hw + ins : hw;
       st.box(x0, yb, za, x1, yTop, zb3, mul(alb, 0.7), { skip: s < 0 ? '-x+x+y' : '+x-x+y', nv: 2 });
+      // receding LED strips: one dash per panel on lines parallel to the stadium slope, each with a soft wash
+      {
+        const z0 = za + 0.1, z1 = zb3 - 0.1, ex = s * (hw - ins - 0.006), gx = s * (hw - ins - 0.012);
+        const e: V3 = [2.6, 1.2, 0.5], cc: V3 = [0.17, 0.075, 0.03];
+        for (let o = 1.5; slope((z0 + z1) / 2) + o < yTop - 0.3; o += 1.3) {
+          const y0 = slope(z0) + o, y1 = slope(z1) + o;
+          const v0 = st.vert(ex, y0 - 0.02, z0, -s, 0, 0, [0, 0, 0], e, 1), v1 = st.vert(ex, y1 - 0.02, z1, -s, 0, 0, [0, 0, 0], e, 1);
+          const v2 = st.vert(ex, y1 + 0.02, z1, -s, 0, 0, [0, 0, 0], e, 1), v3 = st.vert(ex, y0 + 0.02, z0, -s, 0, 0, [0, 0, 0], e, 1);
+          if (s < 0) st.idx.push(v1, v0, v3, v1, v3, v2); else st.idx.push(v0, v1, v2, v0, v2, v3);
+          for (const dir of [-1, 1]) {
+            const h = dir > 0 ? 0.42 : 0.3;
+            const a0 = glow.vert(gx, y0, z0, -s, 0, 0, [0, 0, 0], cc, 1), a1 = glow.vert(gx, y1, z1, -s, 0, 0, [0, 0, 0], cc, 1);
+            const a2 = glow.vert(gx, y1 + dir * h, z1, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1), a3 = glow.vert(gx, y0 + dir * h, z0, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1);
+            glow.idx.push(a0, a1, a2, a0, a2, a3);
+          }
+        }
+        light([s * (hw - 0.9), (yb + yTop) / 2, (za + zb3) / 2], mul(WARM, 0.9), LIGHT_FACING, nrm);
+      }
       // light slot every third gap: vertical warm line with a soft wash
       if ((c + 1) % 2 === 0 && c < ncol - 1) {
         const zg = zb3 + gap / 2, ys = yb + 0.05, ye = yTop - 0.05;
@@ -365,7 +383,9 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   const personGeo = personGeometry();
   const personMat = instancedMaterial('people');
   let people: THREE.InstancedMesh | null = null;
-  let peopleRows: number[] = [];
+  let hairMesh: THREE.InstancedMesh | null = null;
+  const hairGeo = hairGeometry();
+  let peopleRows: number[] = [], hairRows: number[] = [];
   let viewRow = R;
   const upTo = (rows: number[], r: number) => { let n = 0; while (n < rows.length && rows[n] <= r) n++; return n; };
   const seatRows = seats.map((x) => x.rowIndex);
@@ -502,7 +522,8 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       const h: V3 = [0, 0, 0];
       for (const [nx, nz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) eRoom(rig, x, y, z, nx, 0, nz, h);
       // house lights at pre-show level + screen light bounced off the room (tints the seat backs)
-      amb.set([h[0] / 4 + rig.bounce[0] + kr * 0.2 + 0.03, h[1] / 4 + rig.bounce[1] + kg * 0.2 + 0.026, h[2] / 4 + rig.bounce[2] + kb * 0.2 + 0.024], i * 3);
+      amb.set([h[0] / 4 + rig.bounce[0] + kr * 0.4 + 0.03, h[1] / 4 + rig.bounce[1] + kg * 0.4 + 0.026, h[2] / 4 + rig.bounce[2] + kb * 0.4 + 0.024], i * 3);
+      top.set([t[0] + kr * 0.3, t[1] + kg * 0.3, t[2] + kb * 0.3], i * 3);
     });
     return { amb, key, dir, top };
   };
@@ -557,6 +578,8 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
 
   function buildPeople() {
     if (people) { group.remove(people); people.dispose(); }
+    if (hairMesh) { group.remove(hairMesh); hairMesh.dispose(); }
+    const hairOf: number[] = [], hairM: THREE.Matrix4[] = [];
     const list = seats.filter((s) => occ.has(s.id));
     people = new THREE.InstancedMesh(personGeo, personMat, Math.max(1, list.length));
     people.count = list.length;
@@ -575,6 +598,13 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       p.set(s.x + (r() - 0.5) * 0.06, s.floorY - 0.1 + (r() - 0.5) * 0.08, s.z + 0.04 + (r() - 0.5) * 0.05);
       m4.compose(p, q, sc3);
       people!.setMatrixAt(i, m4);
+      const style = r();
+      if (style > 0.2) { // short crop = no extra volume; otherwise bob, volume or long hair
+        const sy = style > 0.72 ? 1.4 + r() * 0.5 : 1 + r() * 0.18, sx = 1 + r() * 0.14, sz = 1.02 + r() * 0.12;
+        const loc = new THREE.Matrix4().makeTranslation(HC[0], HC[1] - HRY * (sy - 1), HC[2])
+          .multiply(new THREE.Matrix4().makeScale(sx, sy, sz)).multiply(new THREE.Matrix4().makeTranslation(-HC[0], -HC[1], -HC[2]));
+        hairOf.push(i); hairM.push(m4.clone().multiply(loc));
+      }
       cloth.set(hexLin(CL[Math.floor(r() * CL.length)], 0.9), i * 3);
       hair.set(hexLin(HR[Math.floor(r() * HR.length)], 0.9), i * 3);
       skin.set(hexLin(SK[Math.floor(r() * SK.length)], 0.85), i * 3);
@@ -582,8 +612,17 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     personGeo.setAttribute('iCloth', new THREE.InstancedBufferAttribute(cloth, 3));
     personGeo.setAttribute('iHair', new THREE.InstancedBufferAttribute(hair, 3));
     personGeo.setAttribute('iSkin', new THREE.InstancedBufferAttribute(skin, 3));
-    setProbes(personGeo, probes(list.map((s) => [s.x, s.floorY + 1.15, s.z + 0.05]), art2));
+    const hp = probes(list.map((s) => [s.x, s.floorY + 1.1, s.z + 0.05]), art2);
+    setProbes(personGeo, hp);
     group.add(people);
+    hairMesh = new THREE.InstancedMesh(hairGeo, personMat, Math.max(1, hairOf.length));
+    hairMesh.count = hairOf.length;
+    hairM.forEach((mm, k) => hairMesh!.setMatrixAt(k, mm));
+    const sub = (a: Float32Array) => { const o = new Float32Array(hairOf.length * 3); hairOf.forEach((i, k) => o.set(a.subarray(i * 3, i * 3 + 3), k * 3)); return o; };
+    for (const [n, a] of [['iCloth', cloth], ['iHair', hair], ['iSkin', skin]] as [string, Float32Array][]) hairGeo.setAttribute(n, new THREE.InstancedBufferAttribute(sub(a), 3));
+    setProbes(hairGeo, { amb: sub(hp.amb), key: sub(hp.key), dir: sub(hp.dir), top: sub(hp.top) });
+    hairRows = hairOf.map((i) => list[i].rowIndex);
+    group.add(hairMesh);
     applyViewRow();
   }
   function applyViewRow() {
@@ -591,6 +630,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     seatMesh.count = plateMesh.count = upTo(seatRows, r);
     armMesh.count = upTo(armRows, r);
     if (people) people.count = upTo(peopleRows, r);
+    if (hairMesh) hairMesh.count = upTo(hairRows, r);
   }
 
   applyArt(art2);
@@ -612,6 +652,24 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       tex.dispose();
     },
   };
+}
+
+const HC: V3 = [0, 1.235, 0.09], HRY = 0.118;
+/** Hair volume cap (top + back of the head), scaled per person into bob / volume / long shapes. */
+function hairGeometry(): THREE.BufferGeometry {
+  const m = new MB();
+  const rx = 0.09, rz = 0.107, LAT = 6, LON = 10;
+  for (let j = 0; j <= LAT; j++) for (let i = 0; i < LON; i++) {
+    const t = (i / LON) * Math.PI * 2, front = Math.sin(t) < -0.25;
+    const th = (j / LAT) * Math.PI * (front ? 0.36 : 0.62);
+    const x = Math.cos(t) * Math.sin(th), y = Math.cos(th), z = Math.sin(t) * Math.sin(th);
+    m.vert(HC[0] + x * rx, HC[1] + y * HRY, HC[2] + z * rz, x, y, z, [0, 0, 1], undefined, 0.75 + 0.25 * y);
+  }
+  for (let j = 0; j < LAT; j++) for (let i = 0; i < LON; i++) {
+    const a = j * LON + i, b = j * LON + ((i + 1) % LON), c = (j + 1) * LON + ((i + 1) % LON), d = (j + 1) * LON + i;
+    m.idx.push(a, b, c, a, c, d);
+  }
+  return m.litGeometry();
 }
 
 // ------------------------------------------------------------------ seat model (seat-local: origin = floor under the eye, -z = towards the screen)

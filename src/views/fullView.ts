@@ -62,7 +62,7 @@ export function mountFullView(root: HTMLElement) {
         <button class="fv-close" type="button" aria-label="Sluiten (Esc)"><span>Sluiten</span><kbd>Esc</kbd></button>
         <div class="fv-dock" role="group" aria-label="Stoel kiezen">
           <div class="fv-info"><span class="fv-demo" title="Alle gegevens zijn demogegevens">DEMO</span><span class="fv-title"></span><span class="fv-meta"></span><span class="fv-drag">Sleep om rond te kijken</span></div>
-          <div class="fv-row">
+          <div class="fv-row fv-main">
             <div class="fv-seat" aria-live="polite">
               <span class="fv-seatname"></span>
               <span class="fv-sep"></span>

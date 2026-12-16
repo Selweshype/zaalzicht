@@ -240,7 +240,7 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
       canvas.style.touchAction = m === 'full' ? 'none' : 'pan-y';
       ro.disconnect(); ro.observe(c);
       api.resize();
-      if (modeChanged && !tween) { const p = pose(seatNow); if (p) { cur = p; needs = true; } }
+      if (modeChanged) { const p = pose(seatNow); if (p) { if (tween) tween.to = p; else { cur = p; needs = true; } } }
     },
     resize() {
       const p = canvas.parentElement;
@@ -250,7 +250,7 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
       if (w === cssW && h === cssH) return;
       cssW = w; cssH = h;
       camera.aspect = w / h; camera.updateProjectionMatrix();
-      if (!tween) { const q = pose(seatNow); if (q) cur = q; }
+      const q = pose(seatNow); if (q) { if (tween) tween.to = q; else cur = q; }
       curPR = 0; needs = true;
     },
     dispose() {

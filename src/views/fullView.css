@@ -50,3 +50,17 @@
 .fv-info .fv-meta{color:#d9d3e4}
 .fv-drag{padding-left:10px;border-left:1px solid rgba(255,255,255,.22);color:#e9e4f0;font-weight:600}
 @media (max-width:640px){.fv-info{flex-wrap:wrap;justify-content:center;white-space:normal}.fv-drag{display:none}}
+
+/* round 3: slimmer, calmer dock */
+.fv-dock{bottom:14px;gap:6px}
+.fv-seat{height:38px;padding:0 13px;gap:10px;background:rgba(10,9,14,.72)}
+.fv-seatname{font-size:15px}
+.fv-score b{font-size:16px}
+.fv-primary{height:38px;padding:0 14px;font-size:13px}
+.fv-nav{gap:6px}
+.fv-nav .fv-btn{height:28px;padding:0 10px;font-size:12px;font-weight:600;background:rgba(10,9,14,.5);border-color:rgba(255,255,255,.1);color:var(--ink-2)}
+.fv-nav .fv-btn span{font-size:13px}
+.fv-nav .fv-btn:disabled{opacity:1;color:var(--ink-3);border-style:dashed;background:rgba(10,9,14,.35)}
+.fv-info{font-size:12px;gap:7px}
+.fv-info .fv-title{font-size:15px}
+.fv-shade-bottom{height:130px;background:linear-gradient(0deg,rgba(4,3,6,.7),rgba(4,3,6,0))}
