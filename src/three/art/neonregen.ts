@@ -224,7 +224,7 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
   addGlow(wg, wglow, [[10, 0.8], [40, 0.6]]);
   wg.setTransform(1, 0, 0, 1, 0, 0);
   smearV(water, 2.2, vy / 2);
-  ripple(water, vy / 2, (y) => 1 + Math.pow((y - vy / 2) / (H / 2 - vy / 2), 1.2) * 11, 4242, 1, 0.16);
+  ripple(water, vy / 2, (y) => 1 + Math.pow((y - vy / 2) / (H / 2 - vy / 2), 1.2) * 7, 4242, 2, 0.1);
   ripple(water, vy / 2, (y) => 0.5 + ((y - vy / 2) / (H / 2 - vy / 2)) * 5, 991, 2, 0.31);
   wg.scale(0.5, 0.5);
   // broken reflections: dark ripple troughs and neon glints, horizontal and uneven
@@ -304,7 +304,7 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
     addGlow(rg, rglow, [[12, 0.9], [36, 0.7]]);
     rg.setTransform(1, 0, 0, 1, 0, 0);
     smearV(refl, 2, vy / 2);
-    ripple(refl, vy / 2, (y) => 1 + ((y - vy / 2) / (H / 2 - vy / 2)) * 7, 77, 1, 0.2);
+    ripple(refl, vy / 2, (y) => 1 + ((y - vy / 2) / (H / 2 - vy / 2)) * 3.5, 77, 2, 0.07);
     // puddle mask: wide, flat blobs
     const pm = cloudTexture(313, W / 2, H / 2, { contrast: 3.2, stretch: 0.35 });
     const pg = ctx(pm);
