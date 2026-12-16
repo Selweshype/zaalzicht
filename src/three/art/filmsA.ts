@@ -160,6 +160,16 @@ function zwarteZon(c: HTMLCanvasElement): void {
   g.fillStyle = linG(g, 0, hy - 14, 0, hy + 60, [[0, 'rgba(160,150,170,0)'], [0.4, 'rgba(170,160,175,0.22)'], [1, 'rgba(120,130,160,0)']]);
   g.fillRect(0, hy - 14, W, 74);
   motes(g, R, 260, [0, 0, W, H], '#e8eeff', [0.6, 1.6], [0.04, 0.18]);
+  // glare column on the thin ice under the eclipse, and cold pressure ridges in the foreground
+  g.save(); g.globalCompositeOperation = 'lighter';
+  g.fillStyle = linG(g, 0, hy, 0, H, [[0, 'rgba(190,210,255,0.34)'], [0.5, 'rgba(120,150,210,0.12)'], [1, 'rgba(120,150,210,0)']]);
+  g.beginPath(); g.moveTo(sx - 18, hy); g.lineTo(sx + 18, hy); g.lineTo(sx + 150, H); g.lineTo(sx - 150, H); g.closePath(); g.fill();
+  g.restore();
+  for (let i = 0; i < 9; i++) {
+    const x0 = R.r(-100, W), w0 = R.r(160, 420), h0 = R.r(10, 34), y0 = H + 4;
+    fillPoly(g, [[x0, y0], [x0 + w0 * 0.2, y0 - h0 * 0.6], [x0 + w0 * 0.5, y0 - h0], [x0 + w0 * 0.8, y0 - h0 * 0.5], [x0 + w0, y0]], linG(g, 0, y0 - h0, 0, y0, [[0, '#2a3552'], [1, '#070a12']]));
+    g.fillStyle = 'rgba(200,220,255,0.22)'; g.fillRect(x0 + w0 * 0.2, y0 - h0 * 0.62, w0 * 0.3, 1.5);
+  }
   finish(c, { seed: 404, bloom: 0.35, highlights: '#ff9a3c', shadows: '#1b3a6a', gradeAlpha: 0.3, lift: '#05070c', vignette: 0.6, vx: 1000, vy: 380, grain: 0.1 });
 }
 
@@ -318,6 +328,25 @@ function orbitNegen(c: HTMLCanvasElement): void {
   }
   g.restore();
   addGlow(g, glow, [[8, 1], [40, 0.8], [140, 0.5]]);
+  // foreground astronaut, rim-lit from the sun, tethered towards the ring
+  g.save();
+  g.translate(1640, 640); g.rotate(-0.35); g.scale(1.9, 1.9);
+  g.strokeStyle = 'rgba(230,225,215,0.55)'; g.lineWidth = 1.2;
+  g.beginPath(); g.moveTo(-6, -8); g.bezierCurveTo(-120, -80, -220, -30, -330, -150); g.stroke();
+  g.fillStyle = '#10121a';
+  g.beginPath(); g.ellipse(0, -48, 19, 20, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.roundRect(-24, -30, 48, 66, 14); g.fill();
+  g.beginPath(); g.roundRect(14, -26, 22, 52, 6); g.fill();
+  g.beginPath(); g.roundRect(-44, -22, 24, 12, 6); g.fill();
+  g.beginPath(); g.roundRect(-40, -10, 14, 42, 6); g.fill();
+  g.beginPath(); g.roundRect(-18, 32, 14, 44, 6); g.fill(); g.beginPath(); g.roundRect(2, 30, 14, 46, 6); g.fill();
+  g.fillStyle = '#05060a'; g.beginPath(); g.ellipse(-4, -48, 12, 13, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = 'rgba(255,214,170,0.85)'; g.lineWidth = 2.4;
+  g.beginPath(); g.arc(0, -48, 19.5, Math.PI * 0.62, Math.PI * 1.25); g.stroke();
+  g.beginPath(); g.moveTo(-24, -22); g.lineTo(-24, 28); g.stroke();
+  g.beginPath(); g.moveTo(-18, 36); g.lineTo(-18, 72); g.stroke();
+  g.fillStyle = '#ff7a1a'; g.fillRect(-12, -4, 10, 4);
+  g.restore();
   finish(c, { seed: 909, bloom: 0.3, highlights: '#ffb070', shadows: '#1a2a4a', gradeAlpha: 0.25, lift: '#020308', vignette: 0.5, grain: 0.09 });
 }
 

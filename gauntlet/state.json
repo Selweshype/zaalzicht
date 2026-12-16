@@ -1,5 +1,5 @@
 {
- "updated": "12:41 (UTC)",
+ "updated": "12:42 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
@@ -161,6 +161,10 @@
   {
    "t": "12:41",
    "text": "3 · Filter zaalbeleving: round 2, critic picked OURS blind."
+  },
+  {
+   "t": "12:42",
+   "text": "Screen art: all 18 films have their own painted still (avg 83 ms, max 232 ms). Zwarte Zon, Orbit Negen and Stille Grachten improved."
   }
  ]
 }

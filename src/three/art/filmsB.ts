@@ -160,6 +160,16 @@ function stilleGrachten(c: HTMLCanvasElement): void {
   // mist band and a single street lamp
   g.fillStyle = linG(g, 0, hy - 140, 0, hy + 80, [[0, 'rgba(127,163,139,0)'], [0.6, 'rgba(127,163,139,0.28)'], [1, 'rgba(127,163,139,0)']]);
   g.fillRect(0, hy - 140, W, 220);
+  // light from the wrong window: a cold cone through the mist, a glow and a moored boat
+  g.save(); g.globalCompositeOperation = 'lighter';
+  g.fillStyle = linG(g, 0, hy - 130, 0, hy + 20, [[0, 'rgba(233,226,208,0.22)'], [1, 'rgba(233,226,208,0)']]);
+  g.beginPath(); g.moveTo(964, hy - 130); g.lineTo(1006, hy - 130); g.lineTo(1120, hy + 20); g.lineTo(840, hy + 20); g.closePath(); g.fill();
+  spot(g, 985, hy - 129, 150, '#e9e2d0', 0.3, 0.8);
+  g.restore();
+  g.fillStyle = '#040807';
+  g.beginPath(); g.moveTo(1380, hy + 34); g.quadraticCurveTo(1470, hy + 54, 1620, hy + 30); g.lineTo(1590, hy + 18); g.lineTo(1400, hy + 18); g.closePath(); g.fill();
+  g.fillRect(1500, hy - 34, 3, 52);
+  g.fillStyle = 'rgba(233,226,208,0.12)'; g.fillRect(1380, hy + 58, 240, 3);
   motes(g, R, 200, [0, 0, W, H], '#e9e2d0', [0.6, 1.4], [0.03, 0.12]);
   finish(c, { seed: 317, bloom: 0.3, highlights: '#cfe0c8', shadows: '#0d2a22', gradeAlpha: 0.32, lift: '#060c0a', vignette: 0.75, vx: 1150, vy: 430, grain: 0.13 });
 }
@@ -281,7 +291,7 @@ function zilverenUur(c: HTMLCanvasElement): void {
   spot(g, dx, dy - 150, 420, '#c9c6d6', 0.25, 0.9);
   g.restore();
   dance(g, '#07060a', 1);
-  g.save(); g.globalAlpha = 0.25; g.filter = 'blur(3px)'; dance(g, '#07060a', -0.6); g.restore();
+  g.save(); g.globalAlpha = 0.18; dance(g, '#07060a', -0.6); g.restore();
   g.strokeStyle = 'rgba(233,163,182,0.7)'; g.lineWidth = 2;
   g.beginPath(); g.moveTo(dx + 50, dy - 225); g.quadraticCurveTo(dx + 60, dy - 150, dx + 72, dy - 62); g.stroke();
   addGlow(g, glow, [[8, 1], [40, 0.8], [120, 0.5]]);

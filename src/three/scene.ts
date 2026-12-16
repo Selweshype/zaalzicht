@@ -650,7 +650,7 @@ function armGeometry(): THREE.BufferGeometry {
   m.box(-0.028, 0, -0.24, 0.028, 0.62, 0.3, dark, { skip: '-y', ao: (_x, y) => 0.3 + 0.6 * (y / 0.62) });
   m.box(-0.042, 0.62, -0.3, 0.042, 0.665, 0.34, pad, { skip: '-y', ao: 0.95 });
   // cupholder ring at the front of the armrest
-  const cz = -0.215, r0 = 0.047, r1 = 0.036, ya = 0.6, yb = 0.705, N = 10;
+  const cz = -0.215, r0 = 0.047, r1 = 0.036, ya = 0.6, yb = 0.705, N = 6;
   for (let i = 0; i < N; i++) {
     const t0 = (i / N) * Math.PI * 2, t1 = ((i + 1) / N) * Math.PI * 2;
     const c0 = Math.cos(t0), s0 = Math.sin(t0), c1 = Math.cos(t1), s1 = Math.sin(t1);
@@ -660,9 +660,6 @@ function armGeometry(): THREE.BufferGeometry {
     const e = m.vert(c0 * r1, yb, cz + s0 * r1, 0, 1, 0, rim, undefined, 1), f = m.vert(c1 * r1, yb, cz + s1 * r1, 0, 1, 0, rim, undefined, 1);
     const g2 = m.vert(c0 * r0, yb, cz + s0 * r0, 0, 1, 0, rim, undefined, 1), h2 = m.vert(c1 * r0, yb, cz + s1 * r0, 0, 1, 0, rim, undefined, 1);
     m.idx.push(e, h2, g2, e, f, h2);
-    const i0 = m.vert(c0 * r1, yb, cz + s0 * r1, -c0, 0, -s0, dark, undefined, 0.4), i1 = m.vert(c1 * r1, yb, cz + s1 * r1, -c1, 0, -s1, dark, undefined, 0.4);
-    const i2 = m.vert(c1 * r1, ya + 0.02, cz + s1 * r1, -c1, 0, -s1, dark, undefined, 0.1), i3 = m.vert(c0 * r1, ya + 0.02, cz + s0 * r1, -c0, 0, -s0, dark, undefined, 0.1);
-    m.idx.push(i0, i2, i1, i0, i3, i2);
   }
   return m.litGeometry();
 }
@@ -676,7 +673,7 @@ function plateGeometry(): THREE.BufferGeometry {
 function personGeometry(): THREE.BufferGeometry {
   const m = new MB();
   const CLOTH: V3 = [1, 0, 0], SKIN: V3 = [0, 1, 0], HAIR: V3 = [0, 0, 1];
-  const N = 12;
+  const N = 8;
   const rings: [number, number, number, number, V3][] = [
     [0.42, 0.19, 0.13, 0.1, CLOTH], [0.78, 0.205, 0.125, 0.12, CLOTH], [0.99, 0.215, 0.11, 0.13, CLOTH],
     [1.055, 0.16, 0.09, 0.13, CLOTH], [1.09, 0.075, 0.06, 0.12, CLOTH], [1.1, 0.05, 0.048, 0.11, SKIN], [1.15, 0.046, 0.046, 0.1, SKIN],
@@ -695,7 +692,7 @@ function personGeometry(): THREE.BufferGeometry {
     m.idx.push(a, c, b, a, d, c);
   }
   // head: ellipsoid, hair on top and back
-  const hc: V3 = [0, 1.235, 0.085], rx = 0.082, ry = 0.112, rz = 0.1, LAT = 8, LON = 12;
+  const hc: V3 = [0, 1.235, 0.085], rx = 0.082, ry = 0.112, rz = 0.1, LAT = 6, LON = 9;
   const hs = m.count;
   for (let j = 0; j <= LAT; j++) {
     const th = (j / LAT) * Math.PI, sy = Math.cos(th), sr = Math.sin(th);

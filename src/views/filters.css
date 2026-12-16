@@ -256,3 +256,10 @@
   .mtf-opt:not(.mtf-opt--radio) { grid-template-columns: 20px 32px minmax(0, 1fr) auto; }
   .mtf-tile { width: 32px; height: 32px; }
 }
+
+/* Phone: wider edge fade so it is obvious the row scrolls sideways; the next chip peeks through it. */
+@container (max-width: 480px) {
+  .mtf-row { scroll-padding-inline: 2px 40px; }
+  .mtf-row.fade-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
+  .mtf-row.fade-l.fade-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 56px), transparent); }
+}

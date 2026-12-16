@@ -112,6 +112,7 @@ let menuKey: MenuKey | null = null;
 let draft: string[] = [];
 let raf = 0;
 let focusOnOpen = false;
+let revealKey: MenuKey | null = null;
 const mobile = window.matchMedia('(max-width: 640px)');
 
 const openKey = (): MenuKey | null =>
@@ -479,14 +480,15 @@ function fitRow() {
   const row = root.querySelector<HTMLElement>('.mtf-row');
   if (!row) return;
   row.classList.remove('tight-1', 'tight-2');
-  if (mobile.matches) return;
-  for (const c of ['tight-1', 'tight-2']) if (row.scrollWidth > row.clientWidth + 1) row.classList.add(c);
+  // Decided by column width only (not by which chips are active) so chip widths stay the same between states.
+  if (!mobile.matches && row.clientWidth < 600) row.classList.add('tight-2');
 }
 function render() {
   const fk = root.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.fk : undefined;
   const keepScroll = root.querySelector<HTMLElement>('.mtf-row')?.scrollLeft ?? 0;
   root.innerHTML = chipsHTML();
   root.querySelector<HTMLElement>('.mtf-row')!.scrollLeft = keepScroll;
+  const reveal = revealKey; revealKey = null;
   if (fk) {
     const again = root.querySelector<HTMLElement>(`[data-fk="${fk}"]`) ??
       root.querySelector<HTMLElement>(`[data-fk="chip-${fk.replace(/^reset-/, '').replace('all', 'time')}"]`);
@@ -501,6 +503,12 @@ function render() {
   };
   row.addEventListener('scroll', fade, { passive: true });
   fitRow();
+  // A filter was just applied: slide its chip fully into view (badge and x included), leaving the next chip peeking.
+  const target = reveal && row.querySelector<HTMLElement>(`[data-chip="${reveal}"].is-active`);
+  if (target && row.scrollWidth > row.clientWidth) {
+    const rl = row.getBoundingClientRect().left, tl = target.getBoundingClientRect().left;
+    row.scrollTo({ left: Math.max(0, row.scrollLeft + tl - rl - 2) });
+  }
   requestAnimationFrame(fade);
   syncMenu();
 }
@@ -528,6 +536,9 @@ export function mountFilters(el: HTMLElement) {
   mobile.addEventListener?.('change', place);
 
   subscribe((s, p) => {
+    if (s.timeOfDay !== p.timeOfDay && s.timeOfDay !== 'alle') revealKey = 'time';
+    else if (s.experiences !== p.experiences && s.experiences.length) revealKey = 'exp';
+    else if (s.cinemaIds !== p.cinemaIds && s.cinemaIds.length) revealKey = 'cinema';
     if (s.filmId !== p.filmId || s.date !== p.date || s.timeOfDay !== p.timeOfDay || s.experiences !== p.experiences ||
         s.cinemaIds !== p.cinemaIds || s.openMenu !== p.openMenu || s.overlay !== p.overlay || s.view !== p.view) render();
   });

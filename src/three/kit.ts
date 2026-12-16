@@ -36,7 +36,7 @@ vec3 toDisplay(vec3 c){
   const mat3 IM = mat3(vec3(0.59719,0.07600,0.02840), vec3(0.35458,0.90834,0.13383), vec3(0.04823,0.01566,0.83777));
   const mat3 OM = mat3(vec3(1.60475,-0.10208,-0.00327), vec3(-0.53108,1.10813,-0.07276), vec3(-0.07367,-0.00605,1.07602));
   c = clamp(OM * rrtFit(IM * (c / 0.6)), 0.0, 1.0);
-  return mix(c * 12.92, 1.055 * pow(c, vec3(1.0/2.4)) - 0.055, step(0.0031308, c));
+  vec3 r = sqrt(c); return r * (1.12 - 0.12 * r); // cheap sRGB encode (per vertex)
 }`;
 const DITHER = 'gl_FragColor.rgb += (fract(dot(gl_FragCoord.xy, vec2(0.7548776662, 0.56984029))) - 0.5) / 255.0;';
 
@@ -250,7 +250,7 @@ export function instancedMaterial(kind: 'seat' | 'people' | 'plate'): THREE.Shad
         #endif
         float kd = max(dot(n, iDir), 0.0);
         vec3 E = iAmb * (0.72 + 0.28 * n.y) + iKey * kd + iTop * max(n.y, 0.0);
-        float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0) * max(dot(-v, iDir) * 0.8 + 0.2, 0.0);
+        float rr = 1.0 - max(dot(n, v), 0.0); float rim = rr * rr * rr * max(dot(-v, iDir) * 0.8 + 0.2, 0.0);
         vec3 c = alb * E * aAo + rim * uRim * aAo * (iKey * (0.25 + alb * 1.5) + iTop * 0.08);
         vC = toDisplay(c);
         #if PLATE
