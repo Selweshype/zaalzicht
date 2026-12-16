@@ -86,8 +86,17 @@ function tulpenkoorts(c: HTMLCanvasElement): void {
     g.save(); g.translate(x0, y0); g.rotate(a);
     g.fillStyle = '#0e0507'; g.fillRect(0, -w, L - 90, w * 2);
     g.fillStyle = 'rgba(243,227,195,0.85)'; g.fillRect(L - 110, -w * 1.25, 22, w * 2.5);
-    g.fillStyle = linG(g, L - 90, -w, L - 90, w, [[0, '#e0a888'], [1, '#5a2a20']]);
-    smoothPath(g, [[L - 90, -w * 0.8], [L - 30, -w * 0.9], [L + 20, -w * 0.5], [L + 34, -w * 0.1], [L + 10, w * 0.1], [L - 30, w * 0.7], [L - 90, w * 0.8]]); g.fill();
+    g.fillStyle = linG(g, L - 90, -w, L - 90, w, [[0, '#e0a888'], [1, '#6a3024']]);
+    g.beginPath(); g.ellipse(L - 58, 0, 36, w * 0.78, 0, 0, Math.PI * 2); g.fill();
+    g.lineCap = 'round';
+    for (let k = 0; k < 4; k++) {
+      const off = (k - 1.5) * w * 0.38;
+      g.strokeStyle = k < 2 ? '#d49a7a' : '#8a4a36';
+      g.lineWidth = w * 0.3;
+      g.beginPath(); g.moveTo(L - 40, off * 0.9); g.quadraticCurveTo(L - 4, off * 1.05 - 6, L + 26 - Math.abs(k - 1.5) * 12, off * 1.15 + 10); g.stroke();
+    }
+    g.strokeStyle = '#d49a7a'; g.lineWidth = w * 0.32;
+    g.beginPath(); g.moveTo(L - 70, -w * 0.55); g.quadraticCurveTo(L - 40, -w * 1.1, L - 14, -w * 0.95); g.stroke();
     g.restore();
   };
   hand(W + 40, 120, 1555, 300, 34); hand(W + 40, 700, 1540, 470, 38); hand(860, H + 40, 1210, 470, 36); hand(1700, -60, 1430, 180, 30);
@@ -137,8 +146,7 @@ function stilleGrachten(c: HTMLCanvasElement): void {
   // the canal: the reflection shows a lit window that is dark in the house
   reflect(c, hy, 0.75, 3, 5, '#6f8a7c');
   g.fillStyle = 'rgba(5,12,10,0.35)'; g.fillRect(0, hy, W, H - hy);
-  const hx = -30 + 170 + 150 + 190 + 160 + 150 + 10;
-  const wrongX = hx + 250 * 0.14, wrongY = hy + 70 + 60 + 2 * 92 - 62;
+  const wrongX = 800 + 250 * 0.7, wrongY = 2 * hy - (hy - 70 - 92 - 60 + 62);
   g.fillStyle = 'rgba(233,226,208,0.9)'; g.fillRect(wrongX, wrongY, 250 * 0.18, 62);
   spot(g, wrongX + 22, wrongY + 31, 180, '#e9e2d0', 0.35);
   g.fillStyle = 'rgba(10,14,12,0.9)';
@@ -558,9 +566,20 @@ function koudBloed(c: HTMLCanvasElement): void {
   // red scarf frozen in the ice, right third
   const sx = 1380, sy = 690;
   g.fillStyle = 'rgba(200,220,232,0.55)'; g.beginPath(); g.ellipse(sx, sy, 340, 70, -0.04, 0, Math.PI * 2); g.fill();
-  g.strokeStyle = '#b3121b'; g.lineCap = 'round';
-  g.lineWidth = 34; g.beginPath(); g.moveTo(sx - 240, sy + 10); g.bezierCurveTo(sx - 120, sy - 50, sx - 40, sy + 50, sx + 60, sy - 4); g.bezierCurveTo(sx + 140, sy - 40, sx + 200, sy + 30, sx + 260, sy + 8); g.stroke();
-  g.lineWidth = 6; g.strokeStyle = 'rgba(255,120,120,0.5)'; g.beginPath(); g.moveTo(sx - 230, sy); g.bezierCurveTo(sx - 120, sy - 58, sx - 40, sy + 40, sx + 60, sy - 14); g.stroke();
+  {
+    const cen = (t: number): Pt => [sx - 250 + t * 500, sy + Math.sin(t * Math.PI * 2.2) * 28 - t * 10];
+    const wid = (t: number) => 18 + 16 * Math.pow(Math.sin(t * Math.PI * 3.3), 2) + t * 10;
+    const up: Pt[] = [], dn: Pt[] = [];
+    for (let t = 0; t <= 1.0001; t += 0.04) { const [x, y] = cen(t); up.push([x, y - wid(t)]); dn.push([x + 6, y + wid(t)]); }
+    poly(g, [...up, ...dn.reverse()]);
+    g.fillStyle = linG(g, 0, sy - 50, 0, sy + 50, [[0, '#d8323a'], [0.5, '#b3121b'], [1, '#5a060c']]);
+    g.fill();
+    g.strokeStyle = 'rgba(60,0,6,0.55)'; g.lineWidth = 3;
+    for (let t = 0.08; t < 1; t += 0.11) { const [x, y] = cen(t); g.beginPath(); g.moveTo(x - 8, y - wid(t)); g.quadraticCurveTo(x + 6, y, x - 4, y + wid(t)); g.stroke(); }
+    g.strokeStyle = '#b3121b'; g.lineWidth = 3;
+    const [ex, ey] = cen(1);
+    for (let k = -4; k <= 4; k++) { g.beginPath(); g.moveTo(ex + 4, ey + k * 7); g.lineTo(ex + 30, ey + k * 8 + 4); g.stroke(); }
+  }
   g.fillStyle = 'rgba(232,240,245,0.35)'; g.beginPath(); g.ellipse(sx, sy - 6, 330, 60, -0.04, 0, Math.PI * 2); g.fill();
   g.fillStyle = 'rgba(255,255,255,0.6)'; g.fillRect(sx - 280, sy - 36, 140, 3); g.fillRect(sx + 60, sy - 46, 90, 2);
   motes(g, R, 500, [0, 0, W, H], '#ffffff', [0.8, 2.2], [0.2, 0.7]);
@@ -586,6 +605,9 @@ function stuntman(c: HTMLCanvasElement): void {
   // smoke rolling up
   const sm = cloudTexture(8, 1100, 700, { contrast: 2.2 });
   const smg = ctx(sm); smg.globalCompositeOperation = 'source-in'; smg.fillStyle = linG(smg, 0, 0, 0, 700, [[0, 'rgba(20,18,18,0.9)'], [1, 'rgba(120,50,20,0.6)']]); smg.fillRect(0, 0, 1100, 700);
+  smg.globalCompositeOperation = 'destination-in';
+  smg.fillStyle = radG(smg, 550, 430, 560, [[0, 'rgba(0,0,0,1)'], [0.55, 'rgba(0,0,0,0.85)'], [1, 'rgba(0,0,0,0)']]);
+  smg.fillRect(0, 0, 1100, 700);
   g.drawImage(sm, ex - 550, ey - 900);
   // scaffolding on the left, lit yellow by the blast
   g.strokeStyle = '#2a2a2a'; g.lineWidth = 8;

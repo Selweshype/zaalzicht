@@ -28,7 +28,7 @@ export function groteSprong(f: Film): string {
     grainDef(id('n'), 0.9, 0.4),
   ].join('');
   const T = 'SPRONG';
-  const ts = fit(ANTON, T, 344, 6);
+  const ts = fit(ANTON, T, 330, 6);
   const body = `
 <rect width="400" height="600" fill="url(#${id('sky')})"/>
 <ellipse cx="300" cy="${HY}" rx="170" ry="90" fill="url(#${id('glow')})"/>
@@ -44,8 +44,8 @@ ${skater}
 <path d="M50 462H350${ticks}" stroke="${blue}" stroke-width="1.2" fill="none"/>
 ${word(TIGHT8, '12 M', 200, 482, 15, { anchor: 'middle', track: 60, a: `fill="${blue}"` })}
 ${text(200, 32, 'WIETSKE PLOEG      MARCO ELST', { size: 10, wt: 700, fill: blue, anchor: 'middle', ls: 3 })}
-${word(TIGHT8, 'DE GROTE', 200, 74, 22, { anchor: 'middle', track: 420, a: `fill="${red}"` })}
-${word(ANTON, T, 200, 84 + ts * 0.86, ts, { anchor: 'middle', track: 6, a: `fill="${blue}"` })}
+${word(TIGHT8, 'DE GROTE', 200, 104, 22, { anchor: 'middle', track: 420, a: `fill="${red}"` })}
+${word(ANTON, T, 200, 112 + ts * 0.86, ts, { anchor: 'middle', track: 6, a: `fill="${blue}"` })}
 ${text(200, 512, f.tagline, { size: 15, wt: 800, fill: '#14385f', anchor: 'middle' })}
 ${footer(f, 534, { fill: '#1d3a5e', date: blue, op: 0.85 })}
 ${grainRect(id('n'), 0.35, 'multiply')}`;

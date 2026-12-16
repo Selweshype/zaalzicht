@@ -1,10 +1,24 @@
-// 3D hall view. Owned by the 3D builder. Basic placeholder: correct geometry, no realism yet.
+// 3D hall view. Owned by the 3D builder.
+// One WebGL renderer for the whole app (side-panel preview and fullscreen share it). Renders on demand:
+// only while the camera moves (at a dynamic, frame-time driven resolution) plus one full-resolution
+// frame once it is still. Seat switches tween in <= 560 ms and then dispatch 'mt:seat-settled'.
 import * as THREE from 'three';
 import type { HallView, HallViewOptions } from '../contracts';
-import { seatById, seatsOf } from '../hall/layout';
+import { seatById } from '../hall/layout';
 import { screenArt } from './screenArt';
+import { buildHall, type HallScene } from './scene';
 
-let shared: HallView | null = null;
+export interface HallViewExtra {
+  /** Smoothly turn the camera back to the screen. */
+  recenter(): void;
+  /** True while the user has turned away from the screen. */
+  lookedAway(): boolean;
+  canvas: HTMLCanvasElement;
+}
+type Full = HallView & HallViewExtra;
+
+let shared: Full | null = null;
+let lastPreview: HTMLElement | null = null;
 
 /** One renderer for the whole app: preview and fullscreen re-use it. */
 export function getHallView(container: HTMLElement, opts: HallViewOptions): HallView {
@@ -12,80 +26,240 @@ export function getHallView(container: HTMLElement, opts: HallViewOptions): Hall
   else { shared.mount(container, opts.mode); shared.update(opts); }
   return shared;
 }
+export function hallControls(): HallViewExtra | null { return shared; }
+/** Put the canvas back into the last preview container (used when the fullscreen view closes). */
+export function restorePreview() {
+  if (shared && lastPreview && lastPreview.isConnected && shared.canvas.parentElement !== lastPreview) shared.mount(lastPreview, 'preview');
+}
 
-export function createHallView(container: HTMLElement, init: HallViewOptions): HallView {
-  let opts = { ...init };
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+interface Pose { x: number; y: number; z: number; yaw: number; pitch: number; fov: number }
+const D2R = Math.PI / 180;
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+export function createHallView(container: HTMLElement, init: HallViewOptions): Full {
+  let opts: HallViewOptions = { ...init };
+  let mode = init.mode;
+  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', stencil: false });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  // ACES + sRGB are applied per vertex inside our own shaders (same constants as three's ACESFilmic).
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.setClearColor(0x040306, 1);
+  const canvas = renderer.domElement;
+  canvas.style.cssText = 'display:block;width:100%;height:100%;cursor:grab;outline:none';
+  canvas.setAttribute('aria-label', '3D-zicht vanuit je stoel. Sleep om rond te kijken.');
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#050407');
-  const camera = new THREE.PerspectiveCamera(55, 1, 0.05, 200);
-  let room = new THREE.Group();
-  scene.add(room);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+  const camera = new THREE.PerspectiveCamera(60, 1, 0.05, 140);
+  camera.rotation.order = 'YXZ';
+
+  let hs: HallScene | null = null;
+  let art: HTMLCanvasElement | null = null;
+  let artTimers: number[] = [];
+  let needs = true, isHi = false, curPR = 0, cssW = 1, cssH = 1;
+  let budget = 240_000; // pixels per frame while moving; adapts to the measured frame time
+  const motionD: number[] = [];
+  let motionFrames = 0;
 
   function build() {
-    scene.remove(room);
-    room = new THREE.Group();
-    const { hall } = opts;
-    const seats = seatsOf(hall);
-    const depth = hall.firstRowDistance + hall.rows.length * hall.rowDepth + 3;
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(hall.roomWidth, depth), new THREE.MeshLambertMaterial({ color: '#1b1820' }));
-    floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, depth / 2); room.add(floor);
-    const tex = new THREE.CanvasTexture(screenArt(opts.filmId));
-    tex.colorSpace = THREE.SRGBColorSpace;
-    const scr = new THREE.Mesh(new THREE.PlaneGeometry(hall.screen.width, hall.screen.height), new THREE.MeshBasicMaterial({ map: tex }));
-    scr.position.set(0, hall.screen.bottom + hall.screen.height / 2, -0.01); room.add(scr);
-    const geo = new THREE.BoxGeometry(hall.seatWidth * 0.9, 0.9, 0.18);
-    const mat = new THREE.MeshLambertMaterial({ color: hall.seatColor });
-    const inst = new THREE.InstancedMesh(geo, mat, seats.length);
-    const m = new THREE.Matrix4();
-    seats.forEach((s, i) => { m.makeTranslation(s.x, s.floorY + 0.45, s.z + 0.35); inst.setMatrixAt(i, m); });
-    room.add(inst);
-    scene.add(room);
+    if (hs) { scene.remove(hs.group); hs.dispose(); }
+    art = screenArt(opts.filmId);
+    hs = buildHall(opts.hall, art, opts.occupied);
+    scene.add(hs.group);
+    watchArt();
+    needs = true;
+  }
+  // The screen-art builder may repaint its canvas after we first upload it: re-check a few times.
+  function watchArt() {
+    artTimers.forEach(clearTimeout);
+    const sig0 = art && hs ? hs.artSig(art) : 0;
+    let sig = sig0;
+    artTimers = [700, 2000, 4500].map((ms) => window.setTimeout(() => {
+      if (!hs) return;
+      const a = screenArt(opts.filmId);
+      const s = hs.artSig(a);
+      if (a !== art || s !== sig) { art = a; sig = s; hs.setArt(a); needs = true; }
+    }, ms));
   }
 
-  function place(id: string) {
+  // ------------------------------------------------------------ camera framing
+  function pose(id: string): Pose | null {
     const s = seatById(opts.hall, id);
-    if (!s) return;
-    camera.position.set(s.x, s.eyeY, s.z);
-    camera.lookAt(0, opts.hall.screen.bottom + opts.hall.screen.height / 2, 0);
+    if (!s) return null;
+    const sc = opts.hall.screen, ze = Math.max(0, sc.curve);
+    const yawL = Math.atan2(sc.width / 2 + s.x, s.z - ze), yawR = Math.atan2(-(sc.width / 2 - s.x), s.z - ze);
+    const dh = Math.hypot(s.x * 0.5, s.z);
+    const pB = Math.atan2(sc.bottom - s.eyeY, dh), pT = Math.atan2(sc.bottom + sc.height - s.eyeY, dh);
+    const span = (pT - pB) / D2R;
+    const portrait = cssW / cssH < 1.05;
+    const base = portrait ? 70 : mode === 'full' ? 64 : 54;
+    const max = portrait ? 74 : mode === 'full' ? 70 : 64;
+    const fov = Math.min(max, Math.max(base, span + 9));
+    return { x: s.x, y: s.eyeY, z: s.z, yaw: (yawL + yawR) / 2, pitch: (pB + pT) / 2 - Math.max(0, span - 30) * 0.06 * D2R, fov };
+  }
+  let cur: Pose = pose(opts.seatId) ?? { x: 0, y: 1.2, z: 10, yaw: 0, pitch: 0, fov: 60 };
+  let seatNow = opts.seatId;
+  let yawOff = 0, pitchOff = 0, tYaw = 0, tPitch = 0, lookK = 0.45;
+  interface Tween { from: Pose; to: Pose; t0: number; dur: number; lift: number; seatId: string; resolve: (() => void)[]; promise: Promise<void> }
+  let tween: Tween | null = null;
+  let settleQueue: { id: string; resolve: (() => void)[] } | null = null;
+
+  function apply(p: Pose) {
+    camera.position.set(p.x, p.y, p.z);
+    camera.rotation.set(p.pitch + pitchOff, p.yaw + yawOff, 0);
+    if (Math.abs(camera.fov - p.fov) > 1e-3) { camera.fov = p.fov; camera.updateProjectionMatrix(); }
+  }
+  function go(id: string, jump = false): Promise<void> {
+    const to = pose(id);
+    if (!to) return Promise.resolve();
+    if (tween && tween.seatId === id) return tween.promise;
+    tYaw = 0; tPitch = 0; lookK = 0.2;
+    if (jump) {
+      if (tween) tween.resolve.forEach((r) => r());
+      tween = null; cur = to; seatNow = id; yawOff = pitchOff = 0; apply(cur); needs = true;
+      return new Promise((res) => { settleQueue = { id, resolve: [res] }; });
+    }
+    if (!tween && seatNow === id) return new Promise((res) => { settleQueue = { id, resolve: [res] }; needs = true; });
+    if (tween) tween.resolve.forEach((r) => r()); // superseded
+    const from = { ...cur };
+    const dist = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
+    let resolveFn: () => void = () => {};
+    const promise = new Promise<void>((res) => { resolveFn = res; });
+    tween = { from, to, t0: performance.now(), dur: Math.min(560, 260 + 45 * dist), lift: dist > 0.7 ? Math.min(0.5, 0.12 + 0.06 * dist) : 0.04, seatId: id, resolve: [resolveFn], promise };
+    seatNow = id;
+    return promise;
   }
 
-  let frames = 0, last = performance.now(), fps = 0, raf = 0;
-  function loop() {
-    raf = requestAnimationFrame(loop);
+  // ------------------------------------------------------------ rendering
+  const fullPR = () => Math.min(window.devicePixelRatio || 1, 2);
+  function render(hi: boolean) {
+    if (!hs || cssW < 2 || cssH < 2) return;
+    const pr = hi ? fullPR() : Math.min(fullPR(), Math.max(0.3, Math.sqrt(budget / (cssW * cssH))));
+    if (Math.abs(pr - curPR) > 1e-3 || canvas.width !== Math.floor(cssW * pr)) {
+      curPR = pr;
+      renderer.setPixelRatio(pr);
+      renderer.setSize(cssW, cssH, false);
+    }
+    hs.setPointScale(canvas.height / (2 * Math.tan((camera.fov * D2R) / 2)));
     renderer.render(scene, camera);
-    frames++;
-    const now = performance.now();
-    if (now - last >= 1000) { fps = (frames * 1000) / (now - last); frames = 0; last = now; }
+    isHi = hi;
+  }
+  function adapt(dt: number) {
+    if (++motionFrames <= 2 || dt > 150) return; // first frames after idle include the resize
+    motionD.push(dt);
+    if (motionD.length > 120) motionD.shift();
+    let slow = 0;
+    for (let i = Math.max(0, motionD.length - 12); i < motionD.length; i++) if (motionD[i] > 21) slow++;
+    if (slow >= 3) { budget = Math.max(50_000, budget * 0.75); motionD.length = 0; }
+    else if (motionD.length >= 120 && motionD.every((d) => d < 17.6)) { budget = Math.min(8e6, budget * 1.1); motionD.length = 0; }
   }
 
-  const api: HallView = {
-    async setSeat(id) { opts.seatId = id; place(id); requestAnimationFrame(() => window.dispatchEvent(new CustomEvent('mt:seat-settled', { detail: { seatId: id } }))); },
+  const ticks: number[] = [];
+  let raf = 0, lastT = performance.now(), lastMove = 0;
+  function loop(t: number) {
+    raf = requestAnimationFrame(loop);
+    ticks.push(t);
+    while (ticks.length && ticks[0] < t - 1000) ticks.shift();
+    const dt = t - lastT; lastT = t;
+    let moving = false, settled: Tween | null = null;
+    if (tween) {
+      const k = Math.min(1, (performance.now() - tween.t0) / tween.dur), e = ease(k);
+      const a = tween.from, b = tween.to;
+      cur = { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e + Math.sin(Math.PI * e) * tween.lift, z: a.z + (b.z - a.z) * e,
+        yaw: a.yaw + (b.yaw - a.yaw) * e, pitch: a.pitch + (b.pitch - a.pitch) * e, fov: a.fov + (b.fov - a.fov) * e };
+      moving = true;
+      if (k >= 1) { cur = { ...b }; settled = tween; tween = null; }
+    }
+    const f = 1 - Math.pow(1 - lookK, Math.min(4, dt / 16.7));
+    if (Math.abs(tYaw - yawOff) > 2e-4 || Math.abs(tPitch - pitchOff) > 2e-4) {
+      yawOff += (tYaw - yawOff) * f; pitchOff += (tPitch - pitchOff) * f; moving = true;
+    } else if (yawOff !== tYaw || pitchOff !== tPitch) { yawOff = tYaw; pitchOff = tPitch; moving = true; }
+    if (moving || dragging) {
+      apply(cur);
+      if (moving) { adapt(dt); render(false); lastMove = t; }
+    } else if (needs) {
+      apply(cur); render(t - lastMove > 140); needs = false;
+    } else if (!isHi && t - lastMove > 140) {
+      render(true); motionFrames = 0;
+    }
+    if (settled) fireSettled(settled.seatId, settled.resolve);
+    else if (settleQueue && !tween) { const q = settleQueue; settleQueue = null; fireSettled(q.id, q.resolve); }
+  }
+  function fireSettled(id: string, res: (() => void)[]) {
+    res.forEach((r) => r());
+    window.dispatchEvent(new CustomEvent('mt:seat-settled', { detail: { seatId: id } }));
+  }
+
+  // ------------------------------------------------------------ drag to look around
+  let dragging: { id: number; x: number; y: number } | null = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    dragging = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+    canvas.style.cursor = 'grabbing';
+    lookK = 0.45;
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragging || e.pointerId !== dragging.id) return;
+    const k = (camera.fov * D2R) / Math.max(200, cssH);
+    tYaw = Math.max(-1.35, Math.min(1.35, tYaw + (e.clientX - dragging.x) * k));
+    tPitch = Math.max(-0.6, Math.min(0.65, tPitch + (e.clientY - dragging.y) * k));
+    dragging.x = e.clientX; dragging.y = e.clientY;
+  });
+  const endDrag = () => { dragging = null; canvas.style.cursor = 'grab'; };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('dblclick', () => api.recenter());
+
+  const ro = new ResizeObserver(() => api.resize());
+
+  const api: Full = {
+    canvas,
+    setSeat(id) { opts.seatId = id; return go(id); },
     update(p) {
-      const rebuild = (p.hall && p.hall !== opts.hall) || (p.filmId && p.filmId !== opts.filmId);
+      const hallChanged = !!p.hall && p.hall.id !== opts.hall.id;
+      const filmChanged = !!p.filmId && p.filmId !== opts.filmId;
+      const occChanged = !!p.occupied && p.occupied !== opts.occupied;
       opts = { ...opts, ...p };
-      if (rebuild) build();
-      if (p.seatId) place(p.seatId);
+      if (hallChanged || !hs) { build(); go(opts.seatId, true); return; }
+      if (filmChanged) { art = screenArt(opts.filmId); hs.setArt(art); watchArt(); needs = true; }
+      if (occChanged) { hs.setOccupied(opts.occupied); needs = true; }
+      if (p.seatId && p.seatId !== seatNow) go(p.seatId);
     },
-    mount(c) { c.appendChild(renderer.domElement); api.resize(); },
+    mount(c, m) {
+      if (canvas.parentElement !== c) c.appendChild(canvas);
+      if (m === 'preview') lastPreview = c;
+      const modeChanged = m !== mode;
+      mode = m;
+      canvas.style.touchAction = m === 'full' ? 'none' : 'pan-y';
+      ro.disconnect(); ro.observe(c);
+      api.resize();
+      if (modeChanged && !tween) { const p = pose(seatNow); if (p) { cur = p; needs = true; } }
+    },
     resize() {
-      const p = renderer.domElement.parentElement;
+      const p = canvas.parentElement;
       if (!p) return;
-      const w = p.clientWidth || 1, h = p.clientHeight || 1;
-      renderer.setSize(w, h, false);
-      renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%';
+      const w = p.clientWidth, h = p.clientHeight;
+      if (w < 2 || h < 2) return;
+      if (w === cssW && h === cssH) return;
+      cssW = w; cssH = h;
       camera.aspect = w / h; camera.updateProjectionMatrix();
+      if (!tween) { const q = pose(seatNow); if (q) cur = q; }
+      curPR = 0; needs = true;
     },
-    dispose() { cancelAnimationFrame(raf); renderer.dispose(); },
-    fps: () => fps,
+    dispose() {
+      cancelAnimationFrame(raf); ro.disconnect(); artTimers.forEach(clearTimeout);
+      if (hs) { scene.remove(hs.group); hs.dispose(); hs = null; }
+      renderer.dispose(); canvas.remove();
+      if (shared === api) shared = null;
+    },
+    fps: () => ticks.length,
+    recenter() { lookK = 0.14; tYaw = 0; tPitch = 0; },
+    lookedAway: () => Math.abs(tYaw) > 0.12 || Math.abs(tPitch) > 0.12,
   };
+
   build();
   api.mount(container, init.mode);
-  place(opts.seatId);
-  new ResizeObserver(() => api.resize()).observe(container);
-  loop();
+  cur = pose(opts.seatId) ?? cur;
+  apply(cur);
+  raf = requestAnimationFrame(loop);
   return api;
 }

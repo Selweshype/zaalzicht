@@ -29,7 +29,7 @@ export function orbitNegen(f: Film): string {
   const arcs = [40, 62, 84, 106].map((rr, i) => `<path d="M${r(176 + rr * 0.6)} ${r(300 - rr * 0.8)}A${rr} ${rr} 0 0 1 ${r(176 + rr * 0.95)} ${r(300 - rr * 0.3)}" opacity="${r(0.9 - i * 0.18)}"/>`).join('');
   const astro = `<g transform="translate(306 178) rotate(18)"><path d="M-30 46C-10 30 -8 10 -2 2" fill="none" stroke="${warm}" stroke-width=".8" opacity=".7"/><rect x="-5" y="-2" width="10" height="13" rx="3" fill="${orange}"/><rect x="-7.5" y="0" width="3" height="9" rx="1.2" fill="#d8d2c6"/><circle cy="-5" r="5" fill="${warm}"/><path d="M-1-7h5v4h-5z" fill="#111"/><path d="M-4 10l-2 8M3 10l3 7" stroke="${orange}" stroke-width="3" stroke-linecap="round"/></g>`;
   const T1 = 'ORBIT';
-  const s1 = fit(TIGHT8, T1, 340, -30);
+  const s1 = fit(TIGHT8, T1, 236, -30);
   const defs = [
     rad(id('lit'), [[0, '#fffaf0'], [0.35, warm], [0.75, '#c9a77c'], [1, '#5a3d24']], 0.3, 0.2, 0.9),
     rad(id('flare'), [[0, '#fff', 1], [0.15, orange, 0.6], [1, orange, 0]]),
@@ -50,10 +50,10 @@ export function orbitNegen(f: Film): string {
 ${station}
 <g fill="none" stroke="${orange}" stroke-width="1.6">${arcs}</g>
 ${astro}
-${word(TIGHT8, T1, 200, 30 + s1 * 0.728, s1, { anchor: 'middle', track: -30, a: `fill="${warm}"` })}
-${word(TIGHT8, 'NEGEN', 30, 30 + s1 * 0.728 + 40, 28, { track: 700, a: `fill="${orange}"` })}
-${word(TIGHT4, '09', 370, 30 + s1 * 0.728 + 40, 28, { anchor: 'end', a: `fill="${warm}"` })}
-${text(30, 30 + s1 * 0.728 + 66, 'RAFAEL MOEN · DIDO KRAS · EEN FILM VAN ANOUK BEL', { size: 8.5, wt: 700, fill: warm, ls: 1.6, op: 0.75 })}
+${word(TIGHT8, T1, 28, 34 + s1 * 0.728, s1, { track: -30, a: `fill="${warm}"` })}
+${word(TIGHT8, 'NEGEN', 30, 34 + s1 * 0.728 + 36, 24, { track: 560, a: `fill="${orange}"` })}
+${word(TIGHT4, '09', 264, 34 + s1 * 0.728 + 36, 24, { anchor: 'end', a: `fill="${warm}"` })}
+${text(30, 34 + s1 * 0.728 + 58, 'RAFAEL MOEN · DIDO KRAS · EEN FILM VAN ANOUK BEL', { size: 8.5, wt: 700, fill: warm, ls: 1.6, op: 0.75 })}
 ${text(370, 496, f.tagline, { size: 14, wt: 600, fill: warm, anchor: 'end' })}
 ${footer(f, 540, { fill: '#cfc8bb', date: warm, op: 0.8 })}
 ${grainRect(id('n'), 0.35)}`;

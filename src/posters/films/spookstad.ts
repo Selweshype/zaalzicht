@@ -12,7 +12,7 @@ export function spookstad(f: Film): string {
   const ts = fit(TIGHT8, T, 344, -20);
   const { glyphs, width } = place(TIGHT8, T, -20);
   const x0 = 200 - (width * ts) / 2000;
-  const title = glyphs.map((g, i) => glyph(TIGHT8, g.ch, x0 + (g.x * ts) / 1000, 112, ts, `fill="${ink}" opacity="${r(Math.max(0.3, 1 - Math.max(0, i - 4) * 0.17))}"`)).join('');
+  const title = glyphs.map((g, i) => glyph(TIGHT8, g.ch, x0 + (g.x * ts) / 1000, 186, ts, `fill="${ink}" opacity="${r(Math.max(0.42, 1 - Math.max(0, i - 4) * 0.14))}"`)).join('');
   // facades: blocks in perspective on both sides
   const side = (s: number) => {
     let d = '';
@@ -40,8 +40,9 @@ export function spookstad(f: Film): string {
 <path d="M${VX} ${VY}L180 600M${VX} ${VY}L220 600" stroke="#bdb6a8" stroke-width="1"/>
 <path d="M193 372L104 600H150ZM207 372L262 600H306Z" fill="${ink}" opacity=".82"/>
 <g fill="${ink}"><circle cx="195" cy="358" r="2.6"/><path d="M192.6 361h4.8l.6 11h-6z"/><circle cx="205" cy="357" r="2.6"/><path d="M202.6 360h4.8l.6 12h-6z"/></g>
+<rect y="124" width="400" height="100" fill="${paper}"/><path d="M0 124h400M0 224h400" stroke="${ink}" stroke-width="2"/>
 ${title}
-${text(200, 136, 'IEDEREEN IS WEG. BEHALVE ZIJ.', { size: 11, wt: 800, fill: red, anchor: 'middle', ls: 2.6 })}
+${text(200, 210, 'IEDEREEN IS WEG. BEHALVE ZIJ.', { size: 11, wt: 800, fill: red, anchor: 'middle', ls: 2.6 })}
 ${text(200, 32, 'JADE TROMP      ILIAS BERK', { size: 10, wt: 700, fill: ink, anchor: 'middle', ls: 3 })}
 <rect y="522" width="400" height="78" fill="${paper}" opacity=".9"/>
 ${text(200, 516, 'EEN FILM VAN KIM HAAR', { size: 8, wt: 800, fill: ink, anchor: 'middle', ls: 3 })}

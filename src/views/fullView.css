@@ -1,0 +1,46 @@
+/* Fullscreen 3D seat view. Owned by the 3D builder. No backdrop-filter: keeps compositing cheap on software GL. */
+.fv{position:fixed;inset:0;z-index:70;background:#040306;color:var(--ink);font-family:var(--font);outline:none;overflow:hidden}
+.fv-stage{position:absolute;inset:0}
+.fv-shade{position:absolute;left:0;right:0;pointer-events:none}
+.fv-shade-top{top:0;height:132px;background:linear-gradient(180deg,rgba(4,3,6,.78),rgba(4,3,6,0))}
+.fv-shade-bottom{bottom:0;height:190px;background:linear-gradient(0deg,rgba(4,3,6,.82),rgba(4,3,6,0))}
+.fv-top{position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;text-align:center;max-width:calc(100vw - 200px)}
+.fv-film{display:flex;align-items:center;gap:10px}
+.fv-demo{font-size:10.5px;font-weight:800;letter-spacing:.09em;color:var(--accent-ink);background:var(--accent);border-radius:5px;padding:3px 6px;line-height:1}
+.fv-title{font-family:var(--font-display);font-size:26px;letter-spacing:.02em;line-height:1.05;text-transform:uppercase;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+.fv-meta{font-size:13px;color:var(--ink-2);text-shadow:0 1px 8px rgba(0,0,0,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fv-meta b{color:var(--ink);font-weight:700}
+.fv-close{position:absolute;top:16px;right:18px;display:flex;align-items:center;gap:8px;height:38px;padding:0 10px 0 14px;border-radius:var(--radius-s);border:1px solid rgba(255,255,255,.14);background:rgba(16,14,22,.78);color:var(--ink);font-weight:600;font-size:14px}
+.fv-close kbd{font:600 11px/1 var(--font);color:var(--ink-3);border:1px solid var(--line);border-radius:5px;padding:4px 5px;background:rgba(255,255,255,.04)}
+.fv-close:hover{border-color:rgba(255,255,255,.3)}
+.fv-dock{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:max-content;max-width:calc(100vw - 24px)}
+.fv-row{display:flex;align-items:center;gap:8px;pointer-events:auto}
+.fv-seat{display:flex;align-items:center;gap:12px;height:44px;padding:0 16px;border-radius:12px;background:rgba(14,12,20,.84);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.fv-seatname{font-weight:800;font-size:17px;letter-spacing:.01em;white-space:nowrap}
+.fv-sep{width:1px;height:20px;background:rgba(255,255,255,.16)}
+.fv-score{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.fv-score b{font-size:19px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.fv-score[data-tone="ok"] b{color:#ffd98a}
+.fv-score[data-tone="low"] b{color:var(--accent-2)}
+.fv-score small{font-size:12px;color:var(--ink-3);text-transform:lowercase}
+.fv-score em{font-style:normal;font-size:13px;color:var(--ink-2);font-weight:600}
+.fv-btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:var(--radius-s);border:1px solid rgba(255,255,255,.13);background:rgba(16,14,22,.82);color:var(--ink);font-size:13.5px;font-weight:600;white-space:nowrap;transition:border-color .15s,background .15s}
+.fv-btn span{font-size:16px;line-height:1;color:var(--ink-2)}
+.fv-btn:hover:not(:disabled){border-color:rgba(255,255,255,.32);background:rgba(30,27,40,.9)}
+.fv-btn:disabled{opacity:.38;cursor:default}
+.fv-btn:focus-visible,.fv-close:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fv-primary{height:44px;padding:0 16px;background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:800;font-size:14px}
+.fv-primary:hover:not(:disabled){background:#ffd062;border-color:transparent}
+.fv-primary svg{width:17px;height:17px}
+.fv-hint{position:absolute;top:84px;left:50%;transform:translateX(-50%);margin:0;font-size:12px;color:var(--ink-3);pointer-events:none;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.9)}
+@media (max-width:640px){
+  .fv-top{max-width:calc(100vw - 120px);top:14px}
+  .fv-title{font-size:20px}
+  .fv-meta{font-size:11.5px;white-space:normal}
+  .fv-hint{display:none}
+  .fv-close span{display:none}
+  .fv-row{flex-wrap:wrap;justify-content:center}
+  .fv-nav .fv-btn{flex:1 1 40%;justify-content:center;padding:0 8px;font-size:12.5px}
+  .fv-dock{bottom:12px;width:calc(100vw - 20px)}
+  .fv-seat{width:100%;justify-content:center}
+}

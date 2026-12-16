@@ -126,17 +126,19 @@ function chipsHTML() {
   const open = openKey();
   const ex = state.experiences;
   const ci = state.cinemaIds;
-  const chips: { key: MenuKey; icon: string; name: string; label: string; badge?: number; active: boolean }[] = [
+  const names = (ids: string[], all: readonly { id: string; label?: string; name?: string }[]) =>
+    ids.map((id) => { const x = all.find((y) => y.id === id); return x?.label ?? x?.name ?? id; }).join(', ');
+  const chips: { key: MenuKey; icon: string; name: string; label: string; badge?: number; active: boolean; tip?: string }[] = [
     { key: 'date', icon: 'calendar', name: 'Datum', label: dateChip(state.date), active: false },
     { key: 'time', icon: 'clock', name: 'Tijdstip', label: state.timeOfDay === 'alle' ? 'Tijdstip' : TIMES.find((t) => t.id === state.timeOfDay)!.label, active: state.timeOfDay !== 'alle' },
-    { key: 'exp', icon: 'zaal', name: 'Zaalbeleving', label: ex.length === 1 ? EXPERIENCES.find((e) => e.id === ex[0])!.label : 'Zaalbeleving', badge: ex.length > 1 ? ex.length : undefined, active: ex.length > 0 },
-    { key: 'cinema', icon: 'pin', name: 'Bioscopen', label: ci.length === 1 ? cinemas.find((c) => c.id === ci[0])!.name : 'Bioscopen', badge: ci.length > 1 ? ci.length : undefined, active: ci.length > 0 },
+    { key: 'exp', icon: 'zaal', name: 'Zaalbeleving', label: ex.length === 1 ? EXPERIENCES.find((e) => e.id === ex[0])!.label : 'Zaalbeleving', badge: ex.length > 1 ? ex.length : undefined, active: ex.length > 0, tip: ex.length ? names(ex, EXPERIENCES) : undefined },
+    { key: 'cinema', icon: 'pin', name: 'Bioscopen', label: ci.length === 1 ? cinemas.find((c) => c.id === ci[0])!.name : 'Bioscopen', badge: ci.length > 1 ? ci.length : undefined, active: ci.length > 0, tip: ci.length ? names(ci, cinemas) : undefined },
   ];
   const nActive = chips.filter((c) => c.active).length;
   return `<div class="mtf-row" role="group" aria-label="Filters">${chips.map((c) => `
     <div class="mtf-chip${c.active ? ' is-active' : ''}${open === c.key ? ' is-open' : ''}" data-chip="${c.key}">
       <button type="button" class="mtf-chip-btn" data-open="${c.key}" data-fk="chip-${c.key}" aria-haspopup="dialog" aria-expanded="${open === c.key}"
-        aria-label="${c.name}: ${esc(c.label)}${c.badge ? ` (${c.badge})` : ''}">
+        aria-label="${c.name}: ${esc(c.tip ?? c.label)}"${c.tip ? ` title="${c.name}: ${esc(c.tip)}"` : ''}>
         ${ic(c.icon, 'mtf-chip-ic')}<span class="mtf-chip-label">${esc(c.label)}</span>${c.badge ? `<span class="mtf-badge">${c.badge}</span>` : ''}${c.active ? '' : ic('chev', 'mtf-chev')}
       </button>${c.active ? `<button type="button" class="mtf-chip-x" data-reset="${c.key}" data-fk="reset-${c.key}" aria-label="Wis ${c.name.toLowerCase()}" title="Wis ${c.name.toLowerCase()}">${ic('x')}</button>` : ''}
     </div>`).join('')}${nActive > 1 ? `<button type="button" class="mtf-clear-all" data-reset="all" data-fk="reset-all">Wis filters</button>` : ''}
@@ -313,6 +315,24 @@ function cutScrim() {
   }
   if (clip !== lastClip) { scrimEl.style.clipPath = clip; lastClip = clip; }
 }
+/** Cap the panel at the room left below its chip. When it opens and does not fit, first scroll the page
+ *  up (as far as the sticky header allows) so the whole decision, CTA included, is on screen. */
+function fit(scroll: boolean) {
+  if (!menuEl || !menuKey) return;
+  if (mobile.matches) { menuEl.style.maxHeight = ''; return; }
+  const chip = root.querySelector<HTMLElement>(`[data-chip="${menuKey}"]`);
+  if (!chip) return;
+  const r = chip.getBoundingClientRect();
+  menuEl.style.maxHeight = '';
+  const need = menuEl.offsetHeight;
+  let avail = window.innerHeight - (r.bottom + 10) - 16;
+  if (scroll && need > avail) {
+    const headerBottom = document.querySelector('#top')?.getBoundingClientRect().bottom ?? 0;
+    const dy = Math.max(0, Math.min(need - avail, r.top - headerBottom - 12));
+    if (dy > 0) { window.scrollBy({ top: dy, behavior: 'smooth' }); avail += dy; }
+  }
+  menuEl.style.maxHeight = `${Math.max(240, Math.floor(avail))}px`;
+}
 function loop() {
   cutScrim();
   place();
@@ -327,11 +347,11 @@ function syncMenu() {
     cancelAnimationFrame(raf);
     menuKey = k;
     root.classList.toggle('is-menu-open', !!k);
-    if (!k) return;
+    if (!k) { const row = root.querySelector<HTMLElement>('.mtf-row'); if (row) row.scrollLeft = 0; return; }
     draft = k === 'exp' ? [...state.experiences] : k === 'cinema' ? [...state.cinemaIds] : [];
     // A chip half hidden in the sideways-scrolling row slides fully into view first.
     const row = root.querySelector<HTMLElement>('.mtf-row'), chip = root.querySelector<HTMLElement>(`[data-chip="${k}"]`);
-    if (row && chip) {
+    if (row && chip && !mobile.matches) {
       const cr = chip.getBoundingClientRect(), rr = row.getBoundingClientRect();
       if (cr.left < rr.left) row.scrollLeft -= rr.left - cr.left + 8;
       else if (cr.right > rr.right) row.scrollLeft += cr.right - rr.right + 36;
@@ -354,7 +374,8 @@ function syncMenu() {
     place();
     cutScrim();
     raf = requestAnimationFrame(loop);
-    if (focusOnOpen) (menuEl.querySelector<HTMLElement>('.mtf-opt.is-on:not([disabled])') ?? options()[0])?.focus();
+    fit(true);
+    if (focusOnOpen) (menuEl.querySelector<HTMLElement>('.mtf-opt.is-on:not([disabled])') ?? options()[0])?.focus({ preventScroll: true });
     focusOnOpen = false;
     return;
   }
@@ -452,6 +473,15 @@ function onRootKey(e: KeyboardEvent) {
   }
 }
 
+/** Desktop: keep the chip row on one line in the 512 px column. Step 1 drops the icon of active chips and
+ *  the "Wis filters" link (each chip keeps its own ×); step 2 drops all chip icons. */
+function fitRow() {
+  const row = root.querySelector<HTMLElement>('.mtf-row');
+  if (!row) return;
+  row.classList.remove('tight-1', 'tight-2');
+  if (mobile.matches) return;
+  for (const c of ['tight-1', 'tight-2']) if (row.scrollWidth > row.clientWidth + 1) row.classList.add(c);
+}
 function render() {
   const fk = root.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.fk : undefined;
   const keepScroll = root.querySelector<HTMLElement>('.mtf-row')?.scrollLeft ?? 0;
@@ -470,6 +500,7 @@ function render() {
     row.classList.toggle('fade-r', max > 4 && row.scrollLeft < max - 4);
   };
   row.addEventListener('scroll', fade, { passive: true });
+  fitRow();
   requestAnimationFrame(fade);
   syncMenu();
 }
@@ -493,7 +524,7 @@ export function mountFilters(el: HTMLElement) {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && menuEl && !e.defaultPrevented) close(true);
   });
-  window.addEventListener('resize', () => { place(); root.querySelector('.mtf-row')?.dispatchEvent(new Event('scroll')); });
+  window.addEventListener('resize', () => { fitRow(); place(); fit(false); root.querySelector('.mtf-row')?.dispatchEvent(new Event('scroll')); });
   mobile.addEventListener?.('change', place);
 
   subscribe((s, p) => {

@@ -36,7 +36,7 @@ ${sky}
 ${wb}<path d="M226 482v8M394 452v8" stroke="#5b4636" stroke-width="3"/>
 ${text(200, 32, 'MILA ZEE      JOEP STRAND', { size: 10, wt: 800, fill: '#7a3a22', anchor: 'middle', ls: 3 })}
 ${text(200, 54, f.tagline, { size: 13, wt: 700, fill: '#7a3a22', anchor: 'middle' })}
-<g transform="rotate(-5 200 120)">
+<g transform="translate(0 34) rotate(-5 200 120)">
 ${word(TIGHT8, 'ZOMER', 205, 92 + s1 * 0.728 + 4, s1, { anchor: 'middle', track: -20, a: `fill="${teal}"` })}
 ${word(TIGHT8, 'ZOMER', 200, 92 + s1 * 0.728, s1, { anchor: 'middle', track: -20, a: `fill="#fff6ea"` })}
 ${text(200, 92 + s1 * 0.728 + 34, 'in', { size: 34, fam: FAM.serif, italic: true, wt: 700, fill: '#7a3a22', anchor: 'middle' })}

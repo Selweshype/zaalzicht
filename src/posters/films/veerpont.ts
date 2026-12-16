@@ -59,9 +59,9 @@ ${heads}
 <rect width="400" height="34" fill="#02050b"/>${streaks}${lights}
 <ellipse cx="200" cy="320" rx="260" ry="200" fill="url(#${id('lamp')})" opacity=".18"/>
 ${wake}${ferry}
-${text(200, 62, 'BAS OKAFOR       LIEKE STROM', { size: 10, wt: 700, fill: pale, anchor: 'middle', ls: 2.4, op: 0.9 })}
-${word(TIGHT8, 'DE LAATSTE', 200, 92, 17, { anchor: 'middle', track: 520, a: `fill="${orange}"` })}
-${word(ANTON, T, 200, 100 + ts * 0.86, ts, { anchor: 'middle', track: 6, a: `fill="${pale}"` })}
+${text(200, 100, 'BAS OKAFOR       LIEKE STROM', { size: 10, wt: 700, fill: pale, anchor: 'middle', ls: 2.4, op: 0.9 })}
+${word(TIGHT8, 'DE LAATSTE', 200, 132, 17, { anchor: 'middle', track: 520, a: `fill="${orange}"` })}
+${word(ANTON, T, 200, 140 + ts * 0.86, ts, { anchor: 'middle', track: 6, a: `fill="${pale}"` })}
 ${text(28, 450, 'Eén overtocht.', { size: 17, wt: 700, fill: pale })}
 ${text(28, 471, 'Negen passagiers.', { size: 17, wt: 700, fill: pale })}
 ${text(28, 492, 'Eén leugen.', { size: 17, wt: 800, fill: orange })}

@@ -112,7 +112,7 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
   const cols = ['#0c1220', '#130f1c', '#0b1519', '#18111c', '#0f1726', '#1a1214'];
   for (const side of [-1, 1] as const) {
     let z = side === -1 ? 4 : ZB1 + 0.5;
-    while (z < 560) {
+    while (z < 430) {
       if (side === -1 && z > ZB - 4 && z < ZB1 + 0.5) { z = ZB1 + 0.5; continue; }
       const wd = R.r(5.4, 9.2);
       const floors = R.i(4, 5);
@@ -209,8 +209,9 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
   items.sort((a, b) => b.z - a.z);
 
   // ---------------------------------------------------------------- water (mirror in h = 0)
-  const water = canvas();
+  const water = canvas(W / 2, H / 2);
   const wg = ctx(water);
+  wg.scale(0.5, 0.5);
   wg.fillStyle = '#0b0716';
   wg.fillRect(0, vy, W, H - vy);
   wg.save();
@@ -221,8 +222,10 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
   const wglow = glowLayer(0.25);
   for (const it of items) it.draw(wg, camW, wglow.g);
   addGlow(wg, wglow, [[10, 0.8], [40, 0.6]]);
-  smearV(water, 7, vy);
-  ripple(water, vy, (y) => 1 + Math.pow((y - vy) / (H - vy), 1.3) * 11, 4242, 2, 0.035);
+  wg.setTransform(1, 0, 0, 1, 0, 0);
+  smearV(water, 7, vy / 2);
+  ripple(water, vy / 2, (y) => 0.5 + Math.pow((y - vy / 2) / (H / 2 - vy / 2), 1.3) * 5.5, 4242, 1, 0.07);
+  wg.scale(0.5, 0.5);
   // water colour: deep, slightly teal, darker toward us
   wg.save();
   wg.globalCompositeOperation = 'multiply';
@@ -234,7 +237,7 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
   g.drawImage(sky, 0, 0);
   g.save();
   g.beginPath(); g.rect(0, vy + 1, W, H); g.clip();
-  g.drawImage(water, 0, 0);
+  g.drawImage(water, 0, 0, W, H);
   g.restore();
   // rain rings on the canal
   {
@@ -257,15 +260,17 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
   const street = (gg: G, cam: Cam) => fillPoly(gg, [proj(cam, -XF, ST, 2), proj(cam, -XQ, ST, 2), proj(cam, -XQ, ST, 700), proj(cam, -XF, ST, 700)], '#0c0a12');
   street(g, camN);
   {
-    const refl = canvas();
+    const refl = canvas(W / 2, H / 2);
     const rg = ctx(refl);
+    rg.scale(0.5, 0.5);
     const rglow = glowLayer(0.25);
-    for (const it of items) if (it.z < 140) it.draw(rg, camS, rglow.g);
+    for (const it of items) if (it.z < 90) it.draw(rg, camS, rglow.g);
     addGlow(rg, rglow, [[12, 0.9], [36, 0.7]]);
-    smearV(refl, 5, vy);
-    ripple(refl, vy, (y) => 1 + ((y - vy) / (H - vy)) * 8, 77, 2, 0.12);
+    rg.setTransform(1, 0, 0, 1, 0, 0);
+    smearV(refl, 5, vy / 2);
+    ripple(refl, vy / 2, (y) => 0.5 + ((y - vy / 2) / (H / 2 - vy / 2)) * 4, 77, 1, 0.24);
     // puddle mask: wide, flat blobs
-    const pm = cloudTexture(313, W, H, { contrast: 3.2, stretch: 0.35 });
+    const pm = cloudTexture(313, W / 2, H / 2, { contrast: 3.2, stretch: 0.35 });
     const pg = ctx(pm);
     pg.globalCompositeOperation = 'source-in';
     pg.drawImage(refl, 0, 0);
@@ -274,9 +279,9 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
     poly(g, [proj(camN, -XF, ST, 2), proj(camN, -XQ, ST, 2), proj(camN, -XQ, ST, 700), proj(camN, -XF, ST, 700)]);
     g.clip();
     g.globalAlpha = 0.32;
-    g.drawImage(refl, 0, 0);
+    g.drawImage(refl, 0, 0, W, H);
     g.globalAlpha = 0.85;
-    g.drawImage(pm, 0, 0);
+    g.drawImage(pm, 0, 0, W, H);
     g.globalAlpha = 1;
     // wet sheen toward the light
     g.globalCompositeOperation = 'lighter';
@@ -311,8 +316,10 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
   // ---------------------------------------------------------------- rain
   const sceneSmall = blurred(out, 0.125, 40, 'brightness(1.9) saturate(1.3)');
   rain(g, makeRng('nr-rain-a'), { n: 650, angle: 0.14, len: [10, 30], alpha: [0.03, 0.08], color: '#d8d0ff' });
-  const mask = canvas();
-  rain(ctx(mask), makeRng('nr-rain-b'), { n: 2300, angle: 0.14, len: [10, 38], alpha: [0.12, 0.6], width: [0.8, 1.4], color: '#ffffff' });
+  const mask = canvas(W / 2, H / 2);
+  const mk = ctx(mask);
+  mk.scale(0.5, 0.5);
+  rain(mk, makeRng('nr-rain-b'), { n: 2300, angle: 0.14, len: [12, 40], alpha: [0.16, 0.75], width: [1.4, 2.2], color: '#ffffff' });
   litByScene(g, mask, sceneSmall, 0.5);
 
   // anamorphic streaks through the hottest lights

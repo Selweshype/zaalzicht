@@ -91,7 +91,7 @@ function zwarteZon(c: HTMLCanvasElement): void {
     const bucket = Z < 12 ? 0 : Z < 30 ? 1 : 2;
     const half = Z * 0.82 + 4;
     for (let X = -half + ((zi % 2) * S) / 2; X < half; X += S) {
-      const jx = R.r(-0.25, 0.25), jz = R.r(-0.2, 0.2);
+      const jx = R.r(-0.5, 0.5), jz = R.r(-0.4, 0.4);
       const pts: Pt[] = [];
       for (let k = 0; k < 6; k++) {
         const a = (Math.PI / 3) * k + Math.PI / 6;
@@ -104,7 +104,7 @@ function zwarteZon(c: HTMLCanvasElement): void {
   }
   g.save();
   g.lineJoin = 'round';
-  ([[0, 3.2, 0.34], [1, 1.8, 0.28], [2, 1, 0.2]] as Array<[number, number, number]>).forEach(([b, lw, a]) => {
+  ([[0, 2.2, 0.16], [1, 1.3, 0.12], [2, 0.8, 0.08]] as Array<[number, number, number]>).forEach(([b, lw, a]) => {
     g.strokeStyle = `rgba(214,226,244,${a})`;
     g.lineWidth = lw;
     g.stroke(paths[b]);
@@ -183,19 +183,26 @@ function orbitNegen(c: HTMLCanvasElement): void {
   const pcx = 760, pcy = H + 1700, pr = 2200;
   g.save();
   g.beginPath(); g.arc(pcx, pcy, pr, 0, Math.PI * 2); g.clip();
-  g.fillStyle = linG(g, 0, 330, 0, H, [[0, '#f4efe2'], [0.25, '#d9d3c6'], [0.6, '#9a9fa8'], [1, '#5a6272']]);
+  g.fillStyle = linG(g, 0, 330, 0, H, [[0, '#e2dccd'], [0.2, '#c2bcae'], [0.55, '#7d8390'], [1, '#3a4252']]);
   g.fillRect(0, 0, W, H);
   // latitude bands following the curvature
-  for (let i = 0; i < 26; i++) {
-    const rr = pr - 30 - i * R.r(10, 26);
-    g.strokeStyle = rgba(R.chance(0.5) ? '#c9b9a0' : '#ffffff', R.r(0.05, 0.16));
+  for (let i = 0; i < 12; i++) {
+    const rr = pr - 30 - i * R.r(14, 40);
+    g.strokeStyle = rgba(R.chance(0.6) ? '#a88f70' : '#ffffff', R.r(0.03, 0.08));
     g.lineWidth = R.r(4, 18);
     g.beginPath(); g.arc(pcx, pcy, rr, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
   }
   const pc = cloudTexture(31, W, H, { contrast: 2.4, stretch: 0.3 });
-  g.globalCompositeOperation = 'soft-light';
-  g.globalAlpha = 0.6;
+  ctx(pc).globalCompositeOperation = 'source-in';
+  ctx(pc).fillStyle = '#6a5a48';
+  ctx(pc).fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'multiply';
+  g.globalAlpha = 0.45;
   g.drawImage(pc, 0, 0);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over';
+  g.fillStyle = radG(g, 300, 380, 1500, [[0, 'rgba(255,236,210,0.35)'], [1, 'rgba(255,236,210,0)']]);
+  g.fillRect(0, 0, W, H);
   g.globalAlpha = 1;
   // night side to the right, hard terminator
   g.globalCompositeOperation = 'multiply';
@@ -221,7 +228,7 @@ function orbitNegen(c: HTMLCanvasElement): void {
   streak(g, sunx, suny, 1500, '#ffb070', 0.55, 3);
   streak(g, sunx, suny, 900, '#8fb8ff', 0.3, 1.2);
   // ring station
-  const sx = 1400, sy = 262, rx = 380, ry = 104, rot = -0.14, tube = 30;
+  const sx = 1400, sy = 300, rx = 380, ry = 104, rot = -0.14, tube = 30;
   const rp = (t: number, k = 1): Pt => {
     const x = Math.cos(t) * rx * k, y = Math.sin(t) * ry * k;
     return [sx + x * Math.cos(rot) - y * Math.sin(rot), sy + x * Math.sin(rot) + y * Math.cos(rot)];
@@ -304,7 +311,7 @@ function orbitNegen(c: HTMLCanvasElement): void {
   g.restore();
   // lens ghosts along the sun-centre axis
   g.save(); g.globalCompositeOperation = 'lighter';
-  for (const [t, r, col, a] of [[0.55, 40, '#ff9a50', 0.12], [0.75, 18, '#9fc0ff', 0.2], [1.15, 90, '#ffb070', 0.06], [1.4, 26, '#c8ffda', 0.12]] as Array<[number, number, string, number]>) {
+  for (const [t, r, col, a] of [[0.3, 14, '#9fc0ff', 0.18], [1.4, 26, '#c8ffda', 0.1]] as Array<[number, number, string, number]>) {
     const x = sunx + (W / 2 - sunx) * t * 2, y = suny + (H / 2 - suny) * t * 2;
     g.fillStyle = rgba(col, a);
     g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();

@@ -1,5 +1,5 @@
 {
- "updated": "08:01 (UTC)",
+ "updated": "08:03 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
@@ -37,7 +37,7 @@
    "id": "filter",
    "name": "3 · Filter zaalbeleving",
    "bar": "bar/bar-3.png",
-   "status": "building",
+   "status": "judging",
    "rounds": [
     {
      "n": 1,
@@ -47,7 +47,7 @@
      "gap": "The open panel does not fit a 1440x780 laptop viewport: the last row and the only apply button sit below the fold. Cap its height to the viewport, scroll the list, keep header and CTA footer sticky, tighten rows to ~48 px."
     }
    ],
-   "now": "Won round 1, but one reason came from a cleaning artefact in the bar crop. Builder fixes the viewport bug, then a fresh critic re-judges blind."
+   "now": "Round 2: viewport fix done; fresh blind critic judging under the cleaning rule"
   },
   {
    "id": "stoelenkaart",

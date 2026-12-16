@@ -30,7 +30,7 @@ ${flame('M-34-50C-30-30-24-6-6 22C-30 4-40-22-38-44Z')}${flame('M34-50C30-30 24-
   ].join('');
   const body = `
 <rect width="400" height="600" fill="url(#${id('bg')})"/>
-<ellipse cx="200" cy="280" rx="190" ry="210" fill="url(#${id('spot')})"/>
+<ellipse cx="200" cy="280" rx="190" ry="210" fill="url(#${id('spot')})"/><g transform="translate(0 -50)">
 <g filter="url(#${id('sh')})"><rect x="78" y="138" width="244" height="290" fill="${gold}"/><rect x="88" y="148" width="224" height="270" fill="none" stroke="#5c3d0e" stroke-width="2"/>
 <rect x="96" y="156" width="208" height="254" fill="#7a5313"/><rect x="102" y="162" width="196" height="242" fill="url(#${id('paint')})"/>
 <path d="M78 138l24 24M322 138l-24 24M78 428l24-24M322 428l-24-24" stroke="#5c3d0e" stroke-width="1.5"/>
@@ -41,11 +41,11 @@ ${tulip}
 <use href="#${id('hand')}" transform="translate(150 250) rotate(-8)"/>
 <use href="#${id('hand')}" transform="translate(252 236) rotate(186)"/>
 <use href="#${id('hand')}" transform="translate(162 372) rotate(-38)"/>
-<use href="#${id('hand')}" transform="translate(244 360) rotate(212) scale(1 -1)"/></g>
+<use href="#${id('hand')}" transform="translate(244 360) rotate(212) scale(1 -1)"/></g></g>
 ${text(200, 40, 'KEES DUIN   ·   MEREL VOS   ·   AB TURK', { size: 10, wt: 700, fill: cream, anchor: 'middle', ls: 2, op: 0.85 })}
-${text(200, 70, 'AMSTERDAM 1637', { size: 11, fam: FAM.serif, fill: '#e6bd5a', anchor: 'middle', ls: 6 })}
-${text(200, 115, 'TULPENKOORTS', { size: 42, fam: FAM.serif, wt: 700, fill: gold, anchor: 'middle', len: 340, a: 'stroke="#3a1a08" stroke-width=".6"' })}
-${text(200, 466, 'Eén bol. Zes oplichters.', { size: 20, fam: FAM.serif, italic: true, fill: cream, anchor: 'middle' })}
+${text(200, 64, 'AMSTERDAM 1637', { size: 11, fam: FAM.serif, fill: '#e6bd5a', anchor: 'middle', ls: 6 })}
+${text(200, 434, 'TULPENKOORTS', { size: 44, fam: FAM.serif, wt: 700, fill: gold, anchor: 'middle', len: 340, a: 'stroke="#3a1a08" stroke-width=".6"' })}
+${text(200, 466, 'Eén bol. Zes oplichters.', { size: 18, fam: FAM.serif, italic: true, fill: cream, anchor: 'middle' })}
 ${text(200, 488, 'EEN KOSTUUMKOMEDIE VAN HUGO VAN ZAND', { size: 8, wt: 700, fill: '#e6bd5a', anchor: 'middle', ls: 2.4 })}
 ${footer(f, 534, { fill: '#e8d6b4', date: cream, op: 0.75 })}
 ${grainRect(id('n'), 0.45)}`;

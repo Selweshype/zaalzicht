@@ -360,7 +360,7 @@ export function litByScene(dst: G, mask: HTMLCanvasElement, sceneSmall: HTMLCanv
   dst.save();
   dst.globalCompositeOperation = 'lighter';
   dst.globalAlpha = alpha;
-  dst.drawImage(mask, 0, 0);
+  dst.drawImage(mask, 0, 0, W, H);
   dst.restore();
 }
 

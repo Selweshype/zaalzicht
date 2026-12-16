@@ -218,3 +218,41 @@
   .mtf-menu, .mtf-menu.is-sheet, .mtf-scrim { animation: none; }
   .mtf-chev, .mtf-box .mtf-ic { transition: none; }
 }
+
+/* ---------- round 2: compact rows, panel capped to the viewport ---------- */
+.mtf-row.tight-1 { gap: 6px; }
+.mtf-row.tight-1 .mtf-chip.is-active .mtf-chip-ic, .mtf-row.tight-2 .mtf-chip-ic { display: none; }
+.mtf-row.tight-1 .mtf-chip.is-active .mtf-chip-btn, .mtf-row.tight-2 .mtf-chip-btn { padding-left: 12px; }
+.mtf-row.tight-1 .mtf-chip-x { width: 27px; }
+.mtf-row.tight-1 .mtf-clear-all { display: none; }
+
+.mtf-menu { display: flex; flex-direction: column; }
+.mtf-head, .mtf-foot { flex: none; }
+.mtf-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; gap: 1px; padding: 0 8px 8px; }
+.mtf-head { padding: 14px 18px 8px 20px; }
+.mtf-title { font-size: 17px; }
+.mtf-sub { margin-top: 3px; font-size: 12.5px; }
+
+.mtf-opt { grid-template-columns: 20px 32px minmax(0, 1fr) auto; column-gap: 12px; min-height: 48px; padding: 6px 10px; border-radius: 10px; }
+.mtf-box { width: 20px; height: 20px; border-radius: 6px; }
+.mtf-box .mtf-ic { width: 14px; height: 14px; }
+.mtf-tile { width: 32px; height: 32px; }
+.mtf-tile .mtf-ic { width: 19px; height: 19px; }
+.mtf-tile--txt { font-size: 11px; }
+.mtf-txt { gap: 1px; }
+.mtf-name { font-size: 14.5px; }
+.mtf-hint { font-size: 12.5px; }
+.mtf-count { min-width: 30px; height: 24px; font-size: 13px; border-radius: 7px; }
+
+.mtf-opt--radio { grid-template-columns: 36px minmax(0, 1fr) auto 18px; min-height: 48px; padding: 5px 10px; }
+.mtf-cal { width: 36px; height: 38px; border-radius: 9px; }
+.mtf-cal b { margin-top: 2px; font-size: 15px; }
+.mtf-cal small { font-size: 9.5px; }
+
+.mtf-foot { gap: 8px; padding: 10px 12px 12px; }
+.mtf-status { font-size: 12px; min-height: 16px; }
+.mtf-cta { height: 46px; font-size: 15.5px; }
+@media (max-width: 400px) {
+  .mtf-opt:not(.mtf-opt--radio) { grid-template-columns: 20px 32px minmax(0, 1fr) auto; }
+  .mtf-tile { width: 32px; height: 32px; }
+}

@@ -39,9 +39,9 @@ ${fish}
 ${branch(70, 470, 1.3, coral)}${fan(150, 470, 0.7)}${branch(118, 476, 0.9, '#ff9e7a')}${branch(30, 480, 0.8, '#ffb08f')}${branch(380, 476, 0.9, coral)}${branch(300, 462, 1.1, coral)}${fan(352, 470, 1.1)}${branch(226, 456, 0.8, '#ffb08f')}
 <ellipse cx="190" cy="466" rx="34" ry="20" fill="#e2704a"/><path d="M162 462q14-10 28 0t28 0M166 470q12-8 24 0t24 0" stroke="#a94a2f" stroke-width="1.6" fill="none"/>
 <rect x="12" y="12" width="376" height="576" fill="none" stroke="#e9fbf8" stroke-width="1.2" opacity=".7"/>
-${text(200, 48, 'EEN DOCUMENTAIRE VAN ESMEE RIFF', { size: 8.5, wt: 600, fill: '#e9fbf8', anchor: 'middle', ls: 3.2 })}
-${word(TIGHT4, 'KORAAL', 200, 112, 54, { anchor: 'middle', track: 420, a: 'fill="#ffffff"' })}
-${text(200, 138, f.tagline, { size: 15, fam: FAM.serif, italic: true, fill: '#e9fbf8', anchor: 'middle' })}
+${text(200, 96, 'EEN DOCUMENTAIRE VAN ESMEE RIFF', { size: 8.5, wt: 600, fill: '#e9fbf8', anchor: 'middle', ls: 3.2 })}
+${word(TIGHT4, 'KORAAL', 200, 150, 54, { anchor: 'middle', track: 420, a: 'fill="#ffffff"' })}
+${text(200, 176, f.tagline, { size: 15, fam: FAM.serif, italic: true, fill: '#e9fbf8', anchor: 'middle' })}
 ${text(200, 520, 'VERTELD DOOR MO BAKKER', { size: 8.5, wt: 700, fill: aqua, anchor: 'middle', ls: 3 })}
 ${footer(f, 534, { fill: '#a7d6d4', date: '#e9fbf8', op: 0.8, w: 290 })}
 ${grainRect(id('n'), 0.4)}`;
