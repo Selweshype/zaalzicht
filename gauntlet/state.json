@@ -1,5 +1,5 @@
 {
- "updated": "12:42 (UTC)",
+ "updated": "12:47 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
@@ -60,33 +60,33 @@
    "id": "stoelenkaart",
    "name": "4 · Stoelenkaart + 3D",
    "bar": "bar/bar-4.png",
-   "status": "building",
+   "status": "judging",
    "rounds": [],
-   "now": "Panel round 1 done; the blind round waits for the new 3D renderer in the preview"
+   "now": "Real 3D renderer done. Blind round 1 with a fresh critic running."
   },
   {
    "id": "achterin",
    "name": "5 · 3D-zicht achterin",
    "bar": "bar/bar-5.png",
-   "status": "building",
+   "status": "judging",
    "rounds": [],
-   "now": "Round 1: 3D builder starting the realistic hall (paused before writing code)"
+   "now": "Real 3D renderer done. Blind round 1 with a fresh critic running."
   },
   {
    "id": "vooraan",
    "name": "6 · 3D-zicht vooraan",
    "bar": "bar/bar-6.png",
-   "status": "building",
+   "status": "judging",
    "rounds": [],
-   "now": "Round 1: 3D builder starting the realistic hall (paused before writing code)"
+   "now": "Real 3D renderer done. Blind round 1 with a fresh critic running."
   },
   {
    "id": "snelheid",
    "name": "7 · Snelheid (switch < 1 s, 60 fps)",
-   "status": "building",
+   "status": "won",
    "rounds": [],
-   "metric": "Placeholder: switch 14 ms ✓ · panel 60 fps ✓ · fullscreen 25 fps ✗ (software WebGL)",
-   "now": "Waiting for the new 3D hall, then measured with tools/perf.cjs"
+   "metric": "Gate passes: worst seat switch 581 ms (≤1000), 59–60 fps, p95 ≤16.8 ms in switch, preview, fullscreen and drag (software WebGL, 1440x900).",
+   "now": "Perf gate passes on the real 3D renderer."
   }
  ],
  "log": [
@@ -165,6 +165,10 @@
   {
    "t": "12:42",
    "text": "Screen art: all 18 films have their own painted still (avg 83 ms, max 232 ms). Zwarte Zon, Orbit Negen and Stille Grachten improved."
+  },
+  {
+   "t": "12:47",
+   "text": "Snelheid: perf gate PASSES (581 ms worst switch, 60 fps)."
   }
  ]
 }

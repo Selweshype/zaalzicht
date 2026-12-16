@@ -264,7 +264,7 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
   build();
   api.mount(container, init.mode);
   cur = pose(opts.seatId) ?? cur;
-  hs?.setViewRow(rowOf(opts.seatId));
+  (hs as HallScene | null)?.setViewRow(rowOf(opts.seatId));
   apply(cur);
   raf = requestAnimationFrame(loop);
   return api;
