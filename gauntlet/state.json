@@ -1,5 +1,5 @@
 {
- "updated": "13:27 (UTC)",
+ "updated": "13:40 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
@@ -191,6 +191,13 @@
      "ours": "rounds/vooraan-r8/ours.png",
      "why": "Bar picked blind: a huge sharp screen, coherent perspective, a dark ceiling with light spots and a quiet UI. Ours: the screen shows a flat vector cut-out figure with an outline, the right 40% is dead black with smeared streaks, the floor has an odd bright stripe, and the caption and pill are cramped.",
      "gap": "The film still is not believable: it needs full-frame painterly detail with a real horizon and no dead black areas, and a small figure in a big world instead of a big cut-out. Plus: stray white diagonal lines in the top corners, a gold floor line that reads as UI, and a cramped caption."
+    },
+    {
+     "n": 9,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r9/ours.png",
+     "why": "Bar picked blind: a huge bright high-contrast screen fills the frame, with a believable dark ceiling grid and wall edge in perspective and the UI out of the way. Ours: a clear HUD, but the screen reads as a flat illustrated plane in a stylised box, with cartoon purple-pink ceiling beams and a bland floor strip.",
+     "gap": "The room close to the screen: a near-black panelled ceiling with a fine grid and small spots (not purple-pink beams), no pink/orange stripe floor band or mauve wall tint, and the screen filling more of the frame, bleeding off the top and sides, as the only bright thing."
     }
    ],
    "now": "Lost round 1. The 3D builder is fixing the framing (whole screen as a bright trapezoid, ceiling and walls in view)."
@@ -356,6 +363,10 @@
   {
    "t": "13:27",
    "text": "6 · 3D-zicht vooraan: round 8, critic picked the bar blind."
+  },
+  {
+   "t": "13:40",
+   "text": "6 · 3D-zicht vooraan: round 9, critic picked the bar blind."
   }
  ]
 }
