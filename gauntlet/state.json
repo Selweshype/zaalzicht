@@ -1,5 +1,5 @@
 {
- "updated": "09:41 (UTC)",
+ "updated": "09:42 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
@@ -76,7 +76,7 @@
    "id": "achterin",
    "name": "5 · 3D-zicht achterin",
    "bar": "bar/bar-5.png",
-   "status": "won",
+   "status": "lost",
    "rounds": [
     {
      "n": 1,
@@ -126,6 +126,13 @@
      "ours": "rounds/achterin-r7/ours.png",
      "why": "Ours picked blind (low confidence): a fuller, more convincing room (audience, coffered ceiling with downlights, lit wall slats, framed screen with stage and proscenium) and a legible status bar. The bar has the more natural seat field.",
      "gap": "The two nearest seat backs fill about the bottom 40% of the frame as near-black flat shapes; raise the camera a little so they become a thin dark band with a screen-lit rim and fabric shading."
+    },
+    {
+     "n": 8,
+     "winner": "bar",
+     "ours": "rounds/achterin-r8/ours.png",
+     "why": "Re-check after the new night film still and side-wall panels: bar picked blind. Ours reads as a clean but flat render: the screen sits small and far, the seats are dark unlit blocks, and the screen light never reaches the room.",
+     "gap": "Screen spill on the audience is no longer visible (the darker night still emits less colour): normalise the spill so seat tops, aisle floor and the nearest rows clearly take the screen colour; seat rim or specular; foreground seats K16/K17 near-black, filling half the frame."
     }
    ],
    "now": "Lost round 1. The 3D builder is fixing the room geometry, light and audience."
@@ -404,6 +411,10 @@
   {
    "t": "09:41",
    "text": "Capture: vooraan seat moved from 15% to 30% across the front row; the steeper angle made the picture look warped."
+  },
+  {
+   "t": "09:42",
+   "text": "5 · 3D-zicht achterin: round 8, critic picked the bar blind."
   }
  ]
 }
