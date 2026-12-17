@@ -199,6 +199,28 @@ export function getAtlas(): THREE.CanvasTexture {
 
 // --- materials -------------------------------------------------------------------------------------
 /** Baked static geometry: vertex colours are already tone mapped display values. */
+/** Static room with two baked looks: aC as seen from mid/back rows, aC2 as seen from the front rows
+ *  (no screen-coloured spill on the near ceiling/walls, step lights dimmed, a fine acoustic grid on the ceiling).
+ *  uNear (0..1, from the camera's distance to the screen) blends between them. */
+export function dualBakedMaterial(additive: boolean, yC: number): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: { uNear: { value: 0 }, uYC: { value: yC } },
+    vertexShader: `attribute vec3 aC; attribute vec3 aC2; uniform float uNear; varying vec3 vC; varying vec3 vW;
+      void main(){ vC = mix(aC, aC2, uNear); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform float uNear; uniform float uYC; varying vec3 vC; varying vec3 vW;
+      void main(){
+        vec3 c = vC;
+        ${additive ? '' : `if (uNear > 0.0 && vW.y > uYC - 0.02) {
+          vec2 g = abs(fract(vW.xz * vec2(1.6, 1.6)) - 0.5);
+          float line = smoothstep(0.455, 0.49, max(g.x, g.y));
+          c += uNear * line * vec3(0.028, 0.025, 0.024);
+        }`}
+        gl_FragColor = vec4(c, 1.0); ${additive ? '' : DITHER} }`,
+    blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+    transparent: additive, depthWrite: !additive, side: additive ? THREE.DoubleSide : THREE.FrontSide,
+  });
+}
+
 export function bakedMaterial(additive = false, map?: THREE.Texture): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: { map: { value: map ?? null } },

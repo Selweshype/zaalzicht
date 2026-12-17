@@ -8,7 +8,7 @@ import type { Hall, SeatInfo } from '../data/types';
 import { seatsOf } from '../hall/layout';
 import { hash, mulberry32 } from '../data/demo';
 import {
-  ATLAS, LIGHT_DOWN, LIGHT_FACING, LIGHT_OMNI, MB, type Rig, type V3, bakedMaterial, eRoom, eScreen, getAtlas,
+  ATLAS, LIGHT_DOWN, LIGHT_FACING, LIGHT_OMNI, MB, type Rig, type V3, bakedMaterial, dualBakedMaterial, eRoom, eScreen, getAtlas,
   glowPointsMaterial, hexLin, instancedMaterial, letterUv, mix3, mul, numberCell, screenMaterial, toDisplay,
 } from './kit';
 
@@ -24,6 +24,8 @@ export interface HallScene {
   setPointScale(px: number): void;
   /** Skip drawing instanced rows more than 2 rows behind this row (they are behind the camera). */
   setViewRow(row: number): void;
+  /** Camera distance from the screen (z): blends the front-row look of the room. */
+  setViewer(z: number): void;
   artSig(art: HTMLCanvasElement): number;
   dispose(): void;
 }
@@ -157,7 +159,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     st.box(-stX, stageH - 0.028, zStage - 0.01, stX, stageH + 0.004, zStage + 0.022, [0, 0, 0], { skip: '-y-z', emi: [0.32, 0.13, 0.045], nu: Math.ceil(stX / 1.2) });
     const zS2 = zStage + 0.42, hS2 = stageH * 0.5;
     const nl = Math.max(4, Math.round((2 * stX) / 0.75));
-    for (let k = 0; k <= nl; k++) { const x = -stX + 0.15 + ((2 * stX - 0.3) * k) / nl; point([x, 0.04, zS2 + 0.03], [0.55, 0.3, 0.14], 0.07); }
+    void nl;
     const cc: V3 = [0.12, 0.05, 0.018];
     // a carpeted step in front of the stage, with its own (dimmer) lit nosing: a second edge that gives the floor depth
     st.box(-stX + 0.3, 0, zStage, stX - 0.3, hS2, zS2, [0.05, 0.04, 0.042], { skip: '-y-z', nu: Math.ceil(stX / 1.2), nv: 2 });
@@ -430,15 +432,29 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   }
   const stCol = new THREE.Float32BufferAttribute(new Float32Array(nV * 3), 3);
   stGeo.setAttribute('aC', stCol);
-  const stMesh = new THREE.Mesh(stGeo, bakedMaterial());
+  const stCol2 = new THREE.Float32BufferAttribute(new Float32Array(nV * 3), 3);
+  stGeo.setAttribute('aC2', stCol2);
+  const stMat = dualBakedMaterial(false, yC);
+  const stMesh = new THREE.Mesh(stGeo, stMat);
+  // front-row look: which emissive bits are step/floor lights, coves or front-wall columns (dimmed from up close)
+  const dimEmi = (x: number, y: number, z: number) => y < 0.75 || y > yC - 0.45 || (z < zWall + 0.15 && Math.abs(x) > sc.width / 2 + 0.3);
   stMesh.frustumCulled = false;
   group.add(stMesh);
 
   const glowGeo = new THREE.BufferGeometry();
   glowGeo.setAttribute('position', new THREE.Float32BufferAttribute(glow.p, 3));
   glowGeo.setAttribute('aC', new THREE.Float32BufferAttribute(glow.e, 3));
+  {
+    const g2 = new Float32Array(glow.e.length);
+    for (let v = 0; v < g2.length / 3; v++) {
+      const k = dimEmi(glow.p[v * 3], glow.p[v * 3 + 1], glow.p[v * 3 + 2]) ? 0.1 : 1;
+      g2[v * 3] = glow.e[v * 3] * k; g2[v * 3 + 1] = glow.e[v * 3 + 1] * k; g2[v * 3 + 2] = glow.e[v * 3 + 2] * k;
+    }
+    glowGeo.setAttribute('aC2', new THREE.Float32BufferAttribute(g2, 3));
+  }
   glowGeo.setIndex(glow.idx);
-  const glowMesh = new THREE.Mesh(glowGeo, bakedMaterial(true));
+  const glowMat = dualBakedMaterial(true, yC);
+  const glowMesh = new THREE.Mesh(glowGeo, glowMat);
   glowMesh.renderOrder = 2;
   group.add(glowMesh);
 
@@ -605,18 +621,26 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     };
     const spillD = Math.max(4.5, Math.min(6.5, sc.width * 0.4));
     // static colours
-    const out = stCol.array as Float32Array;
-    const e: V3 = [0, 0, 0];
+    const out = stCol.array as Float32Array, out2 = stCol2.array as Float32Array;
+    const e: V3 = [0, 0, 0], es: V3 = [0, 0, 0], e2: V3 = [0, 0, 0];
     for (let v = 0; v < nV; v++) {
       // screen spill: the room glows in the film's colour, strongest near the screen end
       const pz = Math.max(0, st.p[v * 3 + 2]), f = SPILL * Math.exp(-pz / spillD) * (0.65 + 0.35 * Math.max(0, -st.n[v * 3 + 2]));
       const spillC = spillAt(st.p[v * 3]);
       e[0] = roomE[v * 3] + rig.bounce[0] + spillC[0] * f; e[1] = roomE[v * 3 + 1] + rig.bounce[1] + spillC[1] * f; e[2] = roomE[v * 3 + 2] + rig.bounce[2] + spillC[2] * f;
-      eScreen(rig, st.p[v * 3], st.p[v * 3 + 1], st.p[v * 3 + 2], st.n[v * 3], st.n[v * 3 + 1], st.n[v * 3 + 2], e);
+      es[0] = es[1] = es[2] = 0;
+      const px = st.p[v * 3], py = st.p[v * 3 + 1], pzz = st.p[v * 3 + 2];
+      eScreen(rig, px, py, pzz, st.n[v * 3], st.n[v * 3 + 1], st.n[v * 3 + 2], es);
       const ao = st.o[v];
-      toDisplay(st.a[v * 3] * e[0] * ao + st.e[v * 3], st.a[v * 3 + 1] * e[1] * ao + st.e[v * 3 + 1], st.a[v * 3 + 2] * e[2] * ao + st.e[v * 3 + 2], out, v * 3);
+      toDisplay(st.a[v * 3] * (e[0] + es[0]) * ao + st.e[v * 3], st.a[v * 3 + 1] * (e[1] + es[1]) * ao + st.e[v * 3 + 1], st.a[v * 3 + 2] * (e[2] + es[2]) * ao + st.e[v * 3 + 2], out, v * 3);
+      // front-row look: a faint warm tint instead of coloured spill, little direct screen light on the ceiling, dim step lights
+      const f2 = f * 0.07, ceilK = py > yC - 0.5 ? 0.12 : 0.35, ek = dimEmi(px, py, pzz) ? 0.1 : 1;
+      e2[0] = roomE[v * 3] * 0.6 + rig.bounce[0] * 0.5 + f2 * 0.9 + es[0] * ceilK;
+      e2[1] = roomE[v * 3 + 1] * 0.6 + rig.bounce[1] * 0.5 + f2 * 0.72 + es[1] * ceilK;
+      e2[2] = roomE[v * 3 + 2] * 0.6 + rig.bounce[2] * 0.5 + f2 * 0.6 + es[2] * ceilK;
+      toDisplay(st.a[v * 3] * e2[0] * ao + st.e[v * 3] * ek, st.a[v * 3 + 1] * e2[1] * ao + st.e[v * 3 + 1] * ek, st.a[v * 3 + 2] * e2[2] * ao + st.e[v * 3 + 2] * ek, out2, v * 3);
     }
-    stCol.needsUpdate = true;
+    stCol.needsUpdate = true; stCol2.needsUpdate = true;
     tex.repeat.set(info.uv[2] - info.uv[0], info.uv[3] - info.uv[1]);
     tex.offset.set(info.uv[0], info.uv[1]);
     tex.updateMatrix();
@@ -698,6 +722,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     setArt(a) { tex.image = a; tex.needsUpdate = true; applyArt(analyse(a, sc.width / sc.height)); },
     setOccupied(o) { if (o !== occ) { occ = o; buildPeople(); } },
     setPointScale(px) { ptMat.uniforms.uScale.value = px; },
+    setViewer(z) { const k = Math.max(0, Math.min(1, (9 - z) / 5)); stMat.uniforms.uNear.value = k; glowMat.uniforms.uNear.value = k; },
     setViewRow(r) { if (r !== viewRow) { viewRow = r; applyViewRow(); } },
     artSig(a) { return analyse(a, sc.width / sc.height).sig; },
     dispose() {

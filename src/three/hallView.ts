@@ -104,6 +104,12 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
     const far = Math.max(0, Math.min(1, (34 - span) / 14));
     const fovF = mode === 'full' && !portrait ? fov + 5 * far : fov;
     const pitch = (pB + pT) / 2 + (span + 18 > fov + 0.5 ? 4 : portrait ? 0 : mode === 'full' ? -3 - 13 * far : -1 - 2 * far) * D2R;
+    if (mode === 'full' && !portrait && span + 18 > fov + 0.5) {
+      // front rows: a tighter view, aimed so the screen's lower edge sits just above the HUD and the picture
+      // runs off the top and sides: the screen dwarfs the viewer
+      const f2 = fov - 7;
+      return { x: s.x, y: s.eyeY, z: s.z, yaw: (yawL + yawR) / 2, pitch: pB + Math.atan(0.76 * Math.tan((f2 / 2) * D2R)), fov: f2 };
+    }
     if (portrait && mode === 'full') {
       // Phone in portrait: a rectilinear view can't hold a wide screen from close by, so for framing only the
       // camera steps back along the aisle (at the eye height of the row it reaches) until the whole screen width fits.
@@ -138,6 +144,7 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
   function apply(p: Pose) {
     camera.position.set(p.x, p.y, p.z);
     camera.rotation.set(p.pitch + pitchOff, p.yaw + yawOff, 0);
+    (hs as HallScene | null)?.setViewer(p.z);
     if (Math.abs(camera.fov - p.fov) > 1e-3) { camera.fov = p.fov; camera.updateProjectionMatrix(); }
   }
   function go(id: string, jump = false): Promise<void> {
