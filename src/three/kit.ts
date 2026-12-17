@@ -260,7 +260,7 @@ export function instancedMaterial(kind: 'seat' | 'people' | 'plate'): THREE.Shad
   const people = kind === 'people', plate = kind === 'plate';
   return new THREE.ShaderMaterial({
     defines: { PEOPLE: people ? 1 : 0, PLATE: plate ? 1 : 0 },
-    uniforms: { map: { value: plate ? getAtlas() : null }, uRim: { value: people ? 0.22 : 0.8 } },
+    uniforms: { map: { value: plate ? getAtlas() : null }, uRim: { value: people ? 0.45 : 0.8 } },
     vertexShader: `
       attribute vec3 aAlb; attribute float aAo;
       attribute vec3 iAmb; attribute vec3 iKey; attribute vec3 iDir; attribute vec3 iTop;

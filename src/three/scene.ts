@@ -114,7 +114,9 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   const light = (p: V3, c: V3, kind: number, axis: V3 = [0, -1, 0]) => L.push(p[0], p[1], p[2], c[0], c[1], c[2], axis[0], axis[1], axis[2], kind);
   const WARM: V3 = [1, 0.62, 0.32];
   const st = new MB();      // static lit geometry
-  const glow = new MB();    // additive glows (emissive = display colour)
+  const glow = new MB();
+  // side-wall light strips: recoloured from the screen spill in applyArt (static verts, and their glow verts)
+  const stripV: number[] = [], stripG: number[] = [];    // additive glows (emissive = display colour)
   const signs = new MB();   // atlas-textured self-lit signs
   const pts: number[] = [], ptC: number[] = [], ptS: number[] = [];
   const point = (p: V3, c: V3, size: number) => { pts.push(p[0], p[1], p[2]); ptC.push(c[0], c[1], c[2]); ptS.push(size); };
@@ -236,10 +238,13 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       }
     }
     for (const yy of [2.6, 3.4, 4.2]) if (yy < yTop - 0.2 && zp0 - zWall > 1) {
+      const nb = st.p.length / 3;
       wq(s, zWall + 0.25, zp0 - 0.15, yy - 0.026, yy + 0.026, 0.056, [0, 0, 0], { emi: [1.9, 0.5, 0.12], nu: Math.ceil((zp0 - zWall) / 1.2) });
+      for (let q = nb; q < st.p.length / 3; q++) stripV.push(q);
       const gx = s * (hw - 0.06), cc: V3 = [0.075, 0.022, 0.006];
       for (const dir of [-1, 1]) {
         const a0 = glow.vert(gx, yy, zWall + 0.25, -s, 0, 0, [0, 0, 0], cc, 1), a1 = glow.vert(gx, yy, zp0 - 0.15, -s, 0, 0, [0, 0, 0], cc, 1);
+        stripG.push(a0, a1);
         const a2 = glow.vert(gx, yy + dir * 0.22, zp0 - 0.15, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1), a3 = glow.vert(gx, yy + dir * 0.22, zWall + 0.25, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1);
         glow.idx.push(a0, a1, a2, a0, a2, a3, a0, a2, a1, a0, a3, a2);
       }
@@ -263,9 +268,11 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
           const v0 = st.vert(ex, y0 - 0.026, z0, -s, 0, 0, [0, 0, 0], e, 1), v1 = st.vert(ex, y1 - 0.026, z1, -s, 0, 0, [0, 0, 0], e, 1);
           const v2 = st.vert(ex, y1 + 0.026, z1, -s, 0, 0, [0, 0, 0], e, 1), v3 = st.vert(ex, y0 + 0.026, z0, -s, 0, 0, [0, 0, 0], e, 1);
           if (s < 0) st.idx.push(v1, v0, v3, v1, v3, v2); else st.idx.push(v0, v1, v2, v0, v2, v3);
+          stripV.push(v0, v1, v2, v3);
           for (const dir of [-1, 1]) {
             const h = dir > 0 ? 0.26 : 0.18;
             const a0 = glow.vert(gx, y0, z0, -s, 0, 0, [0, 0, 0], cc, 1), a1 = glow.vert(gx, y1, z1, -s, 0, 0, [0, 0, 0], cc, 1);
+            stripG.push(a0, a1);
             const a2 = glow.vert(gx, y1 + dir * h, z1, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1), a3 = glow.vert(gx, y0 + dir * h, z0, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1);
             glow.idx.push(a0, a1, a2, a0, a2, a3);
           }
@@ -645,6 +652,21 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     };
     const spillD = Math.max(4.5, Math.min(6.5, sc.width * 0.4));
     // static colours
+    // strips take the screen's hue (per column), bright near the screen and fading toward the back
+    const stripCol = (x: number, z: number): V3 => {
+      const h = mix3(spillAt(x), [1, 0.55, 0.3], 0.35), k = 0.25 + 1.3 * Math.exp(-Math.max(0, z) / 6.5);
+      return mul(h, k);
+    };
+    const emi = Float32Array.from(st.e);
+    for (const v of stripV) { const c = stripCol(st.p[v * 3], st.p[v * 3 + 2]); emi[v * 3] = c[0]; emi[v * 3 + 1] = c[1]; emi[v * 3 + 2] = c[2]; }
+    {
+      const gA = glowGeo.getAttribute('aC') as THREE.BufferAttribute, gB = glowGeo.getAttribute('aC2') as THREE.BufferAttribute;
+      for (const v of stripG) {
+        const c = mul(stripCol(glow.p[v * 3], glow.p[v * 3 + 2]), 0.042);
+        gA.setXYZ(v, c[0], c[1], c[2]); gB.setXYZ(v, c[0], c[1], c[2]);
+      }
+      gA.needsUpdate = true; gB.needsUpdate = true;
+    }
     const out = stCol.array as Float32Array, out2 = stCol2.array as Float32Array;
     const e: V3 = [0, 0, 0], es: V3 = [0, 0, 0], e2: V3 = [0, 0, 0];
     for (let v = 0; v < nV; v++) {
@@ -656,13 +678,13 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       const px = st.p[v * 3], py = st.p[v * 3 + 1], pzz = st.p[v * 3 + 2];
       eScreen(rig, px, py, pzz, st.n[v * 3], st.n[v * 3 + 1], st.n[v * 3 + 2], es);
       const ao = st.o[v];
-      toDisplay(st.a[v * 3] * (e[0] + es[0]) * ao + st.e[v * 3], st.a[v * 3 + 1] * (e[1] + es[1]) * ao + st.e[v * 3 + 1], st.a[v * 3 + 2] * (e[2] + es[2]) * ao + st.e[v * 3 + 2], out, v * 3);
+      toDisplay(st.a[v * 3] * (e[0] + es[0]) * ao + emi[v * 3], st.a[v * 3 + 1] * (e[1] + es[1]) * ao + emi[v * 3 + 1], st.a[v * 3 + 2] * (e[2] + es[2]) * ao + emi[v * 3 + 2], out, v * 3);
       // front-row look: a faint warm tint instead of coloured spill, little direct screen light on the ceiling, dim step lights
       const f2 = f * 0.7, ceilK = py > yC - 0.5 ? 0.7 : 0.75, ek = dimEmi(px, py, pzz) ? 0.12 : 1;
       e2[0] = roomE[v * 3] * 0.7 + rig.bounce[0] * 0.6 + f2 * spillC[0] + es[0] * ceilK;
       e2[1] = roomE[v * 3 + 1] * 0.7 + rig.bounce[1] * 0.6 + f2 * spillC[1] + es[1] * ceilK;
       e2[2] = roomE[v * 3 + 2] * 0.7 + rig.bounce[2] * 0.6 + f2 * spillC[2] + es[2] * ceilK;
-      toDisplay(st.a[v * 3] * e2[0] * ao + st.e[v * 3] * ek, st.a[v * 3 + 1] * e2[1] * ao + st.e[v * 3 + 1] * ek, st.a[v * 3 + 2] * e2[2] * ao + st.e[v * 3 + 2] * ek, out2, v * 3);
+      toDisplay(st.a[v * 3] * e2[0] * ao + emi[v * 3] * ek, st.a[v * 3 + 1] * e2[1] * ao + emi[v * 3 + 1] * ek, st.a[v * 3 + 2] * e2[2] * ao + emi[v * 3 + 2] * ek, out2, v * 3);
     }
     stCol.needsUpdate = true; stCol2.needsUpdate = true;
     tex.repeat.set(info.uv[2] - info.uv[0], info.uv[3] - info.uv[1]);
@@ -765,7 +787,7 @@ const HC: V3 = [0, 1.235, 0.09], HRY = 0.118;
 /** Hair volume cap (top + back of the head), scaled per person into bob / volume / long shapes. */
 function hairGeometry(): THREE.BufferGeometry {
   const m = new MB();
-  const rx = 0.09, rz = 0.107, LAT = 6, LON = 10;
+  const rx = 0.09, rz = 0.107, LAT = 7, LON = 12;
   for (let j = 0; j <= LAT; j++) for (let i = 0; i < LON; i++) {
     const t = (i / LON) * Math.PI * 2, front = Math.sin(t) < -0.25;
     const th = (j / LAT) * Math.PI * (front ? 0.36 : 0.62);
@@ -877,7 +899,7 @@ function personGeometry(): THREE.BufferGeometry {
     m.idx.push(a, c, b, a, d, c);
   }
   // head: ellipsoid, hair on top and back
-  const hc: V3 = [0, 1.235, 0.085], rx = 0.082, ry = 0.112, rz = 0.1, LAT = 6, LON = 9;
+  const hc: V3 = [0, 1.235, 0.085], rx = 0.082, ry = 0.112, rz = 0.1, LAT = 8, LON = 12;
   const hs = m.count;
   for (let j = 0; j <= LAT; j++) {
     const th = (j / LAT) * Math.PI, sy = Math.cos(th), sr = Math.sin(th);

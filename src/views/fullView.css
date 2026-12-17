@@ -137,3 +137,16 @@
 /* round 13: DEMO tag lives in the pill */
 .fv-pill .fv-demo{margin-left:6px;flex-shrink:0}
 .fv-idle .fv-info{opacity:0}
+
+/* round 14: neutral score chip: 'Kijkscore 5/100 · verdict', colour only in a small dot */
+.fv-score{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);gap:6px}
+.fv-score::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.fv-score[data-tone="ok"]::before{background:#ffd98a}
+.fv-score[data-tone="low"]::before{background:var(--accent-2)}
+.fv-score small{display:inline;order:-1;font-size:12px;color:var(--ink-2);text-transform:none}
+.fv-score small::first-letter{text-transform:uppercase}
+.fv-score b,.fv-score[data-tone] b{color:var(--ink);font-size:14px;font-weight:700}
+.fv-score b::after{content:'/100';font-weight:500;color:var(--ink-3);font-size:12px}
+.fv-score em,.fv-score[data-tone] em{color:var(--ink-2);font-weight:600;font-size:12.5px}
+@media (max-width:640px){.fv-score small{display:none}}
+.fv-score::before{order:-2}
