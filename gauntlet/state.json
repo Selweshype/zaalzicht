@@ -1,5 +1,5 @@
 {
- "updated": "09:42 (UTC)",
+ "updated": "09:46 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
@@ -133,6 +133,13 @@
      "ours": "rounds/achterin-r8/ours.png",
      "why": "Re-check after the new night film still and side-wall panels: bar picked blind. Ours reads as a clean but flat render: the screen sits small and far, the seats are dark unlit blocks, and the screen light never reaches the room.",
      "gap": "Screen spill on the audience is no longer visible (the darker night still emits less colour): normalise the spill so seat tops, aisle floor and the nearest rows clearly take the screen colour; seat rim or specular; foreground seats K16/K17 near-black, filling half the frame."
+    },
+    {
+     "n": 9,
+     "winner": "bar",
+     "ours": "rounds/achterin-r9/ours.png",
+     "why": "Bar picked blind: a dominant glowing screen that visibly lights the room, believable seat scale, credible falloff. Ours: the screen is small and dim, seats are flat slabs, the gold wall stripes are uniform.",
+     "gap": "A bright screen as the light source: the screen at about 70% of the frame width, much brighter content, screen-coloured light on seat tops, heads and wall strips; the uniform gold stripes replaced by dim screen-lit strips."
     }
    ],
    "now": "Lost round 1. The 3D builder is fixing the room geometry, light and audience."
@@ -226,6 +233,13 @@
      "ours": "rounds/vooraan-r12/ours.png",
      "why": "Bar picked blind: a huge screen as the clear focal point, a believable ceiling, and light from the screen on the surroundings. Ours: the control bar is clear, but the screen is seen so obliquely that the picture looks warped and pasted on, the ceiling grid is uniform and the walls and floor are empty.",
      "gap": "Too oblique: soften the angle so the screen reads as one big, mildly foreshortened plane filling about 85% (capture seat moved from 15% to 30% across), and make the screen visibly light the nearest ceiling, wall strip and floor edge."
+    },
+    {
+     "n": 13,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r13/ours.png",
+     "why": "Bar picked blind: a clean screen trapezoid under a ceiling with downlights and a strong screen glow. Ours: the film still's own deep one-point perspective (the canal vanishing point) fights the foreshortened screen plane, so it reads as a skewed sticker; empty dark floor band.",
+     "gap": "Film still composition: a panoramic, horizon-based picture without strong converging lines, so it reads as light on a screen; plus more ceiling at the top and less dark floor at the bottom."
     }
    ],
    "now": "Lost round 1. The 3D builder is fixing the framing (whole screen as a bright trapezoid, ceiling and walls in view)."
@@ -415,6 +429,14 @@
   {
    "t": "09:42",
    "text": "5 · 3D-zicht achterin: round 8, critic picked the bar blind."
+  },
+  {
+   "t": "09:46",
+   "text": "6 · 3D-zicht vooraan: round 13, critic picked the bar blind."
+  },
+  {
+   "t": "09:46",
+   "text": "5 · 3D-zicht achterin: round 9, critic picked the bar blind."
   }
  ]
 }
