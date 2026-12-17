@@ -213,7 +213,7 @@ export function dualBakedMaterial(additive: boolean, yC: number): THREE.ShaderMa
         ${additive ? '' : `if (uNear > 0.0 && vW.y > uYC - 0.02) {
           vec2 g = abs(fract(vW.xz * vec2(1.6, 1.6)) - 0.5);
           float line = smoothstep(0.455, 0.49, max(g.x, g.y));
-          c += uNear * line * (vec3(0.03, 0.026, 0.027) + vec3(0.09, 0.05, 0.08) * exp(-max(vW.z, 0.0) / 4.0)); // tile edges catch the screen light
+          c += uNear * line * (vec3(0.03, 0.026, 0.027) + vec3(0.16, 0.09, 0.14) * exp(-max(vW.z, 0.0) / 4.0)); // tile edges catch the screen light
         }`}
         gl_FragColor = vec4(c, 1.0); ${additive ? '' : DITHER} }`,
     blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
@@ -236,17 +236,20 @@ export function bakedMaterial(additive = false, map?: THREE.Texture): THREE.Shad
 /** Screen: the film still, shown as is (display values), with the projector's gentle hot spot. */
 export function screenMaterial(map: THREE.Texture): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
-    uniforms: { map: { value: map }, uGain: { value: 1 }, uTx: { value: new THREE.Vector2(1 / 2048, 1 / 857) } },
+    uniforms: { map: { value: map }, uGain: { value: 1 }, uNear: { value: 0 }, uTx: { value: new THREE.Vector2(1 / 2048, 1 / 857) } },
     vertexShader: `attribute float aHot; varying float vHot; varying vec2 vUv;
       void main(){ vHot = aHot; vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform sampler2D map; uniform float uGain; uniform vec2 uTx; varying float vHot; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D map; uniform float uGain; uniform float uNear; uniform vec2 uTx; varying float vHot; varying vec2 vUv;
       void main(){
         vec3 c = texture2D(map, vUv).rgb;
         vec3 b = 0.5 * (texture2D(map, vUv + uTx * 1.5).rgb + texture2D(map, vUv - uTx * 1.5).rgb);
         c = max(c + (c - b) * 0.45, 0.0);                       // light unsharp mask
         c = clamp(c * vHot * uGain, 0.0, 1.0);
-        c = c * (1.5 - 0.5 * c);                                  // darks lifted ~1.5x, gentle shoulder keeps highlight detail
-        c = mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 0.92);
+        vec3 cf = c * (1.5 - 0.5 * c);                            // mid/back rows: darks lifted ~1.5x, gentle shoulder
+        cf = mix(vec3(dot(cf, vec3(0.2126, 0.7152, 0.0722))), cf, 0.92);
+        vec3 cn = mix(c, c * c * (3.0 - 2.0 * c), 0.45);          // front rows: gentle S-curve, no lift, more colour
+        cn = clamp(mix(vec3(dot(cn, vec3(0.2126, 0.7152, 0.0722))), cn, 1.15), 0.0, 1.0);
+        c = mix(cf, cn, uNear);
         gl_FragColor = vec4(c, 1.0);
       }`,
   });

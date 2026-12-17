@@ -124,3 +124,12 @@
 .fv-score[data-tone="ok"] em{color:#ffd98a}
 .fv-score[data-tone="low"] em{color:var(--accent-2)}
 @media (max-width:640px){.fv-pill .fv-score em{display:none}.fv-score{padding:2px 7px}}
+
+/* round 12: idle HUD */
+.fv-info,.fv-pill{transition:opacity .45s ease}
+.fv-info .fv-title,.fv-info .fv-meta{transition:opacity .45s ease}
+.fv-idle .fv-info{background:transparent;box-shadow:none}
+.fv-idle .fv-info .fv-title,.fv-idle .fv-info .fv-meta{opacity:0}
+@media (prefers-reduced-motion:reduce){.fv-info .fv-title,.fv-info .fv-meta{transition:none}}
+.fv-idle .fv-pill{opacity:.7}
+@media (prefers-reduced-motion:reduce){.fv-info,.fv-pill{transition:none}}

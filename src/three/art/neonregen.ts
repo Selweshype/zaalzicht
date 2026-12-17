@@ -619,7 +619,7 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
   const shb = blurred(sh, 1, 5);
   g.save();
   g.globalCompositeOperation = 'lighter';
-  g.globalAlpha = 0.55;
+  g.globalAlpha = 0.32;
   g.drawImage(shb, 0, 0, W, H);
   g.restore();
   const mist = tintMask(cloudTexture(9, W / 4, H / 4, { contrast: 1.7, stretch: 0.25 }), '#d8b8f0');
@@ -628,10 +628,10 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
   g.drawImage(mist, 0, 0, W, H);
   g.restore();
   // horizon core: the brightest area of the frame
-  spot(g, VX, VY + 4, 360, '#fff0f8', 0.55, 0.4);
+  spot(g, VX, VY + 4, 230, '#fff0f8', 0.45, 0.4);
 
   // ------------------------------------------------------------------ grade
-  bloom(out, { alpha: 0.4, pre: 'brightness(0.9) contrast(2.2)', blur: 28 });
+  bloom(out, { alpha: 0.28, pre: 'brightness(0.85) contrast(2.4)', blur: 22 });
   g.fillStyle = linG(g, 0, 0, 0, H, [[0, rgba('#1a1060', 0.06)], [0.5, rgba('#ff80c0', 0.0)], [1, rgba('#2a1860', 0.1)]]);
   g.fillRect(0, 0, W, H);
   g.save();

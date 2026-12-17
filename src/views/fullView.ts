@@ -90,6 +90,18 @@ export function mountFullView(root: HTMLElement) {
     const swap = el.querySelector('.fv-swap') as HTMLButtonElement, nav = el.querySelector('.fv-nav') as HTMLElement;
     swap.addEventListener('click', () => { nav.hidden = !nav.hidden; swap.setAttribute('aria-expanded', String(!nav.hidden)); });
     window.addEventListener('keydown', onKey);
+    // idle HUD: after 2 s without input the info line fades and the pill dims; any input brings it back
+    let idleT = 0;
+    const root = el as HTMLElement;
+    const wake = () => {
+      if (!root.isConnected) { window.removeEventListener('keydown', wake); return; }
+      root.classList.remove('fv-idle');
+      clearTimeout(idleT);
+      idleT = window.setTimeout(() => { if (root.isConnected) root.classList.add('fv-idle'); }, 2000);
+    };
+    for (const ev of ['pointermove', 'pointerdown', 'wheel', 'touchstart', 'focusin']) root.addEventListener(ev, wake, { passive: true });
+    window.addEventListener('keydown', wake);
+    wake();
     const view = getHallView(el.querySelector('.fv-stage') as HTMLElement, { hall: c.hall, filmId: c.s.filmId, occupied: c.occ, seatId: c.seat.id, mode: 'full' });
     view.setSeat(c.seat.id).catch(() => {});
     fill();

@@ -226,9 +226,17 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   for (const s of [-1, 1]) {
     const nrm: V3 = [-s, 0, 0];
     // front stretch of the side wall (beside the screen): two receding warm strips
-    for (const yy of [2.5, 3.9]) if (yy < yTop - 0.2 && zp0 - zWall > 1) {
-      wq(s, zWall + 0.25, zp0 - 0.15, yy - 0.026, yy + 0.026, 0.008, [0, 0, 0], { emi: [1.9, 0.5, 0.12], nu: Math.ceil((zp0 - zWall) / 1.2) });
-      const gx = s * (hw - 0.012), cc: V3 = [0.075, 0.022, 0.006];
+    {
+      const za0 = zWall + 0.25, zb0 = zp0 - 0.1, yb0 = 2.25;
+      const n0 = Math.max(1, Math.round((zb0 - za0) / 1.2));
+      for (let c = 0; c < n0 && zb0 - za0 > 0.8; c++) {
+        const za = za0 + ((zb0 - za0) * c) / n0 + 0.02, zb3 = za0 + ((zb0 - za0) * (c + 1)) / n0 - 0.02;
+        wq(s, za, zb3, yb0, yTop, 0.05, c % 2 ? panelA : panelB, { nv: Math.ceil((yTop - yb0) / 1.1) });
+      }
+    }
+    for (const yy of [2.6, 3.4, 4.2]) if (yy < yTop - 0.2 && zp0 - zWall > 1) {
+      wq(s, zWall + 0.25, zp0 - 0.15, yy - 0.026, yy + 0.026, 0.056, [0, 0, 0], { emi: [1.9, 0.5, 0.12], nu: Math.ceil((zp0 - zWall) / 1.2) });
+      const gx = s * (hw - 0.06), cc: V3 = [0.075, 0.022, 0.006];
       for (const dir of [-1, 1]) {
         const a0 = glow.vert(gx, yy, zWall + 0.25, -s, 0, 0, [0, 0, 0], cc, 1), a1 = glow.vert(gx, yy, zp0 - 0.15, -s, 0, 0, [0, 0, 0], cc, 1);
         const a2 = glow.vert(gx, yy + dir * 0.22, zp0 - 0.15, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1), a3 = glow.vert(gx, yy + dir * 0.22, zWall + 0.25, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1);
@@ -508,7 +516,8 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   scrGeo.setAttribute('uv', new THREE.Float32BufferAttribute(suv, 2));
   scrGeo.setAttribute('aHot', new THREE.Float32BufferAttribute(shot, 1));
   scrGeo.setIndex(sidx);
-  const scrMesh = new THREE.Mesh(scrGeo, screenMaterial(tex));
+  const scrMat = screenMaterial(tex);
+  const scrMesh = new THREE.Mesh(scrGeo, scrMat);
   group.add(scrMesh);
 
   // Film-dependent additive layer: halo around the screen + haze beam from the booth.
@@ -645,7 +654,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       const ao = st.o[v];
       toDisplay(st.a[v * 3] * (e[0] + es[0]) * ao + st.e[v * 3], st.a[v * 3 + 1] * (e[1] + es[1]) * ao + st.e[v * 3 + 1], st.a[v * 3 + 2] * (e[2] + es[2]) * ao + st.e[v * 3 + 2], out, v * 3);
       // front-row look: a faint warm tint instead of coloured spill, little direct screen light on the ceiling, dim step lights
-      const f2 = f * 0.3, ceilK = py > yC - 0.5 ? 0.3 : 0.45, ek = dimEmi(px, py, pzz) ? 0.12 : 1;
+      const f2 = f * 0.7, ceilK = py > yC - 0.5 ? 0.7 : 0.75, ek = dimEmi(px, py, pzz) ? 0.12 : 1;
       e2[0] = roomE[v * 3] * 0.7 + rig.bounce[0] * 0.6 + f2 * spillC[0] + es[0] * ceilK;
       e2[1] = roomE[v * 3 + 1] * 0.7 + rig.bounce[1] * 0.6 + f2 * spillC[1] + es[1] * ceilK;
       e2[2] = roomE[v * 3 + 2] * 0.7 + rig.bounce[2] * 0.6 + f2 * spillC[2] + es[2] * ceilK;
@@ -733,7 +742,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     setArt(a) { tex.image = a; tex.needsUpdate = true; applyArt(analyse(a, sc.width / sc.height)); },
     setOccupied(o) { if (o !== occ) { occ = o; buildPeople(); } },
     setPointScale(px) { ptMat.uniforms.uScale.value = px; },
-    setViewer(z) { const k = Math.max(0, Math.min(1, (9 - z) / 5)); stMat.uniforms.uNear.value = k; glowMat.uniforms.uNear.value = k; },
+    setViewer(z) { const k = Math.max(0, Math.min(1, (9 - z) / 5)); stMat.uniforms.uNear.value = k; glowMat.uniforms.uNear.value = k; scrMat.uniforms.uNear.value = k; },
     setViewRow(r) { if (r !== viewRow) { viewRow = r; applyViewRow(); } },
     artSig(a) { return analyse(a, sc.width / sc.height).sig; },
     dispose() {
