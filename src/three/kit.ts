@@ -293,8 +293,9 @@ export function instancedMaterial(kind: 'seat' | 'people' | 'plate'): THREE.Shad
         // nearest rows: darker and less saturated so the eye goes to the screen first
         vec3 io = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
         float near = 1.0 - smoothstep(2.0, 6.0, length(io.xz - cameraPosition.xz));
-        c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), 0.2 * near) * (1.0 - 0.82 * near)
-          + (rr * rr * rr * rr * 0.1 + smoothstep(0.6, 0.95, n.y) * 0.035) * near * iKey;
+        c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), 0.15 * near) * (1.0 - 0.58 * near);
+        // every seat top catches the screen: a soft sheen in the screen colour along the upper edge
+        c += (smoothstep(0.5, 0.95, n.y) * 0.11 + rr * rr * rr * 0.1) * iKey * aAo;
         #endif
         vC = toDisplay(c);
         #if PLATE

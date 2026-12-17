@@ -102,8 +102,8 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
     // look up instead so its curved top edge and the ceiling coffers above it stay in frame.
     // From further back look lower, so the seats fill the bottom third and the ceiling stays modest.
     const far = Math.max(0, Math.min(1, (34 - span) / 14));
-    const fovF = mode === 'full' && !portrait ? fov + 5 * far : fov;
-    const pitch = (pB + pT) / 2 + (span + 18 > fov + 0.5 ? 4 : portrait ? 0 : mode === 'full' ? -3 - 13 * far : -1 - 2 * far) * D2R;
+    const fovF = mode === 'full' && !portrait ? fov + 1 * far : fov;
+    const pitch = (pB + pT) / 2 + (span + 18 > fov + 0.5 ? 4 : portrait ? 0 : mode === 'full' ? -3 - 10 * far : -1 - 2 * far) * D2R;
     if (mode === 'full' && !portrait && far < 0.3) {
       // front rows: a tighter view, aimed so the screen's lower edge sits just above the HUD and the picture
       // runs off the top and sides: the screen dwarfs the viewer
@@ -112,8 +112,8 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
       // sits at ~85% across a centred portrait crop (the near edge may run off)
       const asp = cssW / cssH, cropHalf = Math.min(1, (576 / 740) * (1 / asp)) || 1;
       const tHalf = Math.tan((f2 / 2) * D2R) * asp;
-      const off = Math.atan(0.7 * cropHalf * tHalf);
-      const t = Math.max(0, Math.min(1, Math.abs(s.x) / (sc.width / 4)));
+      const off = Math.atan(0.9 * cropHalf * tHalf);
+      const t = 0.75 * Math.max(0, Math.min(1, Math.abs(s.x) / (sc.width / 4)));
       const yawFar = s.x < 0 ? yawR + off : yawL - off;
       const yaw = (yawL + yawR) / 2 + ((yawFar - (yawL + yawR) / 2)) * t;
       return { x: s.x, y: s.eyeY, z: s.z, yaw, pitch: pB + Math.atan(0.6 * Math.tan((f2 / 2) * D2R)), fov: f2 };

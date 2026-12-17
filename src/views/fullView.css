@@ -133,3 +133,7 @@
 @media (prefers-reduced-motion:reduce){.fv-info .fv-title,.fv-info .fv-meta{transition:none}}
 .fv-idle .fv-pill{opacity:.7}
 @media (prefers-reduced-motion:reduce){.fv-info,.fv-pill{transition:none}}
+
+/* round 13: DEMO tag lives in the pill */
+.fv-pill .fv-demo{margin-left:6px;flex-shrink:0}
+.fv-idle .fv-info{opacity:0}

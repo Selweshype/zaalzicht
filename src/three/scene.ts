@@ -13,7 +13,8 @@ import {
 } from './kit';
 
 const SCR_L = 7.5;
-const SPILL = 2.7;     // extra screen-coloured spill on the room (irradiance near the screen)      // screen radiance scale (linear)
+const SPILL = 2.7;
+const ART_LUM = 0.12;   // floor for the film's mean luminance when it lights the room     // extra screen-coloured spill on the room (irradiance near the screen)      // screen radiance scale (linear)
 const BOUNCE = 0.011;   // share of screen light that bounces around the room
 const NX = 8, NY = 4;   // screen light samples
 
@@ -617,13 +618,16 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   function applyArt(info: ArtInfo) {
     art2 = info;
     const area = (sc.width * sc.height) / (NX * NY);
+    // a dark film must still light the room: keep the art's colours but lift its overall level to a floor
+    const aLum = Math.max(1e-4, 0.2126 * info.avg[0] + 0.7152 * info.avg[1] + 0.0722 * info.avg[2]);
+    const gN = Math.min(4, Math.max(1, ART_LUM / aLum));
     for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
       const k = j * NX + i;
       const [x, z, nx, nz] = scrPt(-1 + (2 * (i + 0.5)) / NX);
       const c = info.cells[(NY - 1 - j) * NX + i];
-      rig.scr.set([x, sc.bottom + ((j + 0.5) * sc.height) / NY, z, nx, 0, nz, area, c[0] * SCR_L, c[1] * SCR_L, c[2] * SCR_L], k * 10);
+      rig.scr.set([x, sc.bottom + ((j + 0.5) * sc.height) / NY, z, nx, 0, nz, area, c[0] * SCR_L * gN, c[1] * SCR_L * gN, c[2] * SCR_L * gN], k * 10);
     }
-    rig.bounce = mul(info.avg, SCR_L * BOUNCE * Math.min(1.6, (sc.width * sc.height) / 90));
+    rig.bounce = mul(info.avg, gN * SCR_L * BOUNCE * Math.min(1.6, (sc.width * sc.height) / 90));
     const mx = Math.max(info.avg[0], info.avg[1], info.avg[2], 1e-4);
     const spillAvg = mix3(mul(info.avg, 1 / mx), [1, 0.85, 0.75], 0.15);
     // colour per screen column, so the left wall picks up the left of the image, etc.
