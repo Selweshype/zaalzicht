@@ -1,5 +1,5 @@
 {
- "updated": "09:46 (UTC)",
+ "updated": "09:53 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
@@ -140,6 +140,13 @@
      "ours": "rounds/achterin-r9/ours.png",
      "why": "Bar picked blind: a dominant glowing screen that visibly lights the room, believable seat scale, credible falloff. Ours: the screen is small and dim, seats are flat slabs, the gold wall stripes are uniform.",
      "gap": "A bright screen as the light source: the screen at about 70% of the frame width, much brighter content, screen-coloured light on seat tops, heads and wall strips; the uniform gold stripes replaced by dim screen-lit strips."
+    },
+    {
+     "n": 10,
+     "winner": "bar",
+     "ours": "rounds/achterin-r10/ours.png",
+     "why": "Bar picked blind: the screen is the brightest object, throwing colour on a near-black room. Ours: the wall panels and strips glow evenly magenta, brighter than the screen; the screen looks small and flat; the foreground seat slabs dominate.",
+     "gap": "Same root cause: room lighting overshoots with the bright still. Cap all room surfaces well below the screen's luminance, darken walls, let the foreground fall off into shadow, and add screen bloom."
     }
    ],
    "now": "Lost round 1. The 3D builder is fixing the room geometry, light and audience."
@@ -240,6 +247,13 @@
      "ours": "rounds/vooraan-r13/ours.png",
      "why": "Bar picked blind: a clean screen trapezoid under a ceiling with downlights and a strong screen glow. Ours: the film still's own deep one-point perspective (the canal vanishing point) fights the foreshortened screen plane, so it reads as a skewed sticker; empty dark floor band.",
      "gap": "Film still composition: a panoramic, horizon-based picture without strong converging lines, so it reads as light on a screen; plus more ceiling at the top and less dark floor at the bottom."
+    },
+    {
+     "n": 14,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r14/ours.png",
+     "why": "Bar picked blind: strong keystone perspective, a dark ceiling falling off into shadow, and the screen as the only light source. Ours: with the bright still, the ceiling, beams and side wall are evenly pink and bright, the spots have no falloff, the mirrored water reads as a seam, and the HUD is heavy.",
+     "gap": "The screen as the ONLY light: room ambient near-black, spill with strong falloff and capped well below screen brightness, small dim ceiling spots, broken and darkened water reflection instead of a mirror seam. Phone: the front-row seat must not render from far back."
     }
    ],
    "now": "Lost round 1. The 3D builder is fixing the framing (whole screen as a bright trapezoid, ceiling and walls in view)."
@@ -437,6 +451,14 @@
   {
    "t": "09:46",
    "text": "5 · 3D-zicht achterin: round 9, critic picked the bar blind."
+  },
+  {
+   "t": "09:53",
+   "text": "6 · 3D-zicht vooraan: round 14, critic picked the bar blind."
+  },
+  {
+   "t": "09:53",
+   "text": "5 · 3D-zicht achterin: round 10, critic picked the bar blind."
   }
  ]
 }
