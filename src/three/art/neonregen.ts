@@ -178,10 +178,10 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
   rg.save();
   rg.translate(0, WH);
   rg.scale(1, -1);
-  rg.globalAlpha = 0.68;
+  rg.globalAlpha = 0.36;
   rg.drawImage(out, 0, HY - WH, W, WH, 0, 0, W, WH);
   rg.restore();
-  smearV(refl, 3);
+  smearV(refl, 9);
   // neon streaks
   rg.save();
   rg.globalCompositeOperation = 'lighter';
@@ -193,6 +193,16 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
   }
   rg.restore();
   ripple(refl, 0, (y) => 0.8 + (y / WH) * 5, 77, 2, 0.05);
+  // break the mirror: dark horizontal ripple bands, denser near the waterline, and a soft seam
+  rg.save();
+  for (let i = 0; i < 70; i++) {
+    const y = Math.pow(R(), 1.3) * WH, hh = 2 + (y / WH) * R.r(4, 14);
+    rg.fillStyle = `rgba(6,2,16,${R.r(0.25, 0.55).toFixed(2)})`;
+    rg.fillRect(R.r(-200, W), y, R.r(300, 1400), hh);
+  }
+  rg.fillStyle = linG(rg, 0, 0, 0, 34, [[0, 'rgba(10,4,24,0.75)'], [1, 'rgba(10,4,24,0)']]);
+  rg.fillRect(0, 0, W, 34);
+  rg.restore();
   // soft horizontal sheen bands
   rg.save();
   rg.globalCompositeOperation = 'lighter';

@@ -150,3 +150,13 @@
 .fv-score em,.fv-score[data-tone] em{color:var(--ink-2);font-weight:600;font-size:12.5px}
 @media (max-width:640px){.fv-score small{display:none}}
 .fv-score::before{order:-2}
+
+/* round 15: phones keep the full score meaning and a labelled seat toggle */
+@media (max-width:640px){
+  .fv-pill{flex-wrap:wrap;justify-content:center}
+  .fv-score small{display:inline}
+  .fv-pill .fv-score em{display:inline}
+  .fv-score{flex-wrap:wrap;row-gap:0}
+  .fv-swap span{display:inline}
+}
+@media (max-width:640px){.fv-pill .fv-score small,.fv-pill .fv-score em{display:inline}}
