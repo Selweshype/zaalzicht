@@ -1,5 +1,5 @@
 {
- "updated": "09:34 (UTC)",
+ "updated": "09:38 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
@@ -205,6 +205,13 @@
      "ours": "rounds/vooraan-r10/ours.png",
      "why": "Bar picked blind (medium): photographic content, coherent perspective, ceiling tiles and a side wall with believable light falloff. Ours has the more useful UI, but the screen content reads as a flat stylised illustration and the room is now a dark featureless box.",
      "gap": "Middle path between rounds 9 and 10: a visible dark ceiling grid with specular edges, a side-wall edge with a light strip, soft screen-coloured bounce on the ceiling, wall and floor; and an oblique framing that shows the far screen edge and the side wall beyond it, as in the bar."
+    },
+    {
+     "n": 11,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r11/ours.png",
+     "why": "Bar picked blind: a bright crisp screen fills the frame and visibly lights the ceiling and walls. Ours: the structure and angle now match, but the screen reads as a soft, low-contrast painted scene with a blown-out purple bloom, the walls and ceiling stay almost unlit, the right wall is an empty black slab and the HUD strip competes.",
+     "gap": "Front-row spill and screen punch: visible screen-coloured spill on the nearest ceiling, side wall and stage lip; higher screen contrast and saturation without the central purple bloom; panels and strips on the right wall; and a lighter HUD."
     }
    ],
    "now": "Lost round 1. The 3D builder is fixing the framing (whole screen as a bright trapezoid, ceiling and walls in view)."
@@ -378,6 +385,10 @@
   {
    "t": "09:34",
    "text": "6 · 3D-zicht vooraan: round 10, critic picked the bar blind."
+  },
+  {
+   "t": "09:38",
+   "text": "6 · 3D-zicht vooraan: round 11, critic picked the bar blind."
   }
  ]
 }
