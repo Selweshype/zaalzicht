@@ -116,7 +116,7 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
       const t = 0.55 * Math.max(0, Math.min(1, Math.abs(s.x) / (sc.width / 4)));
       const yawFar = s.x < 0 ? yawR + off : yawL - off;
       const yaw = (yawL + yawR) / 2 + ((yawFar - (yawL + yawR) / 2)) * t;
-      return { x: s.x, y: s.eyeY, z: s.z, yaw, pitch: pB + Math.atan(0.8 * Math.tan((f2 / 2) * D2R)), fov: f2 };
+      return { x: s.x, y: s.eyeY, z: s.z, yaw, pitch: pB + Math.atan(0.62 * Math.tan((f2 / 2) * D2R)), fov: f2 };
     }
     return { x: s.x, y: s.eyeY, z: s.z, yaw: (yawL + yawR) / 2, pitch, fov: fovF };
   }

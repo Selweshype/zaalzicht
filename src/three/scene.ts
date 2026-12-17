@@ -14,7 +14,7 @@ import {
 
 const SCR_L = 7.5;
 const SPILL = 2.7;
-const ROOM_RATIO = 0.58;   // brightest room surface (side wall front) vs the screen's mean displayed luminance
+const ROOM_RATIO = 0.42;   // brightest room surface (side wall front) vs the screen's mean displayed luminance
 const STRIP_RATIO = 0.62; // brightest wall strip vs the screen   // floor for the film's mean luminance when it lights the room     // extra screen-coloured spill on the room (irradiance near the screen)      // screen radiance scale (linear)
 const BOUNCE = 0.011;   // share of screen light that bounces around the room
 const NX = 8, NY = 4;   // screen light samples
@@ -203,7 +203,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     if (free > 0.7) {
       for (const s of [-1, 1]) for (const f of free > 1.6 ? [0.35, 0.7] : [0.5]) {
         const x = s * (xe + free * f);
-        st.quad([x - 0.025, 0.3, zWall + 0.02], [x + 0.025, 0.3, zWall + 0.02], [x + 0.025, yC - 0.5, zWall + 0.02], [x - 0.025, yC - 0.5, zWall + 0.02], [0, 0, 0], { emi: [0.22, 0.1, 0.04] });
+        st.quad([x - 0.025, 0.3, zWall + 0.02], [x + 0.025, 0.3, zWall + 0.02], [x + 0.025, yC - 0.5, zWall + 0.02], [x - 0.025, yC - 0.5, zWall + 0.02], [0, 0, 0], { emi: [0.0, 0.0, 0.0] });
         const cc: V3 = [0.16, 0.08, 0.03];
         const a0 = glow.vert(x, 0.3, zWall + 0.03, 0, 0, 1, [0, 0, 0], cc, 1), a1 = glow.vert(x, yC - 0.5, zWall + 0.03, 0, 0, 1, [0, 0, 0], cc, 1);
         for (const d of [-0.45, 0.45]) {
@@ -217,7 +217,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
 
   // ---------------------------------------------------------------- side walls
   const wallBase = mix3(wallLin, [0.03, 0.026, 0.028], 0.5);
-  const panelA = mix3(mul(wallLin, 2.4), [0.1, 0.08, 0.078], 0.6), panelB = mul(panelA, 0.78);
+  const panelA = mix3(mul(wallLin, 1.2), [0.05, 0.04, 0.04], 0.6), panelB = mul(panelA, 0.78);
   const zp0 = curve + 2.6, zp1 = zBack - 0.25;
   const pw = 1.2, gap = 0.04;
   const ncol = Math.max(1, Math.floor((zp1 - zp0) / pw));
@@ -264,17 +264,19 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       {
         const z0 = za + 0.03, z1 = zb3 - 0.03, ex = s * (hw - ins - 0.006), gx = s * (hw - ins - 0.012);
         const e: V3 = [1.9, 0.5, 0.12], cc: V3 = [0.075, 0.022, 0.006];
-        for (let o = 1.25; slope((z0 + z1) / 2) + o < yTop - 0.25; o += 0.95) {
-          const y0 = slope(z0) + o, y1 = slope(z1) + o;
-          const v0 = st.vert(ex, y0 - 0.026, z0, -s, 0, 0, [0, 0, 0], e, 1), v1 = st.vert(ex, y1 - 0.026, z1, -s, 0, 0, [0, 0, 0], e, 1);
-          const v2 = st.vert(ex, y1 + 0.026, z1, -s, 0, 0, [0, 0, 0], e, 1), v3 = st.vert(ex, y0 + 0.026, z0, -s, 0, 0, [0, 0, 0], e, 1);
+        let row = 0;
+        for (let o = 1.1; slope((z0 + z1) / 2) + o < yTop - 0.2; o += 0.62, row++) {
+          const dl = (z1 - z0) * 0.55, za2 = (row + c) % 2 ? z0 : z1 - dl, zb2s = za2 + dl;
+          const y0 = slope(za2) + o, y1 = slope(zb2s) + o;
+          const v0 = st.vert(ex, y0 - 0.022, za2, -s, 0, 0, [0, 0, 0], e, 1), v1 = st.vert(ex, y1 - 0.022, zb2s, -s, 0, 0, [0, 0, 0], e, 1);
+          const v2 = st.vert(ex, y1 + 0.022, zb2s, -s, 0, 0, [0, 0, 0], e, 1), v3 = st.vert(ex, y0 + 0.022, za2, -s, 0, 0, [0, 0, 0], e, 1);
           if (s < 0) st.idx.push(v1, v0, v3, v1, v3, v2); else st.idx.push(v0, v1, v2, v0, v2, v3);
           stripV.push(v0, v1, v2, v3);
           for (const dir of [-1, 1]) {
             const h = dir > 0 ? 0.26 : 0.18;
-            const a0 = glow.vert(gx, y0, z0, -s, 0, 0, [0, 0, 0], cc, 1), a1 = glow.vert(gx, y1, z1, -s, 0, 0, [0, 0, 0], cc, 1);
+            const a0 = glow.vert(gx, y0, za2, -s, 0, 0, [0, 0, 0], cc, 1), a1 = glow.vert(gx, y1, zb2s, -s, 0, 0, [0, 0, 0], cc, 1);
             stripG.push(a0, a1);
-            const a2 = glow.vert(gx, y1 + dir * h, z1, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1), a3 = glow.vert(gx, y0 + dir * h, z0, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1);
+            const a2 = glow.vert(gx, y1 + dir * h, zb2s, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1), a3 = glow.vert(gx, y0 + dir * h, za2, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1);
             glow.idx.push(a0, a1, a2, a0, a2, a3);
           }
         }
@@ -330,7 +332,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       for (let z = za; z < zb3; z += 2) light([s * (hw - 0.15), slope(z) + 0.93, z], mul(WARM, 0.09), LIGHT_FACING, nrm);
     }
     // ceiling cove line
-    wq(s, zWall + 0.6, zBack, yC - 0.34, yC - 0.3, 0.05, [0, 0, 0], { emi: [0.24, 0.11, 0.045] });
+    wq(s, zWall + 0.6, zBack, yC - 0.33, yC - 0.31, 0.05, [0, 0, 0], { emi: [0.9, 0.08, 0.14] });
     for (let z = zWall + 2; z < zBack; z += 3.5) light([s * (hw - 0.2), yC - 0.25, z], mul(WARM, 0.07), LIGHT_OMNI);
     // front exit: door + NOODUITGANG sign sticking out of the wall
     const zd0 = curve + 0.6, zd1 = zd0 + 1.1;
@@ -354,7 +356,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   // ---------------------------------------------------------------- ceiling: coffers + downlights
   const ceil: V3 = [0.026, 0.022, 0.024];
   st.quad([-hw, yC, zWall], [hw, yC, zWall], [hw, yC, zBack], [-hw, yC, zBack], ceil, { nu: Math.ceil(W / 1.6), nv: Math.ceil((zBack - zWall) / 1.6) });
-  const beam: V3 = [0.07, 0.062, 0.062];
+  const beam: V3 = [0.03, 0.026, 0.027];
   const zBeams: number[] = [];
   for (let z = zWall + 1.9; z < zBack - 0.8; z += 3.2) zBeams.push(z);
   for (const z of zBeams) st.box(-hw, yC - 0.36, z - 0.14, hw, yC, z + 0.14, beam, { skip: '+y', nu: Math.ceil(W / 1.6) });
@@ -367,8 +369,8 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     for (let k = 0; k < nc; k++) {
       const xc = -hw + (k + 0.5) * cw;
       for (const dx of cw > 3 ? [-cw / 4, cw / 4] : [0]) {
-        const x = xc + dx, y = yC - 0.005, r = 0.075;
-        const c0 = st.vert(x, y - 0.002, zc, 0, -1, 0, [0, 0, 0], [1.1, 0.85, 0.6], 1);
+        const x = xc + dx, y = yC - 0.005, r = 0.045;
+        const c0 = st.vert(x, y - 0.002, zc, 0, -1, 0, [0, 0, 0], [2.6, 2.0, 1.4], 1);
         for (let a = 0; a < 8; a++) {
           const t0 = (a / 8) * Math.PI * 2, t1 = ((a + 1) / 8) * Math.PI * 2;
           const v0 = st.vert(x + Math.cos(t0) * r, y, zc + Math.sin(t0) * r, 0, -1, 0, [0, 0, 0], [0.5, 0.38, 0.26], 1);
@@ -445,6 +447,18 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
 
   // ---------------------------------------------------------------- meshes
   const rig: Rig = { scr: new Float32Array(NX * NY * 10), ns: NX * NY, L: new Float32Array(L), nl: L.length / 10, sky: [0.012, 0.010, 0.010], gnd: [0.004, 0.0035, 0.0035], bounce: [0, 0, 0] };
+  // front rail: a low padded barrier in front of row A (a scale cue from the front row)
+  {
+    const rA = seats.filter((q) => q.rowIndex === 0);
+    if (rA.length) {
+      const zR = Math.min(...rA.map((q) => q.z)) - 0.85, fy = rA[0].floorY;
+      const x0 = Math.min(...rA.map((q) => q.x)) - 0.45, x1 = Math.max(...rA.map((q) => q.x)) + 0.45;
+      if (zR > zStage + 0.6) {
+        st.box(x0, fy, zR - 0.06, x1, fy + 0.8, zR + 0.06, [0.03, 0.02, 0.022], { skip: '-y', nu: Math.ceil((x1 - x0) / 1.2), nv: 2 });
+        st.box(x0 - 0.02, fy + 0.8, zR - 0.1, x1 + 0.02, fy + 0.9, zR + 0.1, [0.07, 0.035, 0.04], { nu: Math.ceil((x1 - x0) / 1.2) });
+      }
+    }
+  }
   const stGeo = new THREE.BufferGeometry();
   stGeo.setAttribute('position', new THREE.Float32BufferAttribute(st.p, 3));
   stGeo.setIndex(st.idx);
@@ -598,14 +612,15 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
         dx += (ex / rl) * w; dy += (ey / rl) * w; dz += (ez / rl) * w;
       }
       const dl = Math.hypot(dx, dy, dz) || 1;
+      { const fall = Math.exp(-Math.max(0, z - 2) / 4.5); kr *= fall; kg *= fall; kb *= fall; }
       key.set([kr * 0.8, kg * 0.8, kb * 0.8], i * 3); dir.set([dx / dl, dy / dl, dz / dl], i * 3);
       t[0] = t[1] = t[2] = 0; eRoom(rig, x, y, z, 0, 1, 0, t);
       top.set([t[0], t[1], t[2]], i * 3);
       const h: V3 = [0, 0, 0];
       for (const [nx, nz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) eRoom(rig, x, y, z, nx, 0, nz, h);
       // house lights at pre-show level + screen light bounced off the room (tints the seat backs)
-      const g = gNow * 3.0 * Math.exp(-Math.max(0, z) / 6);
-      amb.set([h[0] / 4 + rig.bounce[0] + kr * 0.4 + sp[0] * g * 0.4 + 0.01, h[1] / 4 + rig.bounce[1] + kg * 0.4 + sp[1] * g * 0.4 + 0.008, h[2] / 4 + rig.bounce[2] + kb * 0.4 + sp[2] * g * 0.4 + 0.008], i * 3);
+      const g = gNow * 3.0 * Math.exp(-Math.max(0, z) / 4.5);
+      amb.set([h[0] / 4 + rig.bounce[0] + kr * 0.4 + sp[0] * g * 0.4 + 0.005, h[1] / 4 + rig.bounce[1] + kg * 0.4 + sp[1] * g * 0.4 + 0.004, h[2] / 4 + rig.bounce[2] + kb * 0.4 + sp[2] * g * 0.4 + 0.004], i * 3);
       top.set([t[0] + kr * 0.3 + sp[0] * g * 0.6, t[1] + kg * 0.3 + sp[1] * g * 0.6, t[2] + kb * 0.3 + sp[2] * g * 0.6], i * 3);
     });
     return { amb, key, dir, top };
@@ -649,7 +664,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       const i = Math.floor(u), t = u - i;
       return mix3(cols[i], cols[Math.min(NX - 1, i + 1)], t);
     };
-    const spillD = 4.2; // strong falloff: bright within ~3-4 m of the screen, near-black by mid-hall
+    const spillD = 3.0; // strong falloff: bright within ~3-4 m of the screen, near-black by mid-hall
     // FIXED PRINCIPLE, whatever the film: the screen is the brightest thing. Measure the screen's mean displayed
     // luminance D, then scale all screen-driven light so the brightest room surface displays at ROOM_RATIO * D.
     const dl = (x: number) => { const t = Math.pow(Math.max(0, x), 1 / 2.2); return t * (1.5 - 0.5 * Math.min(1, t)); };
@@ -671,8 +686,8 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     // static colours
     // strips take the screen's hue (per column), bright near the screen and fading toward the back
     const stripCol = (x: number, z: number): V3 => {
-      const h = mix3(spillAt(x), [1, 0.55, 0.3], 0.35), m = Math.max(h[0], h[1], h[2]);
-      return mul(h, (stripPeak / m) * (0.12 + 0.88 * Math.exp(-Math.max(0, z) / 4)));
+      const h = mix3(spillAt(x), [1, 0.16, 0.24], 0.75), m = Math.max(h[0], h[1], h[2]);
+      return mul(h, (stripPeak / m) * (0.4 + 0.6 * Math.exp(-Math.max(0, z) / 5)));
     };
     const emi = Float32Array.from(st.e);
     for (const v of stripV) { const c = stripCol(st.p[v * 3], st.p[v * 3 + 2]); emi[v * 3] = c[0]; emi[v * 3 + 1] = c[1]; emi[v * 3 + 2] = c[2]; }
@@ -694,7 +709,10 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       es[0] = es[1] = es[2] = 0;
       const px = st.p[v * 3], py = st.p[v * 3 + 1], pzz = st.p[v * 3 + 2];
       eScreen(rig, px, py, pzz, st.n[v * 3], st.n[v * 3 + 1], st.n[v * 3 + 2], es);
+      { const fall = Math.exp(-Math.max(0, pzz - 2) / 4.5); es[0] *= fall; es[1] *= fall; es[2] *= fall; }
       const ao = st.o[v];
+      if (st.p[v * 3 + 2] < zWall + 0.6 && st.n[v * 3 + 2] > 0.7) { const fK = 0.3; e[0] *= fK; e[1] *= fK; e[2] *= fK; es[0] *= fK; es[1] *= fK; es[2] *= fK; } // plain dark surround
+      if (st.p[v * 3 + 1] > yC - 0.5) { const cK = 0.4; e[0] *= cK; e[1] *= cK; e[2] *= cK; es[0] *= cK; es[1] *= cK; es[2] *= cK; }
       toDisplay(st.a[v * 3] * (e[0] + es[0]) * ao + emi[v * 3], st.a[v * 3 + 1] * (e[1] + es[1]) * ao + emi[v * 3 + 1], st.a[v * 3 + 2] * (e[2] + es[2]) * ao + emi[v * 3 + 2], out, v * 3);
       // front-row look: a faint warm tint instead of coloured spill, little direct screen light on the ceiling, dim step lights
       const f2 = f * 0.7, ceilK = py > yC - 0.5 ? 0.7 : 0.75, ek = dimEmi(px, py, pzz) ? 0.12 : 1;
