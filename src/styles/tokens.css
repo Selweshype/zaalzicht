@@ -1,0 +1,32 @@
+/* Design tokens. Owned by the brand builder. Everyone else uses these variables only. */
+:root {
+  --bg: #0c0b10;
+  --bg-2: #14121a;
+  --panel: #1a1822;
+  --panel-2: #221f2c;
+  --line: #2e2a3a;
+  --ink: #f4f1ea;
+  --ink-2: #b9b3c6;
+  --ink-3: #8a8499;
+  --accent: #ffc23d;      /* marquee gold */
+  --accent-ink: #1a1203;
+  --accent-2: #ff5d73;    /* ticket pink, used sparingly */
+  --free: #8fd3a8;
+  --taken: #3a3646;
+  --radius: 14px;
+  --radius-s: 9px;
+  --font: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Anton', 'Inter Tight', Impact, sans-serif;
+  --shadow: 0 10px 30px rgba(0,0,0,.45);
+
+  /* Added by the Voorstellingen builder */
+  --radius-m: 12px;
+  --line-2: #3a3548;                    /* stronger hairline, hover borders */
+  --hover: rgba(255,255,255,.045);      /* hover wash on dark surfaces */
+  --accent-soft: rgba(255,194,61,.10);  /* selected surface tint */
+  --accent-line: rgba(255,194,61,.85);  /* selected border */
+  --warn: #ffa45c;                      /* limited availability */
+  --low: #ff6b7d;                       /* almost sold out */
+  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+  --col-left: 512px;                    /* film page column on desktop */
+}

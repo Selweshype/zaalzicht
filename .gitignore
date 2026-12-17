@@ -1,0 +1,7 @@
+node_modules
+dist
+.vite
+# Reference screenshots are third-party (kept local only)
+gauntlet/bar/
+gauntlet/rounds/
+gauntlet/progress/

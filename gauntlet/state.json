@@ -1,0 +1,508 @@
+{
+ "updated": "10:02 (UTC)",
+ "pieces": [
+  {
+   "id": "voorstellingen",
+   "name": "1 · Voorstellingen (film + showings)",
+   "bar": "bar/bar-1.png",
+   "status": "won",
+   "rounds": [
+    {
+     "n": 1,
+     "winner": "ours",
+     "ours": "rounds/voorstellingen-r1/ours.png",
+     "why": "Ours picked blind: every showing is a complete, scannable answer (travel time, zaal + format, start/end, seats free, view quality, price) in a tight aligned grid; hero and filters fit without clipping.",
+     "gap": "Row thumbnails all look like the same generic render. Make each one the real view from the best free seat in that hall (true screen size, seat colour, IMAX/4DX/Dolby cues)."
+    }
+   ],
+   "now": "Won round 1 blind. Bug fixes done (matching seat labels, 390 px spacing, header offset, distinct hall thumbnails). Re-judged in the final sweep."
+  },
+  {
+   "id": "alle-films",
+   "name": "2 · Alle films (posters)",
+   "bar": "bar/bar-2.png",
+   "status": "won",
+   "rounds": [
+    {
+     "n": 1,
+     "winner": "ours",
+     "ours": "rounds/alle-films-r1/ours.png",
+     "why": "Ours picked blind (medium confidence): more useful (scope line, genre and bookmark chips with counts, selected state, first time per film), titles wrap instead of truncating.",
+     "gap": "Posters are cramped: 684 px modal with 6 columns makes 98 px posters, and two-line titles make the rows uneven. Widen the modal or use 5 columns; give titles a fixed two-line box."
+    }
+   ],
+   "now": "Won round 1 blind. Re-checked in the final sweep once the posters are finished."
+  },
+  {
+   "id": "filter",
+   "name": "3 · Filter zaalbeleving",
+   "bar": "bar/bar-3.png",
+   "status": "won",
+   "rounds": [
+    {
+     "n": 1,
+     "winner": "ours",
+     "ours": "rounds/filter-r1/ours.png",
+     "why": "Ours picked blind: clearer hierarchy, subtitle explains the counts, icon + label + hint + right-aligned count per row, disabled 4DX says when it is available, high-contrast CTA. (Part of the reasoning leaned on a row the caption cleaning had blanked; re-judging after the fix.)",
+     "gap": "The open panel does not fit a 1440x780 laptop viewport: the last row and the only apply button sit below the fold. Cap its height to the viewport, scroll the list, keep header and CTA footer sticky, tighten rows to ~48 px."
+    },
+    {
+     "n": 2,
+     "winner": "ours",
+     "ours": "rounds/filter-r2/ours.png",
+     "why": "Ours picked blind again under the cleaning rule (medium confidence): uniform rows (icon, label, hint, count badge), the subtitle says which date the counts are for, the greyed row says when it is available, and the yellow CTA reads at once.",
+     "gap": "At 390 px the applied Zaalbeleving chip is pushed off the right edge: its count and x are hidden, with no scroll hint. Move active chips into view and add an edge fade."
+    }
+   ],
+   "now": "Won blind twice (round 2 under the cleaning rule). Sonnet fix pass for the 390 px chip row."
+  },
+  {
+   "id": "stoelenkaart",
+   "name": "4 · Stoelenkaart + 3D",
+   "bar": "bar/bar-4.png",
+   "status": "won",
+   "rounds": [
+    {
+     "n": 1,
+     "winner": "ours",
+     "ours": "rounds/stoelenkaart-r1/ours.png",
+     "why": "Ours picked blind (medium confidence): clearer hierarchy (hall and time header, 3D view, seat title with rating chip, stat row, a legible map with row letters on both sides, legend, quick actions, prominent price and CTA). The bar's 3D room is more atmospheric.",
+     "gap": "3D preview realism: a larger, brighter screen whose colour falls on the seats, walls and floor; softer, varied heads only in the lower third; a wider FOV and side-wall light strips. Mobile: seats about 5 px at 390 px and low contrast between free and taken seats."
+    }
+   ],
+   "now": "Real 3D renderer done. Blind round 1 with a fresh critic running."
+  },
+  {
+   "id": "achterin",
+   "name": "5 · 3D-zicht achterin",
+   "bar": "bar/bar-5.png",
+   "status": "lost",
+   "rounds": [
+    {
+     "n": 1,
+     "winner": "bar",
+     "ours": "rounds/achterin-r1/ours.png",
+     "why": "Bar picked blind: it reads as a real auditorium (framed screen set in a wall, lit side panels, converging ceiling lights, receding rows at believable scale). Ours has the clearer UI, but its 3D is flat: the screen is a huge frontal rectangle and big blob heads hide the seat and aisle structure.",
+     "gap": "Room geometry and light: black masking plus a stage, converging lit side walls with light strips, and fewer, smaller heads with a clearly lit rhythm of seat backs, armrests and steps for depth. Remove the stray translucent light wedges on the ceiling."
+    },
+    {
+     "n": 2,
+     "winner": "bar",
+     "ours": "rounds/achterin-r2/ours.png",
+     "why": "Bar picked blind (medium): the screen sits at an angle with a bezel, red light strips on the side wall and ceiling lights recede in perspective, and the foreground seat backs give scale. Ours: a flat frontal screen with black voids for walls and no light from the screen on the audience.",
+     "gap": "Side walls and screen light: an off-axis seat, dark panelled side walls with light strips receding to the vanishing point, the screen's colour falling on the nearest seats and heads, and a HUD that does not cover the audience rows."
+    },
+    {
+     "n": 3,
+     "winner": "bar",
+     "ours": "rounds/achterin-r3/ours.png",
+     "why": "Bar picked blind: a large bright screen as the clear focal point, light strips raking into depth along the side wall, glossy seat backs catching screen light. Ours: a small dim screen in a big dark box, with the ceiling grid taking the top 40% and toy-like avatars.",
+     "gap": "Screen scale and screen light: the screen at about 55-60% of the frame width from the back, the ceiling at most 20%, a brighter screen, and its colour glowing on seat backs, heads and walls. Remove the stray dark object at the left edge and the skewed seat-number plates."
+    },
+    {
+     "n": 4,
+     "winner": "bar",
+     "ours": "rounds/achterin-r4/ours.png",
+     "why": "Bar picked blind: the screen is the dominant light source, seat rows recede at a believable scale, wall and ceiling strips add depth. Ours has more detail and a clear control bar, but oversized cartoonish foreground seat backs and heads break the sense of scale.",
+     "gap": "Foreground scale and materials: the nearest seat backs and heads fill about 40% of the frame as flat low-poly blobs. Show many smaller seats with soft velvet shading and a screen-tinted rim; much smaller or no heads in the nearest 2 rows; subtle seat-number plates."
+    },
+    {
+     "n": 5,
+     "winner": "bar",
+     "ours": "rounds/achterin-r5/ours.png",
+     "why": "Bar picked blind (low confidence): a vivid screen as the dominant focal point, with warm spill on the side-wall panels and ceiling. Ours has a credible room, audience and HUD, but the screen is dim and small and the saturated red foreground seats steal attention.",
+     "gap": "Screen emission: a brighter, slightly bigger screen that clearly lights the walls, strips, ceiling and front seat backs; darker, less saturated foreground seat backs so the eye lands on the screen first."
+    },
+    {
+     "n": 6,
+     "winner": "bar",
+     "ours": "rounds/achterin-r6/ours.png",
+     "why": "Bar picked blind: a vivid wide screen dominates, light slats on the side wall give depth, and screen glow falls on the seats. Ours reads flat and evenly dull: boxy matte seats, the ceiling grid at about 35% of the frame, a smallish screen and little visible spill.",
+     "gap": "Light contrast: a much darker base room with strong screen-coloured spill concentrated near the screen (first 6-8 rows and the front of the side walls), specular or rim highlights on seat tops, and the ceiling at about 20% of the frame with the screen at about 55% of the width."
+    },
+    {
+     "n": 7,
+     "winner": "ours",
+     "ours": "rounds/achterin-r7/ours.png",
+     "why": "Ours picked blind (low confidence): a fuller, more convincing room (audience, coffered ceiling with downlights, lit wall slats, framed screen with stage and proscenium) and a legible status bar. The bar has the more natural seat field.",
+     "gap": "The two nearest seat backs fill about the bottom 40% of the frame as near-black flat shapes; raise the camera a little so they become a thin dark band with a screen-lit rim and fabric shading."
+    },
+    {
+     "n": 8,
+     "winner": "bar",
+     "ours": "rounds/achterin-r8/ours.png",
+     "why": "Re-check after the new night film still and side-wall panels: bar picked blind. Ours reads as a clean but flat render: the screen sits small and far, the seats are dark unlit blocks, and the screen light never reaches the room.",
+     "gap": "Screen spill on the audience is no longer visible (the darker night still emits less colour): normalise the spill so seat tops, aisle floor and the nearest rows clearly take the screen colour; seat rim or specular; foreground seats K16/K17 near-black, filling half the frame."
+    },
+    {
+     "n": 9,
+     "winner": "bar",
+     "ours": "rounds/achterin-r9/ours.png",
+     "why": "Bar picked blind: a dominant glowing screen that visibly lights the room, believable seat scale, credible falloff. Ours: the screen is small and dim, seats are flat slabs, the gold wall stripes are uniform.",
+     "gap": "A bright screen as the light source: the screen at about 70% of the frame width, much brighter content, screen-coloured light on seat tops, heads and wall strips; the uniform gold stripes replaced by dim screen-lit strips."
+    },
+    {
+     "n": 10,
+     "winner": "bar",
+     "ours": "rounds/achterin-r10/ours.png",
+     "why": "Bar picked blind: the screen is the brightest object, throwing colour on a near-black room. Ours: the wall panels and strips glow evenly magenta, brighter than the screen; the screen looks small and flat; the foreground seat slabs dominate.",
+     "gap": "Same root cause: room lighting overshoots with the bright still. Cap all room surfaces well below the screen's luminance, darken walls, let the foreground fall off into shadow, and add screen bloom."
+    },
+    {
+     "n": 11,
+     "winner": "bar",
+     "ours": "gauntlet/rounds/achterin-r11/ours.png",
+     "why": "Bar: luminous screen casts red light on seats and walls. Ours: murky, near seats almost black, screen looks like a sticker.",
+     "gap": "Screen does not light the room: lit seat tops/rims, wall spill, glow, screen bigger and more saturated."
+    },
+    {
+     "n": 12,
+     "winner": "bar",
+     "ours": "gauntlet/rounds/achterin-r12/ours.png",
+     "why": "Bar: real auditorium, screen is a light source, wall strips and downlights give depth. Ours: flat low-poly red seat slabs and muddy flat walls read as a game scene.",
+     "gap": "No visible screen-coloured spill on seat tops/near walls; foreground seat backs flat one-red slabs; walls/ceiling lack emissive strips/downlights; room should fall to near-black away from screen."
+    }
+   ],
+   "now": "Lost round 1. The 3D builder is fixing the room geometry, light and audience."
+  },
+  {
+   "id": "vooraan",
+   "name": "6 · 3D-zicht vooraan",
+   "bar": "bar/bar-6.png",
+   "status": "lost",
+   "rounds": [
+    {
+     "n": 1,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r1/ours.png",
+     "why": "Bar picked blind: a huge, bright, foreshortened screen with ceiling lights and strong perspective. Ours is a murky wall of rain streaks: screen, seats and room cannot be told apart, with a black void above the controls.",
+     "gap": "Framing: show the whole screen as one huge, bright trapezoid (left, right and top edges visible) under a dark lit ceiling, framed by angled walls, with the front-row floor and seat backs at the bottom. Remove the black band and bright line below the screen. Keep the rain on the screen only, not over the whole view."
+    },
+    {
+     "n": 2,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r2/ours.png",
+     "why": "Bar picked blind: perspective ceiling panels, a screen edge with depth and a dark floor in front, so the scale is convincing. Ours: a cropped curved wall of rain with no walls, floor or seats, and a busy control cluster over the picture.",
+     "gap": "The room around the screen: screen at about 60-70% of the view with its frame and bottom edge visible, side walls and a dark floor or front-row seat backs lit by the screen, and a slimmer bottom control row."
+    },
+    {
+     "n": 3,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r3/ours.png",
+     "why": "Bar picked blind: the screen throws warm light onto a visible panelled ceiling and side wall, with a strong oblique perspective. Ours: a near-black void ceiling with spot dots, a screen that casts no light, and a hard dark band under it.",
+     "gap": "No light from the screen onto the room: screen-coloured spill on the ceiling, side walls and front floor; visible ceiling panels with a sheen; soft bloom at the screen edges; no hard black band below the screen."
+    },
+    {
+     "n": 4,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r4/ours.png",
+     "why": "Bar picked blind: steep front-row perspective, a screen cleanly framed by dark masking, a ceiling grid with lights, almost no UI. Ours is flatter: a low-detail rain picture with overlay-like streaks, box-like room, and a three-row control stack filling the bottom third.",
+     "gap": "Screen picture and UI weight: a richer high-contrast film frame (rain picture being reworked), a visible dark masking frame with a bezel, and the bottom UI cut to one small pill (seat, kijkscore, back), with the seat-nav chips out of the main view."
+    },
+    {
+     "n": 5,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r5/ours.png",
+     "why": "Bar picked blind (medium): a sharp, bright screen image with coherent perspective, dark masking, a panelled ceiling with spots and almost no UI. Ours: a grainy, slightly stretched screen texture that reads flat, a mauve ceiling grid that does not pick up the screen colour, and a bottom bar of tiny text.",
+     "gap": "Make the screen the brightest, sharpest thing in the frame (higher effective resolution, no grain or blur at oblique angles, much brighter than the room), with its colour washing the ceiling, walls and floor; then a lower-key bottom line."
+    },
+    {
+     "n": 6,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r6/ours.png",
+     "why": "Bar picked blind: a huge cleanly edged screen with a rich, smooth cinematic image that dominates the frame. Ours: the picture reads as low-fidelity procedural art (dash noise, hard flat polygon blocks, a flat floating figure), and the bottom third is a dead dark band.",
+     "gap": "The film still on the screen: a smooth, high-detail, filmic frame with a clear focal subject, soft gradients, atmosphere and bloom, no pixel or dash noise. Secondary: front-row depth cues (stage edge, step lights, lit carpet) in place of the dead band."
+    },
+    {
+     "n": 7,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r7/ours.png",
+     "why": "Bar picked blind: one clean screen quad in consistent perspective, a believable receding ceiling grid, and the screen as the only light source. Ours: the screen geometry looks kinked (a dark sheared wedge at lower left, a different angle on the right), hot-pink edge strips bend differently, the picture is blown out, and the floor is a flat slab.",
+     "gap": "Coherent screen geometry: the screen and its masking in the same perspective as the ceiling (no kink or wedge from the curve at this oblique angle), a dark matte frame instead of neon edge strips, a less blown-out picture, and scale cues at the front (stage step, rail or seat backs). Mobile: too tight a crop, Sluiten overlapping, heavy bottom card."
+    },
+    {
+     "n": 8,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r8/ours.png",
+     "why": "Bar picked blind: a huge sharp screen, coherent perspective, a dark ceiling with light spots and a quiet UI. Ours: the screen shows a flat vector cut-out figure with an outline, the right 40% is dead black with smeared streaks, the floor has an odd bright stripe, and the caption and pill are cramped.",
+     "gap": "The film still is not believable: it needs full-frame painterly detail with a real horizon and no dead black areas, and a small figure in a big world instead of a big cut-out. Plus: stray white diagonal lines in the top corners, a gold floor line that reads as UI, and a cramped caption."
+    },
+    {
+     "n": 9,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r9/ours.png",
+     "why": "Bar picked blind: a huge bright high-contrast screen fills the frame, with a believable dark ceiling grid and wall edge in perspective and the UI out of the way. Ours: a clear HUD, but the screen reads as a flat illustrated plane in a stylised box, with cartoon purple-pink ceiling beams and a bland floor strip.",
+     "gap": "The room close to the screen: a near-black panelled ceiling with a fine grid and small spots (not purple-pink beams), no pink/orange stripe floor band or mauve wall tint, and the screen filling more of the frame, bleeding off the top and sides, as the only bright thing."
+    },
+    {
+     "n": 10,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r10/ours.png",
+     "why": "Bar picked blind (medium): photographic content, coherent perspective, ceiling tiles and a side wall with believable light falloff. Ours has the more useful UI, but the screen content reads as a flat stylised illustration and the room is now a dark featureless box.",
+     "gap": "Middle path between rounds 9 and 10: a visible dark ceiling grid with specular edges, a side-wall edge with a light strip, soft screen-coloured bounce on the ceiling, wall and floor; and an oblique framing that shows the far screen edge and the side wall beyond it, as in the bar."
+    },
+    {
+     "n": 11,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r11/ours.png",
+     "why": "Bar picked blind: a bright crisp screen fills the frame and visibly lights the ceiling and walls. Ours: the structure and angle now match, but the screen reads as a soft, low-contrast painted scene with a blown-out purple bloom, the walls and ceiling stay almost unlit, the right wall is an empty black slab and the HUD strip competes.",
+     "gap": "Front-row spill and screen punch: visible screen-coloured spill on the nearest ceiling, side wall and stage lip; higher screen contrast and saturation without the central purple bloom; panels and strips on the right wall; and a lighter HUD."
+    },
+    {
+     "n": 12,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r12/ours.png",
+     "why": "Bar picked blind: a huge screen as the clear focal point, a believable ceiling, and light from the screen on the surroundings. Ours: the control bar is clear, but the screen is seen so obliquely that the picture looks warped and pasted on, the ceiling grid is uniform and the walls and floor are empty.",
+     "gap": "Too oblique: soften the angle so the screen reads as one big, mildly foreshortened plane filling about 85% (capture seat moved from 15% to 30% across), and make the screen visibly light the nearest ceiling, wall strip and floor edge."
+    },
+    {
+     "n": 13,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r13/ours.png",
+     "why": "Bar picked blind: a clean screen trapezoid under a ceiling with downlights and a strong screen glow. Ours: the film still's own deep one-point perspective (the canal vanishing point) fights the foreshortened screen plane, so it reads as a skewed sticker; empty dark floor band.",
+     "gap": "Film still composition: a panoramic, horizon-based picture without strong converging lines, so it reads as light on a screen; plus more ceiling at the top and less dark floor at the bottom."
+    },
+    {
+     "n": 14,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r14/ours.png",
+     "why": "Bar picked blind: strong keystone perspective, a dark ceiling falling off into shadow, and the screen as the only light source. Ours: with the bright still, the ceiling, beams and side wall are evenly pink and bright, the spots have no falloff, the mirrored water reads as a seam, and the HUD is heavy.",
+     "gap": "The screen as the ONLY light: room ambient near-black, spill with strong falloff and capped well below screen brightness, small dim ceiling spots, broken and darkened water reflection instead of a mirror seam. Phone: the front-row seat must not render from far back."
+    },
+    {
+     "n": 15,
+     "winner": "bar",
+     "ours": "gauntlet/rounds/vooraan-r15/ours.png",
+     "why": "Bar: huge screen, steep perspective, believable ceiling. Ours: striped reflection band and dark foreground blob.",
+     "gap": "Dark quay wedge bottom-left reads as black blob; striped water reflection looks like a glitch."
+    },
+    {
+     "n": 16,
+     "winner": "bar",
+     "ours": "gauntlet/rounds/vooraan-r16/ours.png",
+     "why": "Bar: real room from a front seat, huge screen, light fills the scene. Ours: flat illustrated screen whose reflection reads as a glossy floor with a lamp post.",
+     "gap": "Screen art's water reflection + lamp post read as a flooded floor, not a film frame; screen bottom cut off; no front-row rail/seat backs for scale."
+    }
+   ],
+   "now": "Lost round 1. The 3D builder is fixing the framing (whole screen as a bright trapezoid, ceiling and walls in view)."
+  },
+  {
+   "id": "snelheid",
+   "name": "7 · Snelheid (switch < 1 s, 60 fps)",
+   "status": "won",
+   "rounds": [],
+   "metric": "Gate passes: worst seat switch 581 ms (≤1000), 59–60 fps, p95 ≤16.8 ms in switch, preview, fullscreen and drag (software WebGL, 1440x900).",
+   "now": "Perf gate passes on the real 3D renderer."
+  }
+ ],
+ "log": [
+  {
+   "t": "18:30",
+   "text": "Bar received: 6 screenshots cropped, captions and watermark removed."
+  },
+  {
+   "t": "18:30",
+   "text": "Skeleton running: film → showings → seat → 3D works end to end on placeholders."
+  },
+  {
+   "t": "18:33",
+   "text": "7 builders started in parallel: Voorstellingen, Alle films, Posters, Filter, Stoelenkaart, 3D hall (+ speed), Screen art."
+  },
+  {
+   "t": "07:51",
+   "text": "All 7 builders paused: the account hit its 5-hour usage limit. Partial work saved and committed."
+  },
+  {
+   "t": "07:51",
+   "text": "Limit reset. All 7 builders resumed with a tighter budget per round."
+  },
+  {
+   "t": "07:53",
+   "text": "Alle films: round 1 build done; blind critic started."
+  },
+  {
+   "t": "07:57",
+   "text": "2 · Alle films (posters): round 1, critic picked OURS blind."
+  },
+  {
+   "t": "07:58",
+   "text": "Alle films round 1: critic picked OURS blind (medium confidence)."
+  },
+  {
+   "t": "07:58",
+   "text": "Voorstellingen round 1 built; blind critic started. Stoelenkaart panel built; its round waits for the 3D builder."
+  },
+  {
+   "t": "07:58",
+   "text": "Filter round 1 built; blind critic started."
+  },
+  {
+   "t": "07:59",
+   "text": "1 · Voorstellingen (film + showings): round 1, critic picked OURS blind."
+  },
+  {
+   "t": "07:59",
+   "text": "Voorstellingen round 1: critic picked OURS blind."
+  },
+  {
+   "t": "08:01",
+   "text": "3 · Filter zaalbeleving: round 1, critic picked OURS blind."
+  },
+  {
+   "t": "08:01",
+   "text": "Filter round 1: critic picked OURS blind; re-judge scheduled because a cleaned-out row in the bar crop influenced it. Critic rules now say to ignore cleaned patches."
+  },
+  {
+   "t": "08:01",
+   "text": "Voorstellingen: critic's bugs fixed and thumbnails now differ by hall."
+  },
+  {
+   "t": "12:39",
+   "text": "Second usage-limit pause (reset 11:40 UTC). Posters finished: 18 original SVG posters. 3D hall code saved."
+  },
+  {
+   "t": "12:39",
+   "text": "Resumed: filter round 2 critic and the 3D builder. Screen art resumes after the 3D round to stay under the usage limit."
+  },
+  {
+   "t": "12:41",
+   "text": "3 · Filter zaalbeleving: round 2, critic picked OURS blind."
+  },
+  {
+   "t": "12:42",
+   "text": "Screen art: all 18 films have their own painted still (avg 83 ms, max 232 ms). Zwarte Zon, Orbit Negen and Stille Grachten improved."
+  },
+  {
+   "t": "12:47",
+   "text": "Snelheid: perf gate PASSES (581 ms worst switch, 60 fps)."
+  },
+  {
+   "t": "12:47",
+   "text": "5 · 3D-zicht achterin: round 1, critic picked the bar blind."
+  },
+  {
+   "t": "12:47",
+   "text": "6 · 3D-zicht vooraan: round 1, critic picked the bar blind."
+  },
+  {
+   "t": "12:47",
+   "text": "4 · Stoelenkaart + 3D: round 1, critic picked OURS blind."
+  },
+  {
+   "t": "12:53",
+   "text": "5 · 3D-zicht achterin: round 2, critic picked the bar blind."
+  },
+  {
+   "t": "12:53",
+   "text": "6 · 3D-zicht vooraan: round 2, critic picked the bar blind."
+  },
+  {
+   "t": "12:53",
+   "text": "Capture changed for the 3D views: same large premium hall (Westerdok Zaal 1) and off-centre seats, like the bar's vantage, instead of the 21 m IMAX hall dead-on."
+  },
+  {
+   "t": "12:57",
+   "text": "5 · 3D-zicht achterin: round 3, critic picked the bar blind."
+  },
+  {
+   "t": "12:57",
+   "text": "6 · 3D-zicht vooraan: round 3, critic picked the bar blind."
+  },
+  {
+   "t": "12:57",
+   "text": "Capture: seats moved further off-centre (back row 80%, front row 15% across) to match the bar's oblique vantage."
+  },
+  {
+   "t": "13:02",
+   "text": "5 · 3D-zicht achterin: round 4, critic picked the bar blind."
+  },
+  {
+   "t": "13:02",
+   "text": "6 · 3D-zicht vooraan: round 4, critic picked the bar blind."
+  },
+  {
+   "t": "13:06",
+   "text": "5 · 3D-zicht achterin: round 5, critic picked the bar blind."
+  },
+  {
+   "t": "13:06",
+   "text": "6 · 3D-zicht vooraan: round 5, critic picked the bar blind."
+  },
+  {
+   "t": "13:12",
+   "text": "5 · 3D-zicht achterin: round 6, critic picked the bar blind."
+  },
+  {
+   "t": "13:12",
+   "text": "6 · 3D-zicht vooraan: round 6, critic picked the bar blind."
+  },
+  {
+   "t": "13:20",
+   "text": "5 · 3D-zicht achterin: round 7, critic picked OURS blind."
+  },
+  {
+   "t": "13:21",
+   "text": "6 · 3D-zicht vooraan: round 7, critic picked the bar blind."
+  },
+  {
+   "t": "13:27",
+   "text": "6 · 3D-zicht vooraan: round 8, critic picked the bar blind."
+  },
+  {
+   "t": "13:40",
+   "text": "6 · 3D-zicht vooraan: round 9, critic picked the bar blind."
+  },
+  {
+   "t": "09:34",
+   "text": "6 · 3D-zicht vooraan: round 10, critic picked the bar blind."
+  },
+  {
+   "t": "09:38",
+   "text": "6 · 3D-zicht vooraan: round 11, critic picked the bar blind."
+  },
+  {
+   "t": "09:41",
+   "text": "6 · 3D-zicht vooraan: round 12, critic picked the bar blind."
+  },
+  {
+   "t": "09:41",
+   "text": "Capture: vooraan seat moved from 15% to 30% across the front row; the steeper angle made the picture look warped."
+  },
+  {
+   "t": "09:42",
+   "text": "5 · 3D-zicht achterin: round 8, critic picked the bar blind."
+  },
+  {
+   "t": "09:46",
+   "text": "6 · 3D-zicht vooraan: round 13, critic picked the bar blind."
+  },
+  {
+   "t": "09:46",
+   "text": "5 · 3D-zicht achterin: round 9, critic picked the bar blind."
+  },
+  {
+   "t": "09:53",
+   "text": "6 · 3D-zicht vooraan: round 14, critic picked the bar blind."
+  },
+  {
+   "t": "09:53",
+   "text": "5 · 3D-zicht achterin: round 10, critic picked the bar blind."
+  },
+  {
+   "t": "09:59",
+   "text": "6 · 3D-zicht vooraan: round 15, critic picked the bar blind."
+  },
+  {
+   "t": "09:59",
+   "text": "5 · 3D-zicht achterin: round 11, critic picked the bar blind."
+  },
+  {
+   "t": "10:02",
+   "text": "6 · 3D-zicht vooraan: round 16, critic picked the bar blind."
+  },
+  {
+   "t": "10:02",
+   "text": "5 · 3D-zicht achterin: round 12, critic picked the bar blind."
+  }
+ ]
+}
