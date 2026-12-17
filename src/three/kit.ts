@@ -213,6 +213,9 @@ export function dualBakedMaterial(additive: boolean, yC: number): THREE.ShaderMa
         ${additive ? '' : `if (uNear > 0.0 && vW.y > uYC - 0.02) {
           vec2 g = abs(fract(vW.xz * vec2(1.6, 1.6)) - 0.5);
           float line = smoothstep(0.455, 0.49, max(g.x, g.y));
+          vec2 tc = floor(vW.xz * 1.6);
+          float hv = fract(sin(dot(tc, vec2(12.9898, 78.233))) * 43758.5453);
+          c *= 1.0 + uNear * (hv - 0.5) * 0.35; // tile-to-tile variation, not a flat CG grid
           c += uNear * line * (vec3(0.03, 0.026, 0.027) + vec3(0.16, 0.09, 0.14) * exp(-max(vW.z, 0.0) / 4.0)); // tile edges catch the screen light
         }`}
         gl_FragColor = vec4(c, 1.0); ${additive ? '' : DITHER} }`,
@@ -293,9 +296,9 @@ export function instancedMaterial(kind: 'seat' | 'people' | 'plate'): THREE.Shad
         // nearest rows: darker and less saturated so the eye goes to the screen first
         vec3 io = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
         float near = 1.0 - smoothstep(2.0, 6.0, length(io.xz - cameraPosition.xz));
-        c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), 0.3 * near) * (1.0 - 0.75 * near);
+        c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), 0.2 * near) * (1.0 - 0.4 * near);
         // every seat top catches the screen: a soft sheen in the screen colour along the upper edge
-        c += (smoothstep(0.5, 0.95, n.y) * 0.11 + rr * rr * rr * 0.1) * iKey * aAo;
+        c += (smoothstep(0.45, 0.95, n.y) * 0.22 + rr * rr * rr * 0.2) * (iKey + iTop * 0.6) * aAo; // seat tops and shoulders catch the screen
         #endif
         vC = toDisplay(c);
         #if PLATE

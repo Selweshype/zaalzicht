@@ -3,7 +3,7 @@
 // reflections in the water, and a small rim-lit figure with an umbrella on the quay.
 import {
   G, H, W, Pt, Rng,
-  addGlow, bloom, canvas, cloudTexture, ctx, glowLayer, GlowLayer, linG, makeRng,
+  addGlow, bloom, blurred, canvas, cloudTexture, ctx, glowLayer, GlowLayer, linG, makeRng,
   poly, radG, rgb, ripple, smearV, spot, tintMask,
 } from './kit';
 
@@ -193,16 +193,16 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
   }
   rg.restore();
   ripple(refl, 0, (y) => 0.8 + (y / WH) * 5, 77, 2, 0.05);
-  // break the mirror: dark horizontal ripple bands, denser near the waterline, and a soft seam
+  // soft water: the mirror is already weakened and smeared; a gentle darkening toward us and a soft seam, no hard bands
   rg.save();
-  for (let i = 0; i < 70; i++) {
-    const y = Math.pow(R(), 1.3) * WH, hh = 2 + (y / WH) * R.r(4, 14);
-    rg.fillStyle = `rgba(6,2,16,${R.r(0.25, 0.55).toFixed(2)})`;
-    rg.fillRect(R.r(-200, W), y, R.r(300, 1400), hh);
-  }
-  rg.fillStyle = linG(rg, 0, 0, 0, 34, [[0, 'rgba(10,4,24,0.75)'], [1, 'rgba(10,4,24,0)']]);
-  rg.fillRect(0, 0, W, 34);
+  rg.fillStyle = linG(rg, 0, 0, 0, WH, [[0, 'rgba(10,4,24,0.45)'], [0.12, 'rgba(10,4,24,0.08)'], [1, 'rgba(6,2,16,0.35)']]);
+  rg.fillRect(0, 0, W, WH);
   rg.restore();
+  {
+    const soft = blurred(refl, 1, 2.5);
+    rg.clearRect(0, 0, W, WH);
+    rg.drawImage(soft, 0, 0, W, WH);
+  }
   // soft horizontal sheen bands
   rg.save();
   rg.globalCompositeOperation = 'lighter';
@@ -222,8 +222,14 @@ export function paintNeonregen(out: HTMLCanvasElement): void {
 
   // ------------------------------------------------------------------ foreground quay
   const quay: Pt[] = [[0, 716], [320, 712], [640, 720], [960, 742], [1120, 790], [1260, 857], [0, 857]];
-  g.fillStyle = linG(g, 0, 700, 0, H, [[0, '#2a0f40'], [0.3, '#12061f'], [1, '#05020a']]);
+  g.fillStyle = linG(g, 0, 700, 0, H, [[0, '#6a3478'], [0.35, '#4a2258'], [1, '#2a1238']]);
   poly(g, quay); g.fill();
+  // the lamp and the city glow light the wet paving: a lit quay, not a dark wedge
+  g.save();
+  g.globalCompositeOperation = 'lighter';
+  spot(g, 666, 760, 420, '#ffb070', 0.32, 0.2);
+  spot(g, 300, 740, 380, '#ff70c0', 0.22, 0.16);
+  g.restore();
   // wet rim along the quay edge (gradient strip, not an outline)
   g.fillStyle = linG(g, 0, 709, 0, 724, [[0, 'rgba(255,120,200,0.0)'], [0.3, 'rgba(255,140,200,0.55)'], [1, 'rgba(255,140,200,0)']]);
   poly(g, [[0, 711], [320, 707], [640, 715], [960, 737], [1030, 752], [1030, 764], [960, 752], [640, 730], [320, 722], [0, 726]]); g.fill();

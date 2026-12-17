@@ -14,8 +14,8 @@ import {
 
 const SCR_L = 7.5;
 const SPILL = 2.7;
-const ROOM_RATIO = 0.3;   // brightest room surface (side wall front) vs the screen's mean displayed luminance
-const STRIP_RATIO = 0.45; // brightest wall strip vs the screen   // floor for the film's mean luminance when it lights the room     // extra screen-coloured spill on the room (irradiance near the screen)      // screen radiance scale (linear)
+const ROOM_RATIO = 0.58;   // brightest room surface (side wall front) vs the screen's mean displayed luminance
+const STRIP_RATIO = 0.62; // brightest wall strip vs the screen   // floor for the film's mean luminance when it lights the room     // extra screen-coloured spill on the room (irradiance near the screen)      // screen radiance scale (linear)
 const BOUNCE = 0.011;   // share of screen light that bounces around the room
 const NX = 8, NY = 4;   // screen light samples
 
@@ -538,7 +538,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     const tint = mix3(mul(avg, 1 / Math.max(avg[0], avg[1], avg[2], 1e-4)), [1, 1, 1], 0.35);
     const k = Math.min(1, 0.35 + lum * 3);
     // halo: bands around the screen edge
-    const hc = mul(tint, 0.34 * k), off = Math.min(1.1, sc.height * 0.12);
+    const hc = mul(tint, 0.42 * k), off = Math.min(1.8, sc.height * 0.2);
     const band = (pa: V3, pb: V3, da: V3) => {
       const i0 = g.vert(pa[0], pa[1], pa[2], 0, 0, 1, [0, 0, 0], hc, 1), i1 = g.vert(pb[0], pb[1], pb[2], 0, 0, 1, [0, 0, 0], hc, 1);
       const i2 = g.vert(pb[0] + da[0], pb[1] + da[1], pb[2] + da[2], 0, 0, 1, [0, 0, 0], [0, 0, 0], 1), i3 = g.vert(pa[0] + da[0], pa[1] + da[1], pa[2] + da[2], 0, 0, 1, [0, 0, 0], [0, 0, 0], 1);
@@ -604,8 +604,8 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       const h: V3 = [0, 0, 0];
       for (const [nx, nz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) eRoom(rig, x, y, z, nx, 0, nz, h);
       // house lights at pre-show level + screen light bounced off the room (tints the seat backs)
-      const g = gNow * 2.2 * Math.exp(-Math.max(0, z) / 3.5);
-      amb.set([h[0] / 4 + rig.bounce[0] + kr * 0.4 + sp[0] * g * 0.3 + 0.004, h[1] / 4 + rig.bounce[1] + kg * 0.4 + sp[1] * g * 0.3 + 0.0035, h[2] / 4 + rig.bounce[2] + kb * 0.4 + sp[2] * g * 0.3 + 0.0035], i * 3);
+      const g = gNow * 3.0 * Math.exp(-Math.max(0, z) / 6);
+      amb.set([h[0] / 4 + rig.bounce[0] + kr * 0.4 + sp[0] * g * 0.4 + 0.01, h[1] / 4 + rig.bounce[1] + kg * 0.4 + sp[1] * g * 0.4 + 0.008, h[2] / 4 + rig.bounce[2] + kb * 0.4 + sp[2] * g * 0.4 + 0.008], i * 3);
       top.set([t[0] + kr * 0.3 + sp[0] * g * 0.6, t[1] + kg * 0.3 + sp[1] * g * 0.6, t[2] + kb * 0.3 + sp[2] * g * 0.6], i * 3);
     });
     return { amb, key, dir, top };
@@ -649,7 +649,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       const i = Math.floor(u), t = u - i;
       return mix3(cols[i], cols[Math.min(NX - 1, i + 1)], t);
     };
-    const spillD = 3.2; // strong falloff: bright within ~3-4 m of the screen, near-black by mid-hall
+    const spillD = 4.2; // strong falloff: bright within ~3-4 m of the screen, near-black by mid-hall
     // FIXED PRINCIPLE, whatever the film: the screen is the brightest thing. Measure the screen's mean displayed
     // luminance D, then scale all screen-driven light so the brightest room surface displays at ROOM_RATIO * D.
     const dl = (x: number) => { const t = Math.pow(Math.max(0, x), 1 / 2.2); return t * (1.5 - 0.5 * Math.min(1, t)); };
