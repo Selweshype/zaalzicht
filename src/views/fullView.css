@@ -114,3 +114,13 @@
 .fv-info{color:var(--ink);padding:5px 12px;border-radius:999px;background:rgba(8,7,11,.62);box-shadow:0 0 18px 6px rgba(8,7,11,.4);text-shadow:none}
 .fv-info .fv-meta{color:var(--ink-2)}
 @media (max-width:640px){.fv-dock{gap:8px}}
+
+/* round 11: kijkscore and verdict as one chip in the score colour */
+.fv-score{align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.fv-score small{display:none}
+.fv-score b{font-size:15px}
+.fv-score em{font-size:13px;font-weight:700;color:var(--accent)}
+.fv-score em::before{content:'· ';opacity:.7}
+.fv-score[data-tone="ok"] em{color:#ffd98a}
+.fv-score[data-tone="low"] em{color:var(--accent-2)}
+@media (max-width:640px){.fv-pill .fv-score em{display:none}.fv-score{padding:2px 7px}}

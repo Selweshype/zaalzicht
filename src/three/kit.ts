@@ -213,7 +213,7 @@ export function dualBakedMaterial(additive: boolean, yC: number): THREE.ShaderMa
         ${additive ? '' : `if (uNear > 0.0 && vW.y > uYC - 0.02) {
           vec2 g = abs(fract(vW.xz * vec2(1.6, 1.6)) - 0.5);
           float line = smoothstep(0.455, 0.49, max(g.x, g.y));
-          c += uNear * line * vec3(0.028, 0.025, 0.024);
+          c += uNear * line * (vec3(0.03, 0.026, 0.027) + vec3(0.09, 0.05, 0.08) * exp(-max(vW.z, 0.0) / 4.0)); // tile edges catch the screen light
         }`}
         gl_FragColor = vec4(c, 1.0); ${additive ? '' : DITHER} }`,
     blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,

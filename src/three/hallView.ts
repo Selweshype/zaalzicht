@@ -104,11 +104,19 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
     const far = Math.max(0, Math.min(1, (34 - span) / 14));
     const fovF = mode === 'full' && !portrait ? fov + 5 * far : fov;
     const pitch = (pB + pT) / 2 + (span + 18 > fov + 0.5 ? 4 : portrait ? 0 : mode === 'full' ? -3 - 13 * far : -1 - 2 * far) * D2R;
-    if (mode === 'full' && !portrait && span + 18 > fov + 0.5) {
+    if (mode === 'full' && !portrait && far < 0.3) {
       // front rows: a tighter view, aimed so the screen's lower edge sits just above the HUD and the picture
       // runs off the top and sides: the screen dwarfs the viewer
-      const f2 = fov - 7;
-      return { x: s.x, y: s.eyeY, z: s.z, yaw: (yawL + yawR) / 2, pitch: pB + Math.atan(0.76 * Math.tan((f2 / 2) * D2R)), fov: f2 };
+      const f2 = fov - 12;
+      // off-centre seats: turn a little toward the near side so the FAR screen edge, with some side wall beyond it,
+      // sits at ~85% across a centred portrait crop (the near edge may run off)
+      const asp = cssW / cssH, cropHalf = Math.min(1, (576 / 740) * (1 / asp)) || 1;
+      const tHalf = Math.tan((f2 / 2) * D2R) * asp;
+      const off = Math.atan(0.7 * cropHalf * tHalf);
+      const t = Math.max(0, Math.min(1, Math.abs(s.x) / (sc.width / 4)));
+      const yawFar = s.x < 0 ? yawR + off : yawL - off;
+      const yaw = (yawL + yawR) / 2 + ((yawFar - (yawL + yawR) / 2)) * t;
+      return { x: s.x, y: s.eyeY, z: s.z, yaw, pitch: pB + Math.atan(0.6 * Math.tan((f2 / 2) * D2R)), fov: f2 };
     }
     if (portrait && mode === 'full') {
       // Phone in portrait: a rectilinear view can't hold a wide screen from close by, so for framing only the

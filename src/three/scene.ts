@@ -225,6 +225,16 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   };
   for (const s of [-1, 1]) {
     const nrm: V3 = [-s, 0, 0];
+    // front stretch of the side wall (beside the screen): two receding warm strips
+    for (const yy of [2.5, 3.9]) if (yy < yTop - 0.2 && zp0 - zWall > 1) {
+      wq(s, zWall + 0.25, zp0 - 0.15, yy - 0.026, yy + 0.026, 0.008, [0, 0, 0], { emi: [1.9, 0.5, 0.12], nu: Math.ceil((zp0 - zWall) / 1.2) });
+      const gx = s * (hw - 0.012), cc: V3 = [0.075, 0.022, 0.006];
+      for (const dir of [-1, 1]) {
+        const a0 = glow.vert(gx, yy, zWall + 0.25, -s, 0, 0, [0, 0, 0], cc, 1), a1 = glow.vert(gx, yy, zp0 - 0.15, -s, 0, 0, [0, 0, 0], cc, 1);
+        const a2 = glow.vert(gx, yy + dir * 0.22, zp0 - 0.15, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1), a3 = glow.vert(gx, yy + dir * 0.22, zWall + 0.25, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1);
+        glow.idx.push(a0, a1, a2, a0, a2, a3, a0, a2, a1, a0, a3, a2);
+      }
+    }
     wq(s, zWall, zBack, -0.2, yC, 0, wallBase, { nu: Math.ceil((zBack - zWall) / 1.2), nv: Math.ceil(yC / 1.5) });
     for (let c = 0; c < ncol; c++) {
       const za = zp0 + c * pw + gap / 2, zb3 = za + pw - gap;
@@ -447,7 +457,8 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   {
     const g2 = new Float32Array(glow.e.length);
     for (let v = 0; v < g2.length / 3; v++) {
-      const k = dimEmi(glow.p[v * 3], glow.p[v * 3 + 1], glow.p[v * 3 + 2]) ? 0.1 : 1;
+      const gy = glow.p[v * 3 + 1];
+      const k = gy < 0.02 ? 0.45 : dimEmi(glow.p[v * 3], gy, glow.p[v * 3 + 2]) ? 0.1 : 1;
       g2[v * 3] = glow.e[v * 3] * k; g2[v * 3 + 1] = glow.e[v * 3 + 1] * k; g2[v * 3 + 2] = glow.e[v * 3 + 2] * k;
     }
     glowGeo.setAttribute('aC2', new THREE.Float32BufferAttribute(g2, 3));
@@ -634,10 +645,10 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       const ao = st.o[v];
       toDisplay(st.a[v * 3] * (e[0] + es[0]) * ao + st.e[v * 3], st.a[v * 3 + 1] * (e[1] + es[1]) * ao + st.e[v * 3 + 1], st.a[v * 3 + 2] * (e[2] + es[2]) * ao + st.e[v * 3 + 2], out, v * 3);
       // front-row look: a faint warm tint instead of coloured spill, little direct screen light on the ceiling, dim step lights
-      const f2 = f * 0.07, ceilK = py > yC - 0.5 ? 0.12 : 0.35, ek = dimEmi(px, py, pzz) ? 0.1 : 1;
-      e2[0] = roomE[v * 3] * 0.6 + rig.bounce[0] * 0.5 + f2 * 0.9 + es[0] * ceilK;
-      e2[1] = roomE[v * 3 + 1] * 0.6 + rig.bounce[1] * 0.5 + f2 * 0.72 + es[1] * ceilK;
-      e2[2] = roomE[v * 3 + 2] * 0.6 + rig.bounce[2] * 0.5 + f2 * 0.6 + es[2] * ceilK;
+      const f2 = f * 0.3, ceilK = py > yC - 0.5 ? 0.3 : 0.45, ek = dimEmi(px, py, pzz) ? 0.12 : 1;
+      e2[0] = roomE[v * 3] * 0.7 + rig.bounce[0] * 0.6 + f2 * spillC[0] + es[0] * ceilK;
+      e2[1] = roomE[v * 3 + 1] * 0.7 + rig.bounce[1] * 0.6 + f2 * spillC[1] + es[1] * ceilK;
+      e2[2] = roomE[v * 3 + 2] * 0.7 + rig.bounce[2] * 0.6 + f2 * spillC[2] + es[2] * ceilK;
       toDisplay(st.a[v * 3] * e2[0] * ao + st.e[v * 3] * ek, st.a[v * 3 + 1] * e2[1] * ao + st.e[v * 3 + 1] * ek, st.a[v * 3 + 2] * e2[2] * ao + st.e[v * 3 + 2] * ek, out2, v * 3);
     }
     stCol.needsUpdate = true; stCol2.needsUpdate = true;
