@@ -154,6 +154,13 @@
      "ours": "gauntlet/rounds/achterin-r11/ours.png",
      "why": "Bar: luminous screen casts red light on seats and walls. Ours: murky, near seats almost black, screen looks like a sticker.",
      "gap": "Screen does not light the room: lit seat tops/rims, wall spill, glow, screen bigger and more saturated."
+    },
+    {
+     "n": 12,
+     "winner": "bar",
+     "ours": "gauntlet/rounds/achterin-r12/ours.png",
+     "why": "Bar: real auditorium, screen is a light source, wall strips and downlights give depth. Ours: flat low-poly red seat slabs and muddy flat walls read as a game scene.",
+     "gap": "No visible screen-coloured spill on seat tops/near walls; foreground seat backs flat one-red slabs; walls/ceiling lack emissive strips/downlights; room should fall to near-black away from screen."
     }
    ],
    "now": "Lost round 1. The 3D builder is fixing the room geometry, light and audience."
@@ -492,6 +499,10 @@
   {
    "t": "10:02",
    "text": "6 · 3D-zicht vooraan: round 16, critic picked the bar blind."
+  },
+  {
+   "t": "10:02",
+   "text": "5 · 3D-zicht achterin: round 12, critic picked the bar blind."
   }
  ]
 }
