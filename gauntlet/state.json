@@ -1,5 +1,5 @@
 {
- "updated": "09:38 (UTC)",
+ "updated": "09:41 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
@@ -212,6 +212,13 @@
      "ours": "rounds/vooraan-r11/ours.png",
      "why": "Bar picked blind: a bright crisp screen fills the frame and visibly lights the ceiling and walls. Ours: the structure and angle now match, but the screen reads as a soft, low-contrast painted scene with a blown-out purple bloom, the walls and ceiling stay almost unlit, the right wall is an empty black slab and the HUD strip competes.",
      "gap": "Front-row spill and screen punch: visible screen-coloured spill on the nearest ceiling, side wall and stage lip; higher screen contrast and saturation without the central purple bloom; panels and strips on the right wall; and a lighter HUD."
+    },
+    {
+     "n": 12,
+     "winner": "bar",
+     "ours": "rounds/vooraan-r12/ours.png",
+     "why": "Bar picked blind: a huge screen as the clear focal point, a believable ceiling, and light from the screen on the surroundings. Ours: the control bar is clear, but the screen is seen so obliquely that the picture looks warped and pasted on, the ceiling grid is uniform and the walls and floor are empty.",
+     "gap": "Too oblique: soften the angle so the screen reads as one big, mildly foreshortened plane filling about 85% (capture seat moved from 15% to 30% across), and make the screen visibly light the nearest ceiling, wall strip and floor edge."
     }
    ],
    "now": "Lost round 1. The 3D builder is fixing the framing (whole screen as a bright trapezoid, ceiling and walls in view)."
@@ -389,6 +396,14 @@
   {
    "t": "09:38",
    "text": "6 · 3D-zicht vooraan: round 11, critic picked the bar blind."
+  },
+  {
+   "t": "09:41",
+   "text": "6 · 3D-zicht vooraan: round 12, critic picked the bar blind."
+  },
+  {
+   "t": "09:41",
+   "text": "Capture: vooraan seat moved from 15% to 30% across the front row; the steeper angle made the picture look warped."
   }
  ]
 }
