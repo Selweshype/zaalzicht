@@ -121,7 +121,8 @@ function buildShowings(): Showing[] {
     // Popular films play in more places.
     const reach = film.score >= 8 ? 5 : film.score >= 7.5 ? 4 : 3;
     const rnd = mulberry32(hash(film.id));
-    const cinemaOrder = [...cinemas].sort(() => rnd() - 0.5).slice(0, reach);
+    // one fixed random key per cinema: a random comparator gave two different timetables between page loads
+    const cinemaOrder = cinemas.map((c) => ({ c, k: rnd() })).sort((x, y) => x.k - y.k).slice(0, reach).map((x) => x.c);
     for (const date of DATES) {
       for (const c of cinemaOrder) {
         const r = mulberry32(hash(`${film.id}|${c.id}|${date}`));

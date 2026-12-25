@@ -1,5 +1,5 @@
 {
- "updated": "12:27 (UTC)",
+ "updated": "12:37 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
@@ -13,9 +13,16 @@
      "ours": "rounds/voorstellingen-r1/ours.png",
      "why": "Ours picked blind: every showing is a complete, scannable answer (travel time, zaal + format, start/end, seats free, view quality, price) in a tight aligned grid; hero and filters fit without clipping.",
      "gap": "Row thumbnails all look like the same generic render. Make each one the real view from the best free seat in that hall (true screen size, seat colour, IMAX/4DX/Dolby cues)."
+    },
+    {
+     "n": 2,
+     "winner": "ours",
+     "ours": "rounds/voorstellingen-r2/ours.png",
+     "why": "Every row answers the choosing questions: price, travel time, free seats, view quality and a large start time. Confidence: medium.",
+     "gap": "Hall thumbnails look alike: use a small real picture of each hall."
     }
    ],
-   "now": "Won round 1 blind. Bug fixes done (matching seat labels, 390 px spacing, header offset, distinct hall thumbnails). Re-judged in the final sweep."
+   "now": "Won the re-check blind (medium). View label is back on phones."
   },
   {
    "id": "alle-films",
@@ -29,9 +36,16 @@
      "ours": "rounds/alle-films-r1/ours.png",
      "why": "Ours picked blind (medium confidence): more useful (scope line, genre and bookmark chips with counts, selected state, first time per film), titles wrap instead of truncating.",
      "gap": "Posters are cramped: 684 px modal with 6 columns makes 98 px posters, and two-line titles make the rows uneven. Widen the modal or use 5 columns; give titles a fixed two-line box."
+    },
+    {
+     "n": 2,
+     "winner": "ours",
+     "ours": "rounds/alle-films-r2/ours.png",
+     "why": "Totals, genre chips with counts, first showtime on every card and a marked current film. Confidence: low.",
+     "gap": "Posters are small and the text under them is heavy: 5 columns and one meta line."
     }
    ],
-   "now": "Won round 1 blind. Re-checked in the final sweep once the posters are finished."
+   "now": "Won the re-check blind (low confidence: narrow lead). Full summary line on phones."
   },
   {
    "id": "filter",
@@ -52,9 +66,16 @@
      "ours": "rounds/filter-r2/ours.png",
      "why": "Ours picked blind again under the cleaning rule (medium confidence): uniform rows (icon, label, hint, count badge), the subtitle says which date the counts are for, the greyed row says when it is available, and the yellow CTA reads at once.",
      "gap": "At 390 px the applied Zaalbeleving chip is pushed off the right edge: its count and x are hidden, with no scroll hint. Move active chips into view and add an edge fade."
+    },
+    {
+     "n": 3,
+     "winner": "ours",
+     "ours": "rounds/filter-r3/ours.png",
+     "why": "Says it is multi-select and for which date the counts are; icons, aligned counts, and a button that says what it will show. Confidence: medium.",
+     "gap": "Supporting text is small and grey; drop the idle footer line."
     }
    ],
-   "now": "Won blind twice (round 2 under the cleaning rule). Sonnet fix pass for the 390 px chip row."
+   "now": "Won the re-check blind (medium). Screen-reader name fixed."
   },
   {
    "id": "stoelenkaart",
@@ -68,9 +89,16 @@
      "ours": "rounds/stoelenkaart-r1/ours.png",
      "why": "Ours picked blind (medium confidence): clearer hierarchy (hall and time header, 3D view, seat title with rating chip, stat row, a legible map with row letters on both sides, legend, quick actions, prominent price and CTA). The bar's 3D room is more atmospheric.",
      "gap": "3D preview realism: a larger, brighter screen whose colour falls on the seats, walls and floor; softer, varied heads only in the lower third; a wider FOV and side-wall light strips. Mobile: seats about 5 px at 390 px and low contrast between free and taken seats."
+    },
+    {
+     "n": 2,
+     "winner": "ours",
+     "ours": "rounds/stoelenkaart-r2/ours.png",
+     "why": "Clear order from view to seat to map to price and one main button. Confidence: medium.",
+     "gap": "Price and Naar tickets were hidden at 1440x900."
     }
    ],
-   "now": "Real 3D renderer done. Blind round 1 with a fresh critic running."
+   "now": "Won the re-check blind (medium). Naar tickets now always stays in view."
   },
   {
    "id": "achterin",
@@ -547,6 +575,22 @@
   {
    "t": "12:27",
    "text": "6 · 3D-zicht vooraan: round 18, critic picked OURS blind."
+  },
+  {
+   "t": "12:37",
+   "text": "1 · Voorstellingen (film + showings): round 2, critic picked OURS blind."
+  },
+  {
+   "t": "12:37",
+   "text": "2 · Alle films (posters): round 2, critic picked OURS blind."
+  },
+  {
+   "t": "12:37",
+   "text": "3 · Filter zaalbeleving: round 3, critic picked OURS blind."
+  },
+  {
+   "t": "12:37",
+   "text": "4 · Stoelenkaart + 3D: round 2, critic picked OURS blind."
   }
  ]
 }

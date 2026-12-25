@@ -18,6 +18,10 @@ const PAINTERS: Record<string, Painter> = {
 };
 
 const STILLS: Record<string, string> = { neonregen: neonregenStill };
+/** 12 x 5 colours of each picture file: shown blurred while it loads, so the hall already has the right light. Update with the picture. */
+const PREVIEWS: Record<string, string> = {
+  neonregen: '2f1c185d212d4e35347c5e69b27978c98876c9837baa7a857a5b6458392e452e1b2c1a118d4d226d2735522e265f4746915d53e39b7cbb7f767a5b5564453e7143224c523e442c1a4e2a1744221e633925754d386f44337d4d446d473f7b4a3174564057362174461c3a2b20271b1a24181737221e4c2c2b77473c9f604f9c5c506f44425d4a413c2a233e2b1f271c1a523129712942633a37874d638a5249c07f61aa6b5482565368615b875d4272564232292a',
+};
 const listeners = new Set<(filmId: string) => void>();
 /** Called when a picture file has arrived on a canvas that screenArt() handed out earlier. Returns an unsubscribe. */
 export function onScreenArt(fn: (filmId: string) => void): () => void { listeners.add(fn); return () => { listeners.delete(fn); }; }
@@ -45,7 +49,7 @@ export function screenArt(filmId: string): HTMLCanvasElement {
     const im = still(film.id), put = () => ctx(c).drawImage(im, 0, 0, W, H);
     cache.set(filmId, c);
     if (im.complete && im.naturalWidth) { put(); return c; }
-    fallback(c, film); // plain film colours for the moment it takes to load
+    preview(c, film);
     im.addEventListener('load', () => { put(); listeners.forEach((f) => f(filmId)); }, { once: true });
     im.addEventListener('error', () => { paint?.(c, film); listeners.forEach((f) => f(filmId)); }, { once: true });
     return c;
@@ -60,6 +64,21 @@ export function screenArt(filmId: string): HTMLCanvasElement {
   paintTimes[film.id] = Math.round(performance.now() - t0);
   cache.set(filmId, c);
   return c;
+}
+
+function preview(c: HTMLCanvasElement, f: Film): void {
+  const hex = PREVIEWS[f.id];
+  if (!hex) { fallback(c, f); return; }
+  const s = canvas(12, 5), g = ctx(s), d = g.createImageData(12, 5);
+  for (let i = 0; i < 60; i++) {
+    for (let k = 0; k < 3; k++) d.data[i * 4 + k] = parseInt(hex.slice(i * 6 + k * 2, i * 6 + k * 2 + 2), 16);
+    d.data[i * 4 + 3] = 255;
+  }
+  g.putImageData(d, 0, 0);
+  const o = ctx(c);
+  o.imageSmoothingEnabled = true;
+  o.imageSmoothingQuality = 'high';
+  o.drawImage(s, 0, 0, W, H);
 }
 
 function fallback(c: HTMLCanvasElement, f: Film): void {

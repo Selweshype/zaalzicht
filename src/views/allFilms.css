@@ -263,3 +263,9 @@ html.af-lock { overflow: hidden; }
   .af-backdrop, .af-modal, .af-host.is-intro .af-item, .af-save.pop { animation: none !important; }
   .af-poster, .af-poster img, .af-save { transition: none; }
 }
+
+/* phones: the whole summary line, including the date the times are for */
+@media (max-width: 640px) {
+  .af-subrow { align-items: flex-start; }
+  .af-sub { white-space: normal; line-height: 1.4; }
+}

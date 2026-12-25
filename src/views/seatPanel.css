@@ -181,3 +181,10 @@
   .sp-screen{max-width:none;margin-left:calc(var(--lbl) + var(--units,20) * var(--p) * (1 - var(--sw,1)) / 2);margin-right:0}
   .sp-tip{display:none!important}
 }
+
+/* Price and "Naar tickets" stay in view when the panel is taller than the window */
+@media (min-width:1001px){
+  #right{scroll-padding-bottom:84px}
+  .sp-foot{position:sticky;bottom:0;z-index:8;margin:0 -15px -13px;padding:10px 15px 13px;background:var(--bg-2);border-radius:0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px);box-shadow:0 -8px 8px -4px var(--bg-2)}
+}
+@media (max-width:560px){.sp-story{white-space:normal;overflow:visible}}

@@ -195,8 +195,9 @@
   .fp-card { grid-template-columns: 72px minmax(0, 1fr) auto; column-gap: 11px; padding: 10px 12px 10px 10px; }
   .fp-thumb { width: 72px; height: 48px; border-radius: 6px; }
   .fp-cinema { flex-direction: column; align-items: stretch; gap: 0; }
-  .fp-travel { display: block; }
-  .fp-view { display: none; }
+  .fp-travel { display: block; white-space: normal; }
+  .fp-seats { flex-wrap: wrap; row-gap: 3px; }
+  .fp-view { margin-left: 0; padding-left: 0; border-left: 0; }
   .fp-time { font-size: 22px; }
   .fp-listhead h2 { font-size: 20px; }
   .fp-sort-menu { width: min(276px, calc(100vw - 40px)); }

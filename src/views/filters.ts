@@ -139,7 +139,7 @@ function chipsHTML() {
   return `<div class="mtf-row" role="group" aria-label="Filters">${chips.map((c) => `
     <div class="mtf-chip${c.active ? ' is-active' : ''}${open === c.key ? ' is-open' : ''}" data-chip="${c.key}">
       <button type="button" class="mtf-chip-btn" data-open="${c.key}" data-fk="chip-${c.key}" aria-haspopup="dialog" aria-expanded="${open === c.key}"
-        aria-label="${c.name}: ${esc(c.tip ?? c.label)}"${c.tip ? ` title="${c.name}: ${esc(c.tip)}"` : ''}>
+        aria-label="${c.active || c.label !== c.name ? `${c.name}: ${esc(c.tip ?? c.label)}` : c.name}"${c.tip ? ` title="${c.name}: ${esc(c.tip)}"` : ''}>
         ${ic(c.icon, 'mtf-chip-ic')}<span class="mtf-chip-label">${esc(c.label)}</span>${c.badge ? `<span class="mtf-badge">${c.badge}</span>` : ''}${c.active ? '' : ic('chev', 'mtf-chev')}
       </button>${c.active ? `<button type="button" class="mtf-chip-x" data-reset="${c.key}" data-fk="reset-${c.key}" aria-label="Wis ${c.name.toLowerCase()}" title="Wis ${c.name.toLowerCase()}">${ic('x')}</button>` : ''}
     </div>`).join('')}${nActive > 1 ? `<button type="button" class="mtf-clear-all" data-reset="all" data-fk="reset-all">Wis filters</button>` : ''}

@@ -346,9 +346,10 @@ export function mountSeatPanel(el: HTMLElement) {
     const v = Math.round(seat.vAngle);
     fV.b.textContent = `${Math.abs(v)}°`;
     fV.span.textContent = v >= 0 ? 'omhoog kijken' : 'omlaag kijken';
+    fV.li.querySelector('i')!.innerHTML = v >= 0 ? I.up : I.down;
     const off = seat.offAxis;
     fO.b.textContent = off < 3 ? 'Midden' : `${Math.round(off)}°`;
-    fO.span.textContent = off < 3 ? 'recht voor het doek' : 'schuin zicht';
+    fO.span.textContent = off < 3 ? 'voor het doek' : 'schuin zicht';
     fO.li.classList.toggle('is-mid', off < 3);
     fS.b.innerHTML = `${seat.score}<small>/100</small>`;
     fS.li.style.setProperty('--h', heatColor(seat.score));
