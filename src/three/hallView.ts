@@ -32,6 +32,7 @@ export function restorePreview() {
   if (shared && lastPreview && lastPreview.isConnected && shared.canvas.parentElement !== lastPreview) shared.mount(lastPreview, 'preview');
 }
 
+const smooth01 = (v: number) => { const t = Math.max(0, Math.min(1, v)); return t * t * (3 - 2 * t); };
 interface Pose { x: number; y: number; z: number; yaw: number; pitch: number; fov: number }
 const D2R = Math.PI / 180;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -118,7 +119,22 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
       const yaw = (yawL + yawR) / 2 + ((yawFar - (yawL + yawR) / 2)) * t;
       return { x: s.x, y: s.eyeY, z: s.z, yaw, pitch: pB + Math.atan(0.62 * Math.tan((f2 / 2) * D2R)), fov: f2 };
     }
-    return { x: s.x, y: s.eyeY, z: s.z, yaw: (yawL + yawR) / 2, pitch, fov: fovF };
+    const yawMid = (yawL + yawR) / 2;
+    if (mode === 'full' && !portrait) {
+      // Back rows, off-centre: people there look across the room. Open the view up and turn toward the far wall
+      // until the screen's NEAR edge sits at ~92% across a centred bar-shaped crop, so the whole far wall and the
+      // ceiling show the room's depth. Centre seats keep the straight-on view.
+      const side = smooth01(Math.abs(s.x) / (sc.width / 4)) * smooth01((far - 0.3) / 0.5);
+      if (side > 0) {
+        const fovS = fovF + (74 - fovF) * side;
+        const asp = cssW / cssH;
+        const edge = Math.atan(0.84 * Math.min(asp, 576 / 628) * Math.tan((fovS / 2) * D2R));
+        const yawSide = s.x > 0 ? Math.max(yawMid, yawR + edge) : Math.min(yawMid, yawL - edge);
+        return { x: s.x, y: s.eyeY, z: s.z, yaw: yawMid + (yawSide - yawMid) * side,
+          pitch: pitch + (-5 * D2R - pitch) * side, fov: fovS };
+      }
+    }
+    return { x: s.x, y: s.eyeY, z: s.z, yaw: yawMid, pitch, fov: fovF };
   }
   let cur: Pose = pose(opts.seatId) ?? { x: 0, y: 1.2, z: 10, yaw: 0, pitch: 0, fov: 60 };
   let seatNow = opts.seatId;
