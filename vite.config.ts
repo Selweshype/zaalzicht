@@ -10,8 +10,16 @@ const realFilms: Plugin = {
   },
 };
 
+/** The test version describes itself as such. */
+const testPage: Plugin = {
+  name: 'test-page',
+  transformIndexHtml: (html) => html
+    .replace(/<title>.*?<\/title>/, '<title>movie time · TEST</title>')
+    .replace(/(name="claude:search" content=")[^"]*/, '$1movie time is a test version of a Dutch cinema app with real films and posters from TMDB: pick a film, compare example showings in Amsterdam, click a seat on the seat map and see the screen in 3D from that seat. Dark cinema look. Cinemas, times, prices and seats are examples; no tickets are sold.'),
+};
+
 export default defineConfig(({ mode }) => ({
-  plugins: mode === 'echt' ? [realFilms] : [],
+  plugins: mode === 'echt' ? [realFilms, testPage] : [],
   base: './',
   server: { host: '127.0.0.1', port: 5173, strictPort: true },
   preview: { host: '127.0.0.1', port: 4173, strictPort: true },

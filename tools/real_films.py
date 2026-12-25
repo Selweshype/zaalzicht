@@ -35,6 +35,10 @@ def slug(title, ident):
     return (re.sub(r'[^a-z0-9]+', '-', t).strip('-')[:40] or 'film') + f'-{ident}'
 
 
+def short(t, n=130):
+    return t if len(t) <= n else t[:n].rsplit(' ', 1)[0].rstrip(' ,.;:') + '…'
+
+
 def palette(im):
     """Dominant dark, support and accent colour of the poster."""
     q = im.convert('RGB').resize((60, 90)).quantize(10)
@@ -47,9 +51,13 @@ def palette(im):
 
 
 def film(row):
-    d = api(f"/movie/{row['id']}", language='nl-NL', append_to_response='credits,release_dates')
+    d = api(f"/movie/{row['id']}", language='nl-NL', append_to_response='credits,release_dates,translations')
     if not (d.get('poster_path') and d.get('backdrop_path') and d.get('runtime')):
         return None
+    # no Dutch text, or a title in another script: take the English one
+    en = next((t['data'] for t in d['translations']['translations'] if t['iso_639_1'] == 'en'), {})
+    if en.get('title') and not re.search(r'[A-Za-z]', d['title']):
+        d['title'] = en['title']
     fid = slug(d['title'], d['id'])
     poster = Image.open(io.BytesIO(get(f"{IMG}/w500{d['poster_path']}"))).convert('RGB')
     still = Image.open(io.BytesIO(get(f"{IMG}/w1280{d['backdrop_path']}"))).convert('RGB')
@@ -62,10 +70,10 @@ def film(row):
     nl = next((r['release_dates'] for r in d['release_dates']['results'] if r['iso_3166_1'] == 'NL'), [])
     age = next((x['certification'] for x in nl if x['certification'] in AGES), '')
     lang = next((l.get('name') or l.get('english_name') for l in d.get('spoken_languages', []) if l['iso_639_1'] == d['original_language']), d['original_language'])
-    text = (d.get('overview') or '').strip()
-    first = re.split(r'(?<=[.!?])\s', text)[0] if text else ''
+    text = (d.get('overview') or en.get('overview') or '').strip()
+    first = re.split(r'(?<=[.!?])(?<!\.\.\.)\s', text)[0] if text else ''
     return {
-        'id': fid, 'title': d['title'], 'tagline': (d.get('tagline') or first)[:140], 'synopsis': text,
+        'id': fid, 'title': d['title'], 'tagline': short(d.get('tagline') or en.get('tagline') or first), 'synopsis': text,
         'genres': [g['name'] for g in d['genres']][:3] or ['Film'], 'minutes': d['runtime'], 'rating': age,
         'language': 'Nederlands gesproken' if d['original_language'] == 'nl' else f'Originele taal: {lang}',
         'director': ', '.join(c['name'] for c in d['credits']['crew'] if c['job'] == 'Director'),

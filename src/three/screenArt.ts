@@ -29,7 +29,13 @@ const files = new Map<string, HTMLImageElement>();
 const stillUrl = (id: string): string | undefined => filmById(id)?.stillUrl ?? STILLS[id];
 function still(id: string): HTMLImageElement {
   let im = files.get(id);
-  if (!im) { im = new Image(); im.decoding = 'async'; im.src = stillUrl(id)!; files.set(id, im); }
+  if (!im) {
+    const url = stillUrl(id)!, el = (im = new Image());
+    el.decoding = 'async';
+    files.set(id, el);
+    // Loaded as a blob, so WebGL may use the picture when the app runs inside a sandboxed frame too.
+    fetch(url).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))).then((b) => { el.src = URL.createObjectURL(b); }).catch(() => { el.src = url; });
+  }
   return im;
 }
 /** Start loading the picture files, so they are ready before a 3D view opens. */
