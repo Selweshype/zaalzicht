@@ -1,5 +1,5 @@
 {
- "updated": "12:21 (UTC)",
+ "updated": "12:27 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
@@ -183,7 +183,7 @@
    "id": "vooraan",
    "name": "6 · 3D-zicht vooraan",
    "bar": "bar/bar-6.png",
-   "status": "lost",
+   "status": "won",
    "rounds": [
     {
      "n": 1,
@@ -303,9 +303,16 @@
      "ours": "rounds/vooraan-r17/ours.png",
      "why": "Bar: richly painted screen, ceiling with panels and lights, steep perspective. Ours: flat vector illustration, lower 40% of the screen is an empty black wedge with a tiny figure.",
      "gap": "Film frame too flat and empty: needs a detailed, photo-like image with a mid-tone foreground and a clear subject, then screen spill on ceiling, front wall and stage lip."
+    },
+    {
+     "n": 18,
+     "winner": "ours",
+     "ours": "rounds/vooraan-r18/ours.png",
+     "why": "Says at once where you sit, how good the seat is and what to do next, in one clear bottom bar. The reference reads more like a real room (side wall with light strips, stronger perspective), but not by enough. Confidence: medium.",
+     "gap": "Portrait framing shows only ceiling, screen and dark bands: add screen light on the front apron and floor, and more side wall."
     }
    ],
-   "now": "Lost round 1. The 3D builder is fixing the framing (whole screen as a bright trapezoid, ceiling and walls in view)."
+   "now": "Won round 18 blind (medium confidence). Small depth and phone fixes, then the final re-check."
   },
   {
    "id": "snelheid",
@@ -536,6 +543,10 @@
   {
    "t": "12:21",
    "text": "5 · 3D-zicht achterin: round 14, critic picked OURS blind."
+  },
+  {
+   "t": "12:27",
+   "text": "6 · 3D-zicht vooraan: round 18, critic picked OURS blind."
   }
  ]
 }

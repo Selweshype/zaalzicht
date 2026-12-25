@@ -522,7 +522,8 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   let artGlow: THREE.Mesh | null = null;
   const probeP: number[] = [], probeKind: number[] = [];
 
-  function buildArtGlow(avg: V3) {
+  function buildArtGlow(info: ArtInfo) {
+    const avg = info.avg;
     const g = new MB();
     const lum = Math.max(1e-4, 0.2126 * avg[0] + 0.7152 * avg[1] + 0.0722 * avg[2]);
     const tint = mix3(mul(avg, 1 / Math.max(avg[0], avg[1], avg[2], 1e-4)), [1, 1, 1], 0.35);
@@ -548,6 +549,27 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       edge([xa, sTop, za + 0.04], [xb, sTop, zb2 + 0.04], [0, 0.07, 0]);
       edge([xa, sc.bottom, za + 0.04], [xb, sc.bottom, zb2 + 0.04], [0, -0.07, 0]);
       edge([xa, stageH + 0.008, za + 0.06], [xb, stageH + 0.008, zb2 + 0.06], [0, 0, Math.max(0.3, zStage - za - 0.06)]);
+    }
+    // the picture's light falling on the stage edge and the floor in front of it, column by column in the picture's own colours
+    {
+      const n2 = 16, xw = stX - 0.05, low = (u: number): V3 => {
+        const f = Math.max(0, Math.min(NX - 1.001, ((u + 1) / 2) * NX - 0.5)), i = Math.floor(f), t = f - i, c: V3 = [0, 0, 0];
+        for (const j of [NY - 1, NY - 2]) for (let q = 0; q < 3; q++) c[q] += (info.cells[j * NX + i][q] * (1 - t) + info.cells[j * NX + Math.min(NX - 1, i + 1)][q] * t) / 2;
+        const m2 = Math.max(c[0], c[1], c[2], 1e-4);
+        return mul(mix3(mul(c, 1 / m2), tint, 0.35), Math.min(1, 0.4 + 1.6 * Math.sqrt(m2)) * (1 - 0.55 * u * u));
+      };
+      const pool = (a: V3, b: V3, da: V3, k2: number, ca: V3, cb: V3) => {
+        const i0 = g.vert(a[0], a[1], a[2], 0, 0, 1, [0, 0, 0], mul(ca, k2), 1), i1 = g.vert(b[0], b[1], b[2], 0, 0, 1, [0, 0, 0], mul(cb, k2), 1);
+        const i2 = g.vert(b[0] + da[0], b[1] + da[1], b[2] + da[2], 0, 0, 1, [0, 0, 0], [0, 0, 0], 1), i3 = g.vert(a[0] + da[0], a[1] + da[1], a[2] + da[2], 0, 0, 1, [0, 0, 0], [0, 0, 0], 1);
+        g.idx.push(i0, i1, i2, i0, i2, i3);
+      };
+      for (let i = 0; i < n2; i++) {
+        const ua = -1 + (2 * i) / n2, ub = -1 + (2 * (i + 1)) / n2, ca = low(ua), cb = low(ub), xa = ua * xw, xb = ub * xw;
+        const [pa, za] = scrPt(ua), [pb, zb2] = scrPt(ub);
+        pool([pa, sc.bottom - 0.02, za + 0.07], [pb, sc.bottom - 0.02, zb2 + 0.07], [0, stageH + 0.03 - sc.bottom, 0], 0.2, ca, cb);
+        pool([xa, stageH + 0.012, zStage + 0.03], [xb, stageH + 0.012, zStage + 0.03], [0, -stageH, 0], 0.17, ca, cb);
+        pool([xa, 0.012, zStage + 0.05], [xb, 0.012, zStage + 0.05], [0, 0, 2.4], 0.15, ca, cb);
+      }
     }
     for (const s of [-1, 1]) {
       const [xe, ze] = scrPt(s);
@@ -720,7 +742,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     for (const n of ['iAmb', 'iKey', 'iDir', 'iTop']) farGeo.setAttribute(n, seatGeo.getAttribute(n));
     setProbes(plateGeo, probes(seats.map((s) => [s.x, s.floorY + 0.95, s.z + 0.32]), info));
     setProbes(armGeo, probes(arms.map((a) => [a.x, a.s.floorY + 0.7, a.s.z]), info));
-    buildArtGlow(info.avg);
+    buildArtGlow(info);
     buildPeople();
   }
 

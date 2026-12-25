@@ -160,3 +160,16 @@
   .fv-swap span{display:inline}
 }
 @media (max-width:640px){.fv-pill .fv-score small,.fv-pill .fv-score em{display:inline}}
+
+/* round 18: phones get the cinema and time back, DEMO as a tab on the card, and thumb-sized buttons */
+@media (max-width:640px){
+  .fv-close kbd{display:none}
+  .fv-info{flex-direction:column;align-items:center;gap:2px;max-width:calc(100vw - 24px);padding:6px 14px;border-radius:14px;text-align:center}
+  .fv-info .fv-meta{display:block;font-size:12px;line-height:1.35}
+  .fv-dock{gap:16px}
+  .fv-pill{position:relative;padding:12px 8px 8px;gap:8px}
+  .fv-pill .fv-demo{position:absolute;top:-10px;left:50%;transform:translateX(-50%);margin:0}
+  .fv-pill .fv-seat{flex:1 0 100%;justify-content:center;height:auto}
+  .fv-pill .fv-swap{flex:1 1 0;justify-content:center;height:44px;font-size:14px}
+  .fv-pill .fv-primary{flex:1.4 1 0;justify-content:center;height:44px;font-size:14px}
+}
