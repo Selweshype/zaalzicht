@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import type { HallView, HallViewOptions } from '../contracts';
 import { seatById } from '../hall/layout';
-import { screenArt } from './screenArt';
+import { onScreenArt, screenArt } from './screenArt';
 import { buildHall, type HallScene } from './scene';
 
 export interface HallViewExtra {
@@ -80,6 +80,8 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
       if (a !== art || s !== sig) { art = a; sig = s; hs.setArt(a); needs = true; }
     }, ms));
   }
+
+  const offArt = onScreenArt((id) => { if (hs && id === opts.filmId) { art = screenArt(id); hs.setArt(art); watchArt(); needs = true; } });
 
   // ------------------------------------------------------------ camera framing
   function pose(id: string): Pose | null {
@@ -345,7 +347,7 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
       curPR = 0; needs = true;
     },
     dispose() {
-      cancelAnimationFrame(raf); ro.disconnect(); artTimers.forEach(clearTimeout);
+      cancelAnimationFrame(raf); offArt(); ro.disconnect(); artTimers.forEach(clearTimeout);
       if (hs) { scene.remove(hs.group); hs.dispose(); hs = null; }
       rt?.dispose(); blitMat.dispose(); blitGeo.dispose();
       renderer.dispose(); canvas.remove();

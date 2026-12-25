@@ -8,6 +8,7 @@ import { mountFilmPage, orderedShowings } from './views/filmPage';
 import { mountSeatPanel } from './views/seatPanel';
 import { mountAllFilms } from './views/allFilms';
 import { mountFullView } from './views/fullView';
+import { preloadScreenArt } from './three/screenArt';
 
 const app = document.getElementById('app')!;
 app.innerHTML = `
@@ -16,6 +17,7 @@ app.innerHTML = `
   <div id="overlays"></div>`;
 const $ = (id: string) => document.getElementById(id)!;
 
+preloadScreenArt();
 mountHeader($('top'));
 mountFilmPage($('left'));
 mountSeatPanel($('right'));

@@ -1,5 +1,5 @@
 {
- "updated": "11:48 (UTC)",
+ "updated": "12:21 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
@@ -76,7 +76,7 @@
    "id": "achterin",
    "name": "5 · 3D-zicht achterin",
    "bar": "bar/bar-5.png",
-   "status": "lost",
+   "status": "won",
    "rounds": [
     {
      "n": 1,
@@ -168,9 +168,16 @@
      "ours": "rounds/achterin-r13/ours.png",
      "why": "Bar: soft plush seats with highlights, ceiling full of lights, glowing wall slats, screen lights the room. Ours: clearer HUD, but flat dark box seats and a murky room.",
      "gap": "Seats need a rounded, padded shape and a screen-coloured rim; ceiling dots and wall strips must be visible in the frame."
+    },
+    {
+     "n": 14,
+     "winner": "ours",
+     "ours": "rounds/achterin-r14/ours.png",
+     "why": "Says where you sit (row, seat, view score) and how to change seat or return; raked rows, audience, exit signs and ceiling read more clearly as a back-row view. The reference has a bigger, brighter screen and softer upholstery. Confidence: medium.",
+     "gap": "The screen should dominate and light the room more: slightly tighter framing, brighter picture, screen light on seat tops, heads and side walls."
     }
    ],
-   "now": "Lost round 1. The 3D builder is fixing the room geometry, light and audience."
+   "now": "Won round 14 blind (medium confidence). Next: small fixes from the critic, then a final re-check."
   },
   {
    "id": "vooraan",
@@ -525,6 +532,10 @@
   {
    "t": "09:58",
    "text": "5 · 3D-zicht achterin: round 13, critic picked the bar blind."
+  },
+  {
+   "t": "12:21",
+   "text": "5 · 3D-zicht achterin: round 14, critic picked OURS blind."
   }
  ]
 }

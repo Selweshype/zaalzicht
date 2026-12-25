@@ -211,12 +211,14 @@ export function dualBakedMaterial(additive: boolean, yC: number): THREE.ShaderMa
       void main(){
         vec3 c = vC;
         ${additive ? '' : `if (uNear > 0.0 && vW.y > uYC - 0.02) {
-          vec2 g = abs(fract(vW.xz * vec2(1.6, 1.6)) - 0.5);
-          float line = smoothstep(0.455, 0.49, max(g.x, g.y));
-          vec2 tc = floor(vW.xz * 1.6);
-          float hv = fract(sin(dot(tc, vec2(12.9898, 78.233))) * 43758.5453);
-          c *= 1.0 + uNear * (hv - 0.5) * 0.35; // tile-to-tile variation, not a flat CG grid
-          c += uNear * line * (vec3(0.03, 0.026, 0.027) + vec3(0.16, 0.09, 0.14) * exp(-max(vW.z, 0.0) / 4.0)); // tile edges catch the screen light
+          vec2 q = vW.xz * vec2(1.0 / 0.62, 1.0 / 1.24);           // long ceiling panels, joints every 0.62 x 1.24 m
+          vec2 d = (0.5 - abs(fract(q) - 0.5)) * vec2(0.62, 1.24);   // metres to the nearest joint
+          vec2 w = fwidth(vW.xz) * 0.75 + 0.002;
+          vec2 l = 1.0 - smoothstep(vec2(0.012) - w, vec2(0.012) + w, d);
+          float hv = fract(sin(dot(floor(q), vec2(12.9898, 78.233))) * 43758.5453);
+          c *= 1.0 + uNear * (hv - 0.5) * 0.16;                       // panel-to-panel variation
+          c *= 1.0 - uNear * 0.62 * max(l.x, l.y);                    // dark gaps between the panels
+          c *= mix(1.0, 0.72 + 0.5 * exp(-max(vW.z, 0.0) / 3.0), uNear); // brightest where the screen lights it
         }`}
         gl_FragColor = vec4(c, 1.0); ${additive ? '' : DITHER} }`,
     blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
@@ -275,7 +277,7 @@ export function instancedMaterial(kind: 'seat' | 'people' | 'plate'): THREE.Shad
   const people = kind === 'people', plate = kind === 'plate';
   return new THREE.ShaderMaterial({
     defines: { PEOPLE: people ? 1 : 0, PLATE: plate ? 1 : 0 },
-    uniforms: { map: { value: plate ? getAtlas() : null }, uRim: { value: people ? 0.45 : 0.8 }, uFarZ: { value: -1e6 } },
+    uniforms: { map: { value: plate ? getAtlas() : null }, uRim: { value: people ? 1.5 : 0.8 }, uFarZ: { value: -1e6 } },
     vertexShader: `
       attribute vec3 aAlb; attribute float aAo;
       attribute vec3 iAmb; attribute vec3 iKey; attribute vec3 iDir; attribute vec3 iTop;
@@ -301,6 +303,9 @@ export function instancedMaterial(kind: 'seat' | 'people' | 'plate'): THREE.Shad
         float kd = max(dot(n, iDir), 0.0);
         vec3 E = iAmb * (0.72 + 0.28 * n.y) + iKey * kd + iTop * max(n.y, 0.0);
         float rr = 1.0 - max(dot(n, v), 0.0); float rim = rr * rr * rr * max(dot(-v, iDir) * 0.8 + 0.2, 0.0);
+        #if PEOPLE
+        rim = rr * rr * max(dot(-v, iDir) * 0.8 + 0.2, 0.0) * (0.35 + 0.65 * max(n.y, 0.0)); // screen light catching hair and shoulders
+        #endif
         #if PEOPLE
         E *= 0.35 + 0.65 * clamp(n.y * 0.6 + 0.55, 0.0, 1.0); // soft top-lit form, darker under the chin and shoulders
         #endif
