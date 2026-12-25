@@ -66,7 +66,7 @@ export function mountHeader(el: HTMLElement) {
       </div>
     </div>
     <div class="hd-side">
-      <button type="button" class="hd-all" id="all-films">${ICON.grid}<span>Alle films</span></button>
+      <button type="button" class="hd-all" id="all-films" aria-label="Alle films">${ICON.grid}<span>Alle films</span></button>
     </div>
   </div>`;
 
