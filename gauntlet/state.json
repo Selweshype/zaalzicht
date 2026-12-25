@@ -1,5 +1,5 @@
 {
- "updated": "10:02 (UTC)",
+ "updated": "09:57 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
@@ -282,6 +282,13 @@
      "ours": "gauntlet/rounds/vooraan-r16/ours.png",
      "why": "Bar: real room from a front seat, huge screen, light fills the scene. Ours: flat illustrated screen whose reflection reads as a glossy floor with a lamp post.",
      "gap": "Screen art's water reflection + lamp post read as a flooded floor, not a film frame; screen bottom cut off; no front-row rail/seat backs for scale."
+    },
+    {
+     "n": 17,
+     "winner": "bar",
+     "ours": "gauntlet/rounds/vooraan-r17/ours.png",
+     "why": "Bar: richly painted screen, ceiling with panels and lights, steep perspective. Ours: flat vector illustration, lower 40% of the screen is an empty black wedge with a tiny figure.",
+     "gap": "Film frame too flat and empty: needs a detailed, photo-like image with a mid-tone foreground and a clear subject, then screen spill on ceiling, front wall and stage lip."
     }
    ],
    "now": "Lost round 1. The 3D builder is fixing the framing (whole screen as a bright trapezoid, ceiling and walls in view)."
@@ -503,6 +510,10 @@
   {
    "t": "10:02",
    "text": "5 · 3D-zicht achterin: round 12, critic picked the bar blind."
+  },
+  {
+   "t": "09:57",
+   "text": "6 · 3D-zicht vooraan: round 17, critic picked the bar blind."
   }
  ]
 }
