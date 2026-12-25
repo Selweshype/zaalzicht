@@ -55,7 +55,7 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
   let hs: HallScene | null = null;
   let art: HTMLCanvasElement | null = null;
   let artTimers: number[] = [];
-  let needs = true, isHi = false, curPR = 0, cssW = 1, cssH = 1;
+  let needs = true, warm = false, isHi = false, curPR = 0, cssW = 1, cssH = 1;
   let budget = 110_000; // pixels per frame while moving; adapts to the measured frame time
   const motionD: number[] = [];
   let motionFrames = 0;
@@ -66,7 +66,7 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
     hs = buildHall(opts.hall, art, opts.occupied);
     scene.add(hs.group);
     watchArt();
-    needs = true;
+    needs = true; warm = false;
   }
   // The screen-art builder may repaint its canvas after we first upload it: re-check a few times.
   function watchArt() {
@@ -143,11 +143,15 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
   let tween: Tween | null = null;
   let settleQueue: { id: string; resolve: (() => void)[] } | null = null;
 
-  const rowOf = (id: string) => seatById(opts.hall, id)?.rowIndex ?? 99;
   function apply(p: Pose) {
     camera.position.set(p.x, p.y, p.z);
     camera.rotation.set(p.pitch + pitchOff, p.yaw + yawOff, 0);
     (hs as HallScene | null)?.setViewer(p.z);
+    // rows already behind the camera are skipped, also halfway through a move
+    hs?.setViewRow(Math.ceil((p.z - opts.hall.firstRowDistance) / opts.hall.rowDepth - 0.01));
+    // the same for the room itself, unless the view is turned so far that it reaches past the shoulder
+    const reach = Math.abs(p.yaw + yawOff) + Math.atan(Math.tan((p.fov / 2) * D2R) * camera.aspect);
+    hs?.setCut(reach < 1.5 ? p.z + 0.3 : Infinity);
     if (Math.abs(camera.fov - p.fov) > 1e-3) { camera.fov = p.fov; camera.updateProjectionMatrix(); }
   }
   function go(id: string, jump = false): Promise<void> {
@@ -157,12 +161,11 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
     tYaw = 0; tPitch = 0; lookK = 0.2;
     if (jump) {
       if (tween) tween.resolve.forEach((r) => r());
-      tween = null; cur = to; seatNow = id; hs?.setViewRow(rowOf(id)); yawOff = pitchOff = 0; apply(cur); needs = true;
+      tween = null; cur = to; seatNow = id; yawOff = pitchOff = 0; apply(cur); needs = true;
       return new Promise((res) => { settleQueue = { id, resolve: [res] }; });
     }
     if (!tween && seatNow === id) return new Promise((res) => { settleQueue = { id, resolve: [res] }; needs = true; });
     if (tween) tween.resolve.forEach((r) => r()); // superseded
-    hs?.setViewRow(Math.max(rowOf(seatNow), rowOf(id)));
     const from = { ...cur };
     const dist = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z);
     let resolveFn: () => void = () => {};
@@ -176,15 +179,63 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
   const fullPR = () => Math.min(window.devicePixelRatio || 1, 2);
   function render(hi: boolean) {
     if (!hs || cssW < 2 || cssH < 2) return;
-    const pr = hi ? fullPR() : Math.min(fullPR(), Math.max(0.3, Math.sqrt(budget / (cssW * cssH))));
+    slice = -1;
+    const pr = hi ? fullPR() : Math.min(fullPR(), Math.max(0.2, Math.sqrt(budget / (cssW * cssH))));
     if (Math.abs(pr - curPR) > 1e-3 || canvas.width !== Math.floor(cssW * pr)) {
       curPR = pr;
       renderer.setPixelRatio(pr);
       renderer.setSize(cssW, cssH, false);
     }
     hs.setPointScale(canvas.height / (2 * Math.tan((camera.fov * D2R) / 2)));
+    hs.setDetail(hi || pr > 0.6 * fullPR()); // a fast device moves in (almost) full resolution: then keep the detail too
     renderer.render(scene, camera);
     isHi = hi;
+  }
+  // After a move the full-resolution picture is built out of sight, one part per frame, and shown when complete:
+  // a slow device then never stalls on one big frame. Any new movement drops it and starts over later.
+  const gl = renderer.getContext() as WebGL2RenderingContext;
+  let fence: WebGLSync | null = null; // the GPU's 'done' signal for the last part
+  let slice = -1, rt: THREE.WebGLRenderTarget | null = null;
+  const blitMat = new THREE.ShaderMaterial({
+    uniforms: { map: { value: null } }, depthTest: false, depthWrite: false,
+    vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: 'uniform sampler2D map; void main(){ gl_FragColor = vec4(texelFetch(map, ivec2(gl_FragCoord.xy), 0).rgb, 1.0); }',
+  });
+  const blitGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  const blit = new THREE.Mesh(blitGeo, blitMat);
+  blit.frustumCulled = false;
+  function refine() {
+    if (!hs || cssW < 2 || cssH < 2) return;
+    if (fence) {
+      if (slice >= 0 && gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED) return; // still busy: no pile-up
+      gl.deleteSync(fence); fence = null;
+    }
+    const pr = fullPR(), w = Math.floor(cssW * pr), h = Math.floor(cssH * pr);
+    if (slice < 0) {
+      if (!rt) rt = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+      else if (rt.width !== w || rt.height !== h) rt.setSize(w, h);
+      slice = 0;
+    }
+    if (slice < hs.slices) {
+      hs.setDetail(true);
+      hs.setPointScale(h / (2 * Math.tan((camera.fov * D2R) / 2)));
+      hs.showSlice(slice);
+      renderer.setRenderTarget(rt);
+      renderer.autoClear = slice === 0;
+      renderer.render(scene, camera);
+      renderer.autoClear = true;
+      renderer.setRenderTarget(null);
+      fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
+      hs.showSlice(-1);
+      slice++;
+      return;
+    }
+    curPR = pr;
+    renderer.setPixelRatio(pr);
+    renderer.setSize(cssW, cssH, false);
+    blitMat.uniforms.map.value = rt!.texture;
+    renderer.render(blit, camera);
+    slice = -1; isHi = true;
   }
   function adapt(dt: number) {
     if (++motionFrames <= 2 || dt > 150) return; // first frames after idle include the resize
@@ -210,19 +261,23 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
       cur = { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e + Math.sin(Math.PI * e) * tween.lift, z: a.z + (b.z - a.z) * e,
         yaw: a.yaw + (b.yaw - a.yaw) * e, pitch: a.pitch + (b.pitch - a.pitch) * e, fov: a.fov + (b.fov - a.fov) * e };
       moving = true;
-      if (k >= 1) { cur = { ...b }; settled = tween; tween = null; hs?.setViewRow(rowOf(settled.seatId)); }
+      if (k >= 1) { cur = { ...b }; settled = tween; tween = null; }
     }
     const f = 1 - Math.pow(1 - lookK, Math.min(4, dt / 16.7));
     if (Math.abs(tYaw - yawOff) > 2e-4 || Math.abs(tPitch - pitchOff) > 2e-4) {
       yawOff += (tYaw - yawOff) * f; pitchOff += (tPitch - pitchOff) * f; moving = true;
     } else if (yawOff !== tYaw || pitchOff !== tPitch) { yawOff = tYaw; pitchOff = tPitch; moving = true; }
-    if (moving || dragging) {
-      apply(cur);
-      if (moving) { adapt(dt); render(false); lastMove = t; }
+    if (moving) {
+      apply(cur); adapt(dt); render(false); lastMove = t;
     } else if (needs) {
-      apply(cur); render(t - lastMove > 140); needs = false;
-    } else if (!isHi && t - lastMove > 140) {
-      render(true); motionFrames = 0;
+      // Something changed while still (new hall, film, size): draw a quick frame only if there is no fitting picture yet,
+      // then build the sharp one. This also prepares every shader before the first seat switch.
+      apply(cur);
+      if (!warm && hs) { hs.setViewer(4); render(false); hs.setViewer(cur.z); render(false); warm = true; } // front-row look first
+      else if (curPR === 0) render(false);
+      needs = false; isHi = false; slice = -1;
+    } else if (!isHi && t - lastMove > 80) {
+      refine(); motionFrames = 0;
     }
     if (settled) fireSettled(settled.seatId, settled.resolve);
     else if (settleQueue && !tween) { const q = settleQueue; settleQueue = null; fireSettled(q.id, q.resolve); }
@@ -292,6 +347,7 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
     dispose() {
       cancelAnimationFrame(raf); ro.disconnect(); artTimers.forEach(clearTimeout);
       if (hs) { scene.remove(hs.group); hs.dispose(); hs = null; }
+      rt?.dispose(); blitMat.dispose(); blitGeo.dispose();
       renderer.dispose(); canvas.remove();
       if (shared === api) shared = null;
     },
@@ -303,7 +359,6 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
   build();
   api.mount(container, init.mode);
   cur = pose(opts.seatId) ?? cur;
-  (hs as HallScene | null)?.setViewRow(rowOf(opts.seatId));
   apply(cur);
   raf = requestAnimationFrame(loop);
   return api;

@@ -224,6 +224,12 @@ export function dualBakedMaterial(additive: boolean, yC: number): THREE.ShaderMa
   });
 }
 
+/** The static room as seen from mid/back rows, colours only. */
+export const plainMaterial = () => new THREE.ShaderMaterial({
+  vertexShader: 'attribute vec3 aC; varying vec3 vC; void main(){ vC = aC; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'varying vec3 vC; void main(){ gl_FragColor = vec4(vC, 1.0); }',
+});
+
 export function bakedMaterial(additive = false, map?: THREE.Texture): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: { map: { value: map ?? null } },
@@ -239,14 +245,20 @@ export function bakedMaterial(additive = false, map?: THREE.Texture): THREE.Shad
 /** Screen: the film still, shown as is (display values), with the projector's gentle hot spot. */
 export function screenMaterial(map: THREE.Texture): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
-    uniforms: { map: { value: map }, uGain: { value: 1 }, uNear: { value: 0 }, uTx: { value: new THREE.Vector2(1 / 2048, 1 / 857) } },
+    uniforms: { map: { value: map }, uGain: { value: 1 }, uNear: { value: 0 }, uSharp: { value: 1 }, uTx: { value: new THREE.Vector2(1 / 2048, 1 / 857) } },
     vertexShader: `attribute float aHot; varying float vHot; varying vec2 vUv;
       void main(){ vHot = aHot; vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform sampler2D map; uniform float uGain; uniform float uNear; uniform vec2 uTx; varying float vHot; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D map; uniform float uGain; uniform float uNear; uniform float uSharp; uniform vec2 uTx; varying float vHot; varying vec2 vUv;
       void main(){
-        vec3 c = texture2D(map, vUv).rgb;
-        vec3 b = 0.5 * (texture2D(map, vUv + uTx * 1.5).rgb + texture2D(map, vUv - uTx * 1.5).rgb);
-        c = max(c + (c - b) * 0.45, 0.0);                       // light unsharp mask
+        vec3 c;
+        if (uSharp < 0.5) { // moving: plain sampling, no 16x anisotropy
+          vec2 dx = dFdx(vUv) / uTx, dy = dFdy(vUv) / uTx;
+          c = textureLod(map, vUv, max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy))) - 0.5)).rgb;
+        } else {
+          c = texture2D(map, vUv).rgb;
+          vec3 b = 0.5 * (texture2D(map, vUv + uTx * 1.5).rgb + texture2D(map, vUv - uTx * 1.5).rgb);
+          c = max(c + (c - b) * 0.45, 0.0);                     // light unsharp mask (sharp still frame only)
+        }
         c = clamp(c * vHot * uGain, 0.0, 1.0);
         vec3 cf = c * (1.5 - 0.5 * c);                            // mid/back rows: darks lifted ~1.5x, gentle shoulder
         cf = mix(vec3(dot(cf, vec3(0.2126, 0.7152, 0.0722))), cf, 0.92);
@@ -263,7 +275,7 @@ export function instancedMaterial(kind: 'seat' | 'people' | 'plate'): THREE.Shad
   const people = kind === 'people', plate = kind === 'plate';
   return new THREE.ShaderMaterial({
     defines: { PEOPLE: people ? 1 : 0, PLATE: plate ? 1 : 0 },
-    uniforms: { map: { value: plate ? getAtlas() : null }, uRim: { value: people ? 0.45 : 0.8 } },
+    uniforms: { map: { value: plate ? getAtlas() : null }, uRim: { value: people ? 0.45 : 0.8 }, uFarZ: { value: -1e6 } },
     vertexShader: `
       attribute vec3 aAlb; attribute float aAo;
       attribute vec3 iAmb; attribute vec3 iKey; attribute vec3 iDir; attribute vec3 iTop;
@@ -274,6 +286,7 @@ export function instancedMaterial(kind: 'seat' | 'people' | 'plate'): THREE.Shad
       attribute vec2 iUv; varying vec2 vUv;
       #endif
       uniform float uRim;
+      uniform float uFarZ; // instances nearer to the screen than this are left out (drawn by a simpler mesh while moving)
       varying vec3 vC;
       ${GLSL_DISPLAY}
       void main(){
@@ -307,6 +320,7 @@ export function instancedMaterial(kind: 'seat' | 'people' | 'plate'): THREE.Shad
         vUv = iUv + uv * vec2(0.0625);
         #endif
         gl_Position = projectionMatrix * viewMatrix * wp;
+        if ((modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).z < uFarZ) gl_Position = vec4(0.0, 0.0, -2.0, 1.0);
         #if PEOPLE
         // Leave out the people in the two rows straight ahead, so the closest heads don't dominate the view.
         vec3 o = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;

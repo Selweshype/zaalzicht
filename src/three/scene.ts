@@ -8,7 +8,7 @@ import type { Hall, SeatInfo } from '../data/types';
 import { seatsOf } from '../hall/layout';
 import { hash, mulberry32 } from '../data/demo';
 import {
-  ATLAS, LIGHT_DOWN, LIGHT_FACING, LIGHT_OMNI, MB, type Rig, type V3, bakedMaterial, dualBakedMaterial, eRoom, eScreen, getAtlas,
+  ATLAS, LIGHT_DOWN, LIGHT_FACING, LIGHT_OMNI, MB, type Rig, type V3, bakedMaterial, plainMaterial, dualBakedMaterial, eRoom, eScreen, getAtlas,
   glowPointsMaterial, hexLin, instancedMaterial, letterUv, mix3, mul, numberCell, screenMaterial, toDisplay,
 } from './kit';
 
@@ -26,6 +26,14 @@ export interface HallScene {
   setPointScale(px: number): void;
   /** Skip drawing instanced rows more than 2 rows behind this row (they are behind the camera). */
   setViewRow(row: number): void;
+  /** Full detail for the sharp still frame; simpler people while the camera moves (low resolution, a few pixels per head). */
+  setDetail(full: boolean): void;
+  /** The scene in small parts, opaque first, so a sharp frame can be drawn over several frames. */
+  slices: number;
+  /** Show only part i (0..slices-1), or everything with -1. */
+  showSlice(i: number): void;
+  /** Leave out room surfaces entirely behind this z (Infinity: draw everything). */
+  setCut(z: number): void;
   /** Camera distance from the screen (z): blends the front-row look of the room. */
   setViewer(z: number): void;
   artSig(art: HTMLCanvasElement): number;
@@ -402,7 +410,8 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   const armGeo = armGeometry();
   const plateGeo = plateGeometry();
   const nS = seats.length;
-  const seatMesh = new THREE.InstancedMesh(seatGeo, instancedMaterial('seat'), nS);
+  const seatMat = instancedMaterial('seat');
+  const seatMesh = new THREE.InstancedMesh(seatGeo, seatMat, nS);
   const plateMesh = new THREE.InstancedMesh(plateGeo, instancedMaterial('plate'), nS);
   const arms: { x: number; s: SeatInfo }[] = [];
   const m4 = new THREE.Matrix4();
@@ -430,16 +439,28 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       }
     }
   }
-  const armMesh = new THREE.InstancedMesh(armGeo, instancedMaterial('seat'), arms.length);
+  const armMesh = new THREE.InstancedMesh(armGeo, seatMat, arms.length);
   arms.forEach((a, i) => { m4.makeTranslation(a.x, a.s.floorY, a.s.z); armMesh.setMatrixAt(i, m4); });
   const armRows = arms.map((a) => a.s.rowIndex);
 
+  // Far rows while the camera moves: each seat a few pixels wide, so six faces instead of dozens, and no armrests.
+  const farGeo = farSeatGeometry(sw, seatLin), farMat = instancedMaterial('seat');
+  const farMesh = new THREE.InstancedMesh(farGeo, farMat, nS);
+  farMesh.instanceMatrix = seatMesh.instanceMatrix;
+  farMesh.frustumCulled = false;
+  farMesh.visible = false;
+  group.add(farMesh);
+  const FAR = 8; // metres ahead of the camera
+  let camZ = 1e6;
+
   // ---------------------------------------------------------------- people (instanced)
   const personGeo = personGeometry();
-  const personMat = instancedMaterial('people');
+  const personMat = instancedMaterial('people'), hairMat = instancedMaterial('people');
   let people: THREE.InstancedMesh | null = null;
   let hairMesh: THREE.InstancedMesh | null = null;
   const hairGeo = hairGeometry();
+  const personLo = coarse(personGeo), hairLo = coarse(hairGeo), seatLo = coarse(seatGeo), armLo = coarse(armGeo);
+  let detail = true;
   let peopleRows: number[] = [], hairRows: number[] = [];
   let viewRow = R;
   const upTo = (rows: number[], r: number) => { let n = 0; while (n < rows.length && rows[n] <= r) n++; return n; };
@@ -461,7 +482,20 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   }
   const stGeo = new THREE.BufferGeometry();
   stGeo.setAttribute('position', new THREE.Float32BufferAttribute(st.p, 3));
-  stGeo.setIndex(st.idx);
+  // Faces sorted from the back wall to the screen: everything behind the camera is cut off with a draw range, and the
+  // nearest surfaces are drawn first, so what they hide costs no pixels.
+  // The moving version also leaves out faces that point at the screen (you only see those from the stage).
+  const sortFaces = (keep: (i: number) => boolean) => {
+    const f: [number, number][] = [];
+    for (let i = 0; i < st.idx.length; i += 3) if (keep(i)) f.push([Math.min(st.p[st.idx[i] * 3 + 2], st.p[st.idx[i + 1] * 3 + 2], st.p[st.idx[i + 2] * 3 + 2]), i]);
+    f.sort((a, b) => b[0] - a[0]);
+    return { idx: f.flatMap(([, i]) => [st.idx[i], st.idx[i + 1], st.idx[i + 2]]), z: f.map(([z]) => z) };
+  };
+  const stFull = sortFaces(() => true), stMove = sortFaces((i) => st.n[st.idx[i] * 3 + 2] > -0.7);
+  stGeo.setIndex(stFull.idx);
+  stGeo.userData.coarse = stMove.idx;
+  const stLo = coarse(stGeo);
+  let zCut = Infinity;
   const nV = st.count;
   const roomE = new Float32Array(nV * 3);
   const tmp: V3 = [0, 0, 0];
@@ -475,7 +509,8 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   const stCol2 = new THREE.Float32BufferAttribute(new Float32Array(nV * 3), 3);
   stGeo.setAttribute('aC2', stCol2);
   const stMat = dualBakedMaterial(false, yC);
-  const stMesh = new THREE.Mesh(stGeo, stMat);
+  const stPlain = plainMaterial();
+  const stMesh = new THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>(stGeo, stMat);
   // front-row look: which emissive bits are step/floor lights, coves or front-wall columns (dimmed from up close)
   const dimEmi = (x: number, y: number, z: number) => y < 0.75 || y > yC - 0.45 || (z < zWall + 0.15 && Math.abs(x) > sc.width / 2 + 0.3);
   stMesh.frustumCulled = false;
@@ -504,7 +539,8 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   signGeo.setAttribute('uv', new THREE.Float32BufferAttribute(signs.t, 2));
   signGeo.setAttribute('aC', new THREE.Float32BufferAttribute(signs.e, 3));
   signGeo.setIndex(signs.idx);
-  group.add(new THREE.Mesh(signGeo, bakedMaterial(false, getAtlas())));
+  const signMesh = new THREE.Mesh(signGeo, bakedMaterial(false, getAtlas()));
+  group.add(signMesh);
 
   const ptGeo = new THREE.BufferGeometry();
   ptGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
@@ -733,6 +769,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     }
     uvA.needsUpdate = true;
     setProbes(seatGeo, probes(seats.map((s) => [s.x, s.floorY + 0.95, s.z + 0.32]), info));
+    for (const n of ['iAmb', 'iKey', 'iDir', 'iTop']) farGeo.setAttribute(n, seatGeo.getAttribute(n));
     setProbes(plateGeo, probes(seats.map((s) => [s.x, s.floorY + 0.95, s.z + 0.32]), info));
     setProbes(armGeo, probes(arms.map((a) => [a.x, a.s.floorY + 0.7, a.s.z]), info));
     buildArtGlow(info.avg);
@@ -778,7 +815,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     const hp = probes(list.map((s) => [s.x, s.floorY + 1.1, s.z + 0.05]), art2);
     setProbes(personGeo, hp);
     group.add(people);
-    hairMesh = new THREE.InstancedMesh(hairGeo, personMat, Math.max(1, hairOf.length));
+    hairMesh = new THREE.InstancedMesh(hairGeo, hairMat, Math.max(1, hairOf.length));
     hairMesh.count = hairOf.length;
     hairM.forEach((mm, k) => hairMesh!.setMatrixAt(k, mm));
     const sub = (a: Float32Array) => { const o = new Float32Array(hairOf.length * 3); hairOf.forEach((i, k) => o.set(a.subarray(i * 3, i * 3 + 3), k * 3)); return o; };
@@ -786,7 +823,35 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     setProbes(hairGeo, { amb: sub(hp.amb), key: sub(hp.key), dir: sub(hp.dir), top: sub(hp.top) });
     hairRows = hairOf.map((i) => list[i].rowIndex);
     group.add(hairMesh);
+    applyDetail();
     applyViewRow();
+  }
+  function cutStatic() {
+    const { z } = detail ? stFull : stMove;
+    let a = 0, b = z.length;
+    while (a < b) { const m = (a + b) >> 1; if (z[m] > zCut) a = m + 1; else b = m; }
+    stMesh.geometry.setDrawRange(a * 3, (z.length - a) * 3);
+  }
+  // while moving away from the front rows the room needs no ceiling grid or dither: a much cheaper pixel
+  const pickRoomMat = () => { stMesh.material = detail || stMat.uniforms.uNear.value > 0 ? stMat : stPlain; };
+  function applyFar() {
+    const z = detail ? -1e6 : camZ - FAR;
+    seatMat.uniforms.uFarZ.value = hairMat.uniforms.uFarZ.value = z;
+    let n = 0;
+    if (!detail) while (n < nS && seats[n].z < z) n++;
+    farMesh.count = n; farMesh.visible = n > 0;
+  }
+  function applyDetail() {
+    applyFar();
+    stMesh.geometry = detail ? stGeo : stLo;
+    pickRoomMat();
+    cutStatic();
+    plateMesh.visible = detail; // numbers are unreadable at the moving resolution
+    seatMesh.geometry = detail ? seatGeo : seatLo;
+    armMesh.geometry = detail ? armGeo : armLo;
+    scrMat.uniforms.uSharp.value = detail ? 1 : 0;
+    if (people) people.geometry = detail ? personGeo : personLo;
+    if (hairMesh) hairMesh.geometry = detail ? hairGeo : hairLo;
   }
   function applyViewRow() {
     const r = viewRow + 2;
@@ -803,8 +868,19 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     setArt(a) { tex.image = a; tex.needsUpdate = true; applyArt(analyse(a, sc.width / sc.height)); },
     setOccupied(o) { if (o !== occ) { occ = o; buildPeople(); } },
     setPointScale(px) { ptMat.uniforms.uScale.value = px; },
-    setViewer(z) { const k = Math.max(0, Math.min(1, (9 - z) / 5)); stMat.uniforms.uNear.value = k; glowMat.uniforms.uNear.value = k; scrMat.uniforms.uNear.value = k; },
+    setViewer(z) { camZ = z; applyFar(); const k = Math.max(0, Math.min(1, (9 - z) / 5)); stMat.uniforms.uNear.value = k; glowMat.uniforms.uNear.value = k; scrMat.uniforms.uNear.value = k; pickRoomMat(); },
+    setCut(z) { if (z !== zCut) { zCut = z; cutStatic(); } },
     setViewRow(r) { if (r !== viewRow) { viewRow = r; applyViewRow(); } },
+    slices: 8,
+    showSlice(i) {
+      const parts: (THREE.Object3D | null)[][] = [[seatMesh], [armMesh, plateMesh], [people], [hairMesh], [stMesh], [stMesh], [scrMesh, signMesh]];
+      const known = new Set(parts.flat());
+      for (const o of group.children) o.visible = o === farMesh ? false : i < 0 ? o !== plateMesh || detail : i < parts.length ? parts[i].includes(o) : !known.has(o); // last part: the additive glows
+      cutStatic();
+      const { start, count } = stGeo.drawRange, half = Math.floor(count / 6) * 3;
+      if (i === 4) stGeo.setDrawRange(start, half); else if (i === 5) stGeo.setDrawRange(start + half, count - half);
+    },
+    setDetail(full) { if (full !== detail) { detail = full; applyDetail(); } },
     artSig(a) { return analyse(a, sc.width / sc.height).sig; },
     dispose() {
       group.traverse((o) => {
@@ -813,6 +889,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
         const mat = m.material as THREE.Material | THREE.Material[] | undefined;
         if (mat) (Array.isArray(mat) ? mat : [mat]).forEach((x) => x.dispose());
       });
+      [personGeo, personLo, hairGeo, hairLo, seatGeo, seatLo, armGeo, armLo, stGeo, stLo, stMat, stPlain, seatMat, personMat, hairMat, farGeo, farMat].forEach((g) => g.dispose());
       tex.dispose();
     },
   };
@@ -833,7 +910,10 @@ function hairGeometry(): THREE.BufferGeometry {
     const a = j * LON + i, b = j * LON + ((i + 1) % LON), c = (j + 1) * LON + ((i + 1) % LON), d = (j + 1) * LON + i;
     m.idx.push(a, b, c, a, c, d);
   }
-  return m.litGeometry();
+  const g = m.litGeometry(), lo: number[] = [];
+  for (const [r0, r1] of [[0, 2], [2, 4], [4, 7]]) gridFaces(lo, r0 * LON, r1 * LON, LON, 2, false);
+  g.userData.coarse = lo;
+  return g;
 }
 
 // ------------------------------------------------------------------ seat model (seat-local: origin = floor under the eye, -z = towards the screen)
@@ -855,7 +935,7 @@ function seatGeometry(sw: number, fabric: V3): THREE.BufferGeometry {
   const cy = (y0 + y1) / 2;
   const cB = m.vert(0, cy, zf(0, cy) + th(cy), 0, -0.15, 1, back, undefined, ao(cy));
   const cF = m.vert(0, cy, zf(0, cy), 0, 0.2, -1, fabric, undefined, ao(cy));
-  const bi: number[] = [], fi: number[] = [];
+  const bi: number[] = [], fi: number[] = [], front: number[] = [];
   for (const p of P) {
     const a = (0.1 * p.x) / (h * h);
     bi.push(m.vert(p.x, p.y, zf(p.x, p.y) + th(p.y), a, -0.15, 1, back, undefined, ao(p.y)));
@@ -865,7 +945,7 @@ function seatGeometry(sw: number, fabric: V3): THREE.BufferGeometry {
     const k = (j + 1) % P.length;
     if (P[j].x === P[k].x && P[j].y === P[k].y) continue;
     m.idx.push(cB, bi[j], bi[k]);
-    m.idx.push(cF, fi[k], fi[j]);
+    front.push(m.idx.length); m.idx.push(cF, fi[k], fi[j]);
   }
   // rim band with smooth outward normals
   for (let j = 0; j < P.length; j++) {
@@ -883,7 +963,19 @@ function seatGeometry(sw: number, fabric: V3): THREE.BufferGeometry {
   }
   // seat cushion and a darker seat pan
   m.box(-h + 0.005, 0.3, -0.31, h - 0.005, 0.45, 0.2, fabric, { skip: '-y+z', ao: (_x, y, z) => (y > 0.44 ? 0.75 : 0.45) * (z < -0.2 ? 0.9 : 1) });
+  const pan = m.idx.length;
   m.box(-h + 0.02, 0.2, -0.26, h - 0.02, 0.3, 0.16, [0.015, 0.014, 0.016], { skip: '+y+z', ao: 0.35 });
+  const g = m.litGeometry(), hidden = new Set(front);
+  g.userData.coarse = m.idx.filter((_v, i) => i < pan && !hidden.has(i - (i % 3))); // without the parts you never see from behind
+  return g;
+}
+/** A seat as seen from several rows behind: the back in two bands (it is lit at the top) and its top edge. */
+function farSeatGeometry(sw: number, fabric: V3): THREE.BufferGeometry {
+  const m = new MB(), h = (sw - 0.075) / 2, back = mul(fabric, 0.95);
+  const row = (x: number, y: number, z: number, ny: number, nz: number, ao: number) => [m.vert(-x, y, z, 0, ny, nz, back, undefined, ao), m.vert(x, y, z, 0, ny, nz, back, undefined, ao)];
+  const r0 = row(h, 0.4, 0.32, -0.15, 0.99, 0.55), r1 = row(h, 0.88, 0.37, -0.15, 0.99, 0.9), r2 = row(h - 0.05, 1.02, 0.38, -0.15, 0.99, 1);
+  const t0 = row(h - 0.05, 1.02, 0.38, 1, 0, 1), t1 = row(h - 0.05, 1.02, 0.29, 1, 0, 1);
+  for (const [a, b] of [[r0, r1], [r1, r2], [t0, t1]]) m.idx.push(a[0], a[1], b[1], a[0], b[1], b[0]);
   return m.litGeometry();
 }
 function armGeometry(): THREE.BufferGeometry {
@@ -891,6 +983,7 @@ function armGeometry(): THREE.BufferGeometry {
   const dark: V3 = [0.03, 0.028, 0.03], pad: V3 = [0.085, 0.078, 0.08], rim: V3 = [0.14, 0.135, 0.14];
   m.box(-0.028, 0, -0.24, 0.028, 0.62, 0.3, dark, { skip: '-y', ao: (_x, y) => 0.3 + 0.6 * (y / 0.62) });
   m.box(-0.042, 0.62, -0.3, 0.042, 0.665, 0.34, pad, { skip: '-y', ao: 0.95 });
+  const solid = m.idx.length;
   // cupholder ring at the front of the armrest
   const cz = -0.215, r0 = 0.047, r1 = 0.036, ya = 0.6, yb = 0.705, N = 6;
   for (let i = 0; i < N; i++) {
@@ -903,7 +996,10 @@ function armGeometry(): THREE.BufferGeometry {
     const g2 = m.vert(c0 * r0, yb, cz + s0 * r0, 0, 1, 0, rim, undefined, 1), h2 = m.vert(c1 * r0, yb, cz + s1 * r0, 0, 1, 0, rim, undefined, 1);
     m.idx.push(e, h2, g2, e, f, h2);
   }
-  return m.litGeometry();
+  const g = m.litGeometry();
+  // no cupholders, and no faces that point at the screen or lie under the pad
+  g.userData.coarse = m.idx.filter((_v, i) => { const v = m.idx[i - (i % 3)] * 3; return i < solid && m.n[v + 2] > -0.7 && !(m.n[v + 1] > 0.7 && m.p[v + 1] < 0.63); });
+  return g;
 }
 function plateGeometry(): THREE.BufferGeometry {
   const m = new MB();
@@ -951,5 +1047,24 @@ function personGeometry(): THREE.BufferGeometry {
   }
   const g = m.litGeometry();
   g.computeVertexNormals();
+  const lo: number[] = [];
+  const keep = [0, 2, 4, 6];
+  for (let r = 0; r < keep.length - 1; r++) gridFaces(lo, ringStart[keep[r]], ringStart[keep[r + 1]], N, 2, true);
+  for (let j = 0; j < LAT; j += 2) gridFaces(lo, hs + j * LON, hs + (j + 2) * LON, LON, 2, false);
+  g.userData.coarse = lo;
   return g;
+}
+/** Faces between two rings of n points (starting at vertices a and b), using every step-th point. */
+function gridFaces(idx: number[], a: number, b: number, n: number, step: number, up: boolean) {
+  for (let i = 0; i < n; i += step) {
+    const j = (i + step) % n;
+    if (up) idx.push(a + i, b + j, a + j, a + i, b + i, b + j); else idx.push(a + i, a + j, b + j, a + i, b + j, b + i);
+  }
+}
+/** The same vertices and instance data with the coarse faces stored by the geometry builder. */
+function coarse(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const lo = new THREE.BufferGeometry();
+  lo.attributes = g.attributes; // shared object: later light-probe updates reach both
+  lo.setIndex(g.userData.coarse as number[]);
+  return lo;
 }

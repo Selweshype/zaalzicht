@@ -1,5 +1,5 @@
 {
- "updated": "09:58 (UTC)",
+ "updated": "11:48 (UTC)",
  "pieces": [
   {
    "id": "voorstellingen",
@@ -305,7 +305,7 @@
    "name": "7 · Snelheid (switch < 1 s, 60 fps)",
    "status": "won",
    "rounds": [],
-   "metric": "Gate passes: worst seat switch 581 ms (≤1000), 59–60 fps, p95 ≤16.8 ms in switch, preview, fullscreen and drag (software WebGL, 1440x900).",
+   "metric": "Gate passes, now including seat switches in the full 3D view in the biggest hall: worst seat switch 581 ms (≤1000), 59–60 fps, p95 ≤16.8 ms (software WebGL, 1440x900). Before this fix the full view ran at about 44 fps and was not measured.",
    "now": "Perf gate passes on the real 3D renderer."
   }
  ],

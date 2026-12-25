@@ -289,6 +289,7 @@ export function mountSeatPanel(el: HTMLElement) {
     map.classList.toggle('fade-r', max > 4 && map.scrollLeft < max - 4);
   }
   function scrollSeatIntoView() {
+    if (state.view === 'full') return; // hidden behind the 3D view; done when it closes
     const b = primary && ctx ? ctx.btn.get(primary) : null;
     if (b && map.scrollWidth > map.clientWidth + 4) {
       const mr = map.getBoundingClientRect(), br = b.getBoundingClientRect();
@@ -499,7 +500,7 @@ export function mountSeatPanel(el: HTMLElement) {
   subscribe((s, p) => {
     if (s.showingId !== p.showingId) buildShowing();
     else if (s.seatId !== p.seatId || s.party !== p.party) renderSeat();
-    if (p.view === 'full' && s.view === 'page') queueMicrotask(() => sync3D(true));
+    if (p.view === 'full' && s.view === 'page') queueMicrotask(() => { scrollSeatIntoView(); sync3D(true); });
   });
   void stage;
   buildShowing();

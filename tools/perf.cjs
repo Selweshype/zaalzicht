@@ -70,7 +70,7 @@ const fs = require('fs');
   const duringSwitches = await page.evaluate(() => {
     const fr = window.__frames.slice(2); const avg = fr.reduce((a, b) => a + b, 0) / Math.max(1, fr.length);
     const s = [...fr].sort((a, b) => a - b);
-    return { fps: +(1000 / avg).toFixed(1), p95ms: +(s[Math.floor(s.length * 0.95)] || 0).toFixed(1), longFrames: fr.filter((x) => x > 25).length, frames: fr.length };
+    return { fps: +(1000 / avg).toFixed(1), p95ms: +(s[Math.floor(s.length * 0.95)] || 0).toFixed(1), longFrames: fr.filter((x) => x > 25).length, worstMs: +(s[s.length - 1] || 0).toFixed(1), frames: fr.length };
   });
 
   // 2) Steady state: side panel preview, then fullscreen.
@@ -78,6 +78,29 @@ const fs = require('fs');
   await page.evaluate(() => window.__mt.set({ view: 'full' }));
   await page.waitForTimeout(1500);
   const full = await frameStats(4000);
+
+  // 2b) Seat switches in the full 3D view: far-apart seats, front, back and corners.
+  const fullSeats = await page.evaluate(() => {
+    const all = [...document.querySelectorAll('[data-seat]')].map((b) => b.getAttribute('data-seat'));
+    const rows = [...new Set(all.map((x) => x.replace(/\d+$/, '')))];
+    const at = (r, k) => { const s = all.filter((x) => x.replace(/\d+$/, '') === rows[Math.min(rows.length - 1, Math.max(0, r))]); return s[Math.floor((s.length - 1) * k)]; };
+    const n = rows.length;
+    return [at(n - 2, 0.8), at(0, 0.3), at(n - 1, 0), at(Math.floor(n / 2), 0.5), at(n - 1, 1), at(1, 0.9), at(n - 2, 0.2), at(Math.floor(n / 2), 1),
+      at(n - 1, 0.5), at(n - 2, 0.1), at(n - 1, 0.9)]; // back row to back row: every seat in view, the heaviest case
+  });
+  await page.evaluate(() => { window.__frames = []; });
+  const fullSwitches = [];
+  for (const id of fullSeats) {
+    const t0 = await page.evaluate((sid) => { window.__settled = []; const t = performance.now(); window.__mt.set({ seatId: sid }); return t; }, id);
+    await page.waitForTimeout(900);
+    const settled = await page.evaluate((sid) => window.__settled.find((x) => x.id === sid) || null, id);
+    fullSwitches.push({ seat: id, ms: settled ? Math.round(settled.t - t0) : null });
+  }
+  const duringFullSwitches = await page.evaluate(() => {
+    const fr = window.__frames.slice(2); const avg = fr.reduce((a, b) => a + b, 0) / Math.max(1, fr.length);
+    const s = [...fr].sort((a, b) => a - b);
+    return { fps: +(1000 / avg).toFixed(1), p95ms: +(s[Math.floor(s.length * 0.95)] || 0).toFixed(1), longFrames: fr.filter((x) => x > 25).length, worstMs: +s[s.length - 1].toFixed(1), frames: fr.length };
+  });
 
   // 3) Look around: drag across the fullscreen canvas for ~3 s (forces continuous rendering).
   await page.evaluate(() => { window.__frames = []; });
@@ -89,12 +112,12 @@ const fs = require('fs');
   const drag = await page.evaluate(() => {
     const fr = window.__frames.slice(2); const avg = fr.reduce((a, b) => a + b, 0) / Math.max(1, fr.length);
     const s = [...fr].sort((a, b) => a - b);
-    return { fps: +(1000 / avg).toFixed(1), p95ms: +(s[Math.floor(s.length * 0.95)] || 0).toFixed(1), longFrames: fr.filter((x) => x > 25).length, frames: fr.length };
+    return { fps: +(1000 / avg).toFixed(1), p95ms: +(s[Math.floor(s.length * 0.95)] || 0).toFixed(1), longFrames: fr.filter((x) => x > 25).length, worstMs: +(s[s.length - 1] || 0).toFixed(1), frames: fr.length };
   });
 
-  const worst = Math.max(...switches.map((s) => (s.ms == null ? 99999 : s.ms)));
-  const pass = worst <= 1000 && [duringSwitches, preview, full, drag].every((x) => x.fps >= 58 && x.p95ms <= 20);
-  const res = { pass, worstSwitchMs: worst, switches, duringSwitches, preview, full, drag, errors, renderer: 'headless Chromium, SwiftShader (software WebGL), 1440x900 @1x' };
+  const worst = Math.max(...[...switches, ...fullSwitches].map((s) => (s.ms == null ? 99999 : s.ms)));
+  const pass = worst <= 1000 && !errors.length && [duringSwitches, preview, full, duringFullSwitches, drag].every((x) => x.fps >= 58 && x.p95ms <= 20);
+  const res = { pass, worstSwitchMs: worst, switches, duringSwitches, preview, full, fullSwitches, duringFullSwitches, drag, errors, renderer: 'headless Chromium, SwiftShader (software WebGL), 1440x900 @1x' };
   console.log(JSON.stringify(res, null, 1));
   if (outArg) fs.writeFileSync(outArg.slice(6), JSON.stringify(res, null, 1));
   await browser.close();
