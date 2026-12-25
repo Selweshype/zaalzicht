@@ -15,7 +15,8 @@ import {
 const SCR_L = 7.5;
 const SPILL = 2.7;
 const ROOM_RATIO = 0.42;   // brightest room surface (side wall front) vs the screen's mean displayed luminance
-const STRIP_RATIO = 0.62; // brightest wall strip vs the screen   // floor for the film's mean luminance when it lights the room     // extra screen-coloured spill on the room (irradiance near the screen)      // screen radiance scale (linear)
+const STRIP_SHOW = 0.92; // display level of the brightest wall strip (thin lines: they frame the picture, they don't compete with it)
+const ROOM_AMB = 0.13;   // display level of a mid-grey room surface away from the screen, so walls and ceiling stay readable
 const BOUNCE = 0.011;   // share of screen light that bounces around the room
 const NX = 8, NY = 4;   // screen light samples
 
@@ -125,7 +126,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   const st = new MB();      // static lit geometry
   const glow = new MB();
   // side-wall light strips: recoloured from the screen spill in applyArt (static verts, and their glow verts)
-  const stripV: number[] = [], stripG: number[] = [];    // additive glows (emissive = display colour)
+  const stripV: number[] = [], stripG: number[] = [], stripK: number[] = [];    // additive glows (emissive = display colour)
   const signs = new MB();   // atlas-textured self-lit signs
   const pts: number[] = [], ptC: number[] = [], ptS: number[] = [];
   const point = (p: V3, c: V3, size: number) => { pts.push(p[0], p[1], p[2]); ptC.push(c[0], c[1], c[2]); ptS.push(size); };
@@ -165,62 +166,26 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   const black: V3 = [0.006, 0.0055, 0.006];
   const bezel: V3 = [0.03, 0.026, 0.027]; // dark matte frame: catches a little spill, never reads as a light strip
   const stX = Math.min(hw - 0.05, sc.width / 2 + 0.9);
-  st.box(-stX, 0, zWall, stX, stageH, zStage, [0.1, 0.09, 0.09], { skip: '-y-z', nu: Math.ceil(stX / 1.2), nv: 3 });
-  {
-    // stage front: warm lit nosing, a row of small floor LEDs and a soft wash onto the stage face and carpet
-    st.box(-stX, stageH - 0.028, zStage - 0.01, stX, stageH + 0.004, zStage + 0.022, [0, 0, 0], { skip: '-y-z', emi: [0.07, 0.03, 0.01], nu: Math.ceil(stX / 1.2) });
-    const zS2 = zStage + 0.42, hS2 = stageH * 0.5;
-    const nl = Math.max(4, Math.round((2 * stX) / 0.75));
-    void nl;
-    const cc: V3 = [0.12, 0.05, 0.018];
-    // a carpeted step in front of the stage, with its own (dimmer) lit nosing: a second edge that gives the floor depth
-    st.box(-stX + 0.3, 0, zStage, stX - 0.3, hS2, zS2, [0.05, 0.04, 0.042], { skip: '-y-z', nu: Math.ceil(stX / 1.2), nv: 2 });
-    st.box(-stX + 0.3, hS2 - 0.022, zS2 - 0.01, stX - 0.3, hS2 + 0.004, zS2 + 0.018, [0, 0, 0], { skip: '-y-z', emi: [0.045, 0.02, 0.007], nu: Math.ceil(stX / 1.2) });
-    const gq = (p0: V3, p1: V3, p2: V3, p3: V3, c0: V3, c1: V3, n: V3) => {
-      const i0 = glow.vert(p0[0], p0[1], p0[2], n[0], n[1], n[2], [0, 0, 0], c0, 1), i1 = glow.vert(p1[0], p1[1], p1[2], n[0], n[1], n[2], [0, 0, 0], c0, 1);
-      const i2 = glow.vert(p2[0], p2[1], p2[2], n[0], n[1], n[2], [0, 0, 0], c1, 1), i3 = glow.vert(p3[0], p3[1], p3[2], n[0], n[1], n[2], [0, 0, 0], c1, 1);
-      glow.idx.push(i0, i1, i2, i0, i2, i3, i0, i2, i1, i0, i3, i2);
-    };
-    gq([-stX, stageH - 0.03, zStage + 0.005], [stX, stageH - 0.03, zStage + 0.005], [stX, stageH * 0.35, zStage + 0.005], [-stX, stageH * 0.35, zStage + 0.005], cc, [0, 0, 0], [0, 0, 1]);
-    gq([-stX + 0.3, 0.006, zS2], [stX - 0.3, 0.006, zS2], [stX - 0.3, 0.006, zS2 + 1.6], [-stX + 0.3, 0.006, zS2 + 1.6], mul(cc, 0.7), [0, 0, 0], [0, 1, 0]);
-  }
+  st.box(-stX, 0, zWall, stX, stageH, zStage, [0.035, 0.03, 0.033], { skip: '-y-z', nu: Math.ceil(stX / 1.2), nv: 3 });
+  st.box(-stX, stageH - 0.02, zStage - 0.01, stX, stageH + 0.004, zStage + 0.02, [0.05, 0.045, 0.048], { skip: '-y-z', nu: Math.ceil(stX / 1.2) });
   st.quad([-hw, -0.1, zWall], [hw, -0.1, zWall], [hw, yC, zWall], [-hw, yC, zWall], [0.05, 0.044, 0.046], { nu: Math.ceil(W / 2), nv: Math.ceil(yC / 2) });
   // masking: black border following the curve, plus side returns back to the wall
   const NS = 36;
   const mb = 0.32;
   for (let k = 0; k < NS; k++) {
     const [xa, za] = scrPt(-1 + (2 * k) / NS), [xb, zb2] = scrPt(-1 + (2 * (k + 1)) / NS);
-    st.quad([xa, sTop, za + 0.01], [xb, sTop, zb2 + 0.01], [xb, sTop + mb, zb2 + 0.01], [xa, sTop + mb, za + 0.01], black);
-    st.quad([xa, stageH, za + 0.01], [xb, stageH, zb2 + 0.01], [xb, sc.bottom, zb2 + 0.01], [xa, sc.bottom, za + 0.01], black);
+    st.quad([xa, sTop - 0.03, za + 0.03], [xb, sTop - 0.03, zb2 + 0.03], [xb, sTop + mb, zb2 + 0.03], [xa, sTop + mb, za + 0.03], black);
+    st.quad([xa, stageH, za + 0.03], [xb, stageH, zb2 + 0.03], [xb, sc.bottom + 0.03, zb2 + 0.03], [xa, sc.bottom + 0.03, za + 0.03], black);
     // thin bezel at the outer edge of the masking, and a fine lip right at the picture edge
-    st.quad([xa, sTop + mb, za + 0.02], [xb, sTop + mb, zb2 + 0.02], [xb, sTop + mb + 0.045, zb2 + 0.02], [xa, sTop + mb + 0.045, za + 0.02], bezel);
-    st.quad([xa, stageH + 0.02, za + 0.02], [xb, stageH + 0.02, zb2 + 0.02], [xb, stageH + 0.06, zb2 + 0.02], [xa, stageH + 0.06, za + 0.02], bezel);
+    st.quad([xa, sTop + mb, za + 0.04], [xb, sTop + mb, zb2 + 0.04], [xb, sTop + mb + 0.045, zb2 + 0.04], [xa, sTop + mb + 0.045, za + 0.04], bezel);
+    st.quad([xa, stageH + 0.02, za + 0.04], [xb, stageH + 0.02, zb2 + 0.04], [xb, stageH + 0.06, zb2 + 0.04], [xa, stageH + 0.06, za + 0.04], bezel);
   }
   for (const s of [-1, 1]) {
     const [xe, ze] = scrPt(s);
-    const x0 = s < 0 ? xe - mb : xe, x1 = s < 0 ? xe : xe + mb;
-    st.box(x0, stageH, zWall, x1, sTop + mb, ze + 0.01, black, { skip: '-y-z' });
+    const x0 = s < 0 ? xe - mb : xe - 0.03, x1 = s < 0 ? xe + 0.03 : xe + mb;
+    st.box(x0, stageH, zWall, x1, sTop + mb, ze + 0.03, black, { skip: '-y-z' });
     const bx = s < 0 ? xe - mb - 0.045 : xe + mb;
-    st.box(bx, stageH + 0.02, ze, bx + 0.045, sTop + mb + 0.045, ze + 0.025, bezel, { skip: '-y-z' });
-  }
-
-  // lit columns on the front wall either side of the masking
-  {
-    const xe = Math.abs(scrPt(1)[0]) + mb;
-    const free = hw - xe;
-    if (free > 0.7) {
-      for (const s of [-1, 1]) for (const f of free > 1.6 ? [0.35, 0.7] : [0.5]) {
-        const x = s * (xe + free * f);
-        st.quad([x - 0.025, 0.3, zWall + 0.02], [x + 0.025, 0.3, zWall + 0.02], [x + 0.025, yC - 0.5, zWall + 0.02], [x - 0.025, yC - 0.5, zWall + 0.02], [0, 0, 0], { emi: [0.0, 0.0, 0.0] });
-        const cc: V3 = [0.16, 0.08, 0.03];
-        const a0 = glow.vert(x, 0.3, zWall + 0.03, 0, 0, 1, [0, 0, 0], cc, 1), a1 = glow.vert(x, yC - 0.5, zWall + 0.03, 0, 0, 1, [0, 0, 0], cc, 1);
-        for (const d of [-0.45, 0.45]) {
-          const b0 = glow.vert(x + d, 0.3, zWall + 0.03, 0, 0, 1, [0, 0, 0], [0, 0, 0], 1), b1 = glow.vert(x + d, yC - 0.5, zWall + 0.03, 0, 0, 1, [0, 0, 0], [0, 0, 0], 1);
-          glow.idx.push(a0, b0, b1, a0, b1, a1);
-        }
-        for (const t of [0.2, 0.5, 0.8]) light([x, 0.3 + (yC - 0.8) * t, zWall + 0.15], mul(WARM, 0.3), LIGHT_FACING, [0, 0, 1]);
-      }
-    }
+    st.box(bx, stageH + 0.02, ze, bx + 0.045, sTop + mb + 0.045, ze + 0.045, bezel, { skip: '-y-z' });
   }
 
   // ---------------------------------------------------------------- side walls
@@ -246,18 +211,6 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
         wq(s, za, zb3, yb0, yTop, 0.05, c % 2 ? panelA : panelB, { nv: Math.ceil((yTop - yb0) / 1.1) });
       }
     }
-    for (const yy of [2.6, 3.4, 4.2]) if (yy < yTop - 0.2 && zp0 - zWall > 1) {
-      const nb = st.p.length / 3;
-      wq(s, zWall + 0.25, zp0 - 0.15, yy - 0.026, yy + 0.026, 0.056, [0, 0, 0], { emi: [1.9, 0.5, 0.12], nu: Math.ceil((zp0 - zWall) / 1.2) });
-      for (let q = nb; q < st.p.length / 3; q++) stripV.push(q);
-      const gx = s * (hw - 0.06), cc: V3 = [0.075, 0.022, 0.006];
-      for (const dir of [-1, 1]) {
-        const a0 = glow.vert(gx, yy, zWall + 0.25, -s, 0, 0, [0, 0, 0], cc, 1), a1 = glow.vert(gx, yy, zp0 - 0.15, -s, 0, 0, [0, 0, 0], cc, 1);
-        stripG.push(a0, a1);
-        const a2 = glow.vert(gx, yy + dir * 0.22, zp0 - 0.15, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1), a3 = glow.vert(gx, yy + dir * 0.22, zWall + 0.25, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1);
-        glow.idx.push(a0, a1, a2, a0, a2, a3, a0, a2, a1, a0, a3, a2);
-      }
-    }
     wq(s, zWall, zBack, -0.2, yC, 0, wallBase, { nu: Math.ceil((zBack - zWall) / 1.2), nv: Math.ceil(yC / 1.5) });
     for (let c = 0; c < ncol; c++) {
       const za = zp0 + c * pw + gap / 2, zb3 = za + pw - gap;
@@ -268,48 +221,8 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       // panel edges (depth) facing the screen and the back
       const x0 = s < 0 ? -hw : hw - ins, x1 = s < 0 ? -hw + ins : hw;
       st.box(x0, yb, za, x1, yTop, zb3, mul(alb, 0.7), { skip: s < 0 ? '-x+x+y' : '+x-x+y', nv: 2 });
-      // receding LED strips: one dash per panel on lines parallel to the stadium slope, each with a soft wash
       {
-        const z0 = za + 0.03, z1 = zb3 - 0.03, ex = s * (hw - ins - 0.006), gx = s * (hw - ins - 0.012);
-        const e: V3 = [1.9, 0.5, 0.12], cc: V3 = [0.075, 0.022, 0.006];
-        let row = 0;
-        for (let o = 1.1; slope((z0 + z1) / 2) + o < yTop - 0.2; o += 0.62, row++) {
-          const dl = (z1 - z0) * 0.55, za2 = (row + c) % 2 ? z0 : z1 - dl, zb2s = za2 + dl;
-          const y0 = slope(za2) + o, y1 = slope(zb2s) + o;
-          const v0 = st.vert(ex, y0 - 0.022, za2, -s, 0, 0, [0, 0, 0], e, 1), v1 = st.vert(ex, y1 - 0.022, zb2s, -s, 0, 0, [0, 0, 0], e, 1);
-          const v2 = st.vert(ex, y1 + 0.022, zb2s, -s, 0, 0, [0, 0, 0], e, 1), v3 = st.vert(ex, y0 + 0.022, za2, -s, 0, 0, [0, 0, 0], e, 1);
-          if (s < 0) st.idx.push(v1, v0, v3, v1, v3, v2); else st.idx.push(v0, v1, v2, v0, v2, v3);
-          stripV.push(v0, v1, v2, v3);
-          for (const dir of [-1, 1]) {
-            const h = dir > 0 ? 0.26 : 0.18;
-            const a0 = glow.vert(gx, y0, za2, -s, 0, 0, [0, 0, 0], cc, 1), a1 = glow.vert(gx, y1, zb2s, -s, 0, 0, [0, 0, 0], cc, 1);
-            stripG.push(a0, a1);
-            const a2 = glow.vert(gx, y1 + dir * h, zb2s, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1), a3 = glow.vert(gx, y0 + dir * h, za2, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1);
-            glow.idx.push(a0, a1, a2, a0, a2, a3);
-          }
-        }
         light([s * (hw - 0.9), (yb + yTop) / 2, (za + zb3) / 2], mul(WARM, 0.25), LIGHT_FACING, nrm);
-      }
-      // light slot every third gap: vertical warm line with a soft wash
-      if ((c + 1) % 2 === 0 && c < ncol - 1) {
-        const zg = zb3 + gap / 2, ys = yb + 0.05, ye = yTop - 0.05;
-        wq(s, zg - 0.02, zg + 0.02, ys, ye, 0.02, [0, 0, 0], { emi: [2.2, 1.35, 0.65] });
-        const gx = s * (hw - 0.085);
-        const cc: V3 = [0.3, 0.18, 0.08];
-        const nv = 6;
-        for (let j = 0; j < nv; j++) {
-          const ya2 = ys + ((ye - ys) * j) / nv, yb2 = ys + ((ye - ys) * (j + 1)) / nv;
-          const fa = Math.sin((Math.PI * j) / nv) * 0.7 + 0.3, fb = Math.sin((Math.PI * (j + 1)) / nv) * 0.7 + 0.3;
-          for (const side of [-1, 1]) {
-            const zo = zg + side * 0.5;
-            const i0 = glow.vert(gx, ya2, zg, nrm[0], 0, 0, [0, 0, 0], mul(cc, fa), 1);
-            const i1 = glow.vert(gx, ya2, zo, nrm[0], 0, 0, [0, 0, 0], [0, 0, 0], 1);
-            const i2 = glow.vert(gx, yb2, zo, nrm[0], 0, 0, [0, 0, 0], [0, 0, 0], 1);
-            const i3 = glow.vert(gx, yb2, zg, nrm[0], 0, 0, [0, 0, 0], mul(cc, fb), 1);
-            glow.idx.push(i0, i1, i2, i0, i2, i3);
-          }
-        }
-        for (const f of [0.2, 0.5, 0.8]) light([s * (hw - 0.3), ys + (ye - ys) * f, zg], mul(WARM, 0.22), LIGHT_FACING, nrm);
       }
       // surround speaker on every fourth panel
       if (c % 4 === 2) {
@@ -317,6 +230,32 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
         const sx0 = s < 0 ? -hw + ins : hw - ins - 0.3, sx1 = s < 0 ? -hw + ins + 0.3 : hw - ins;
         st.box(sx0, yc - 0.33, zc - 0.24, sx1, yc + 0.33, zc + 0.24, [0.012, 0.012, 0.013], { skip: s < 0 ? '-x' : '+x' });
         wq(s, zc - 0.2, zc + 0.2, yc - 0.29, yc + 0.29, ins + 0.305, [0.03, 0.03, 0.032]);
+      }
+    }
+    // LED strips: level rows of long dashes that run to the screen, each with a soft wash on the wall
+    {
+      const e: V3 = [1.9, 0.5, 0.12], cc: V3 = [0.075, 0.022, 0.006], dash = 1.5, step = 1.95;
+      let row = 0;
+      for (let y = 1.4; y < yTop - 0.25; y += 0.82, row++) {
+        for (let z0 = zWall + 0.5 + (row % 2) * 0.55; z0 < zp1 - 0.4; z0 += step) {
+          const front = z0 < zp0, z1 = Math.min(z0 + dash, front ? zp0 - 0.12 : zp1);
+          if (front && y < 2.95 || y < slope(z1) + 1.25 || z1 - z0 < 0.5) continue;
+          const ins = front ? 0.056 : 0.076, nb = st.p.length / 3;
+          wq(s, z0, z1, y - 0.03, y + 0.03, ins, [0, 0, 0], { emi: e });
+          for (let q = nb; q < st.p.length / 3; q++) stripV.push(q);
+          const gx = s * (hw - ins - 0.006);
+          for (const [h0, k] of [[0.34, 1], [0.09, 2.2]]) for (const dir of [-1, 1]) {
+            const c = mul(cc, k);
+            const a0 = glow.vert(gx, y, z0, -s, 0, 0, [0, 0, 0], c, 1), a1 = glow.vert(gx, y, z1, -s, 0, 0, [0, 0, 0], c, 1);
+            stripG.push(a0, a1); stripK.push(k, k);
+            const a2 = glow.vert(gx, y + dir * h0, z1, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1), a3 = glow.vert(gx, y + dir * h0, z0, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1);
+            glow.idx.push(a0, a1, a2, a0, a2, a3);
+            for (const [za, a, b, d] of [[z0, a0, a3, -1], [z1, a1, a2, 1]] as [number, number, number, number][]) { // rounded ends
+              const t = glow.vert(gx, y, za + d * h0 * 0.8, -s, 0, 0, [0, 0, 0], [0, 0, 0], 1); glow.idx.push(a, b, t);
+            }
+          }
+          if (row % 2 === 0) light([s * (hw - 0.35), y, (z0 + z1) / 2], [0.2, 0.07, 0.07], LIGHT_FACING, nrm);
+        }
       }
     }
     // diagonal LED line following the stadium slope, with a soft band of light
@@ -340,7 +279,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       for (let z = za; z < zb3; z += 2) light([s * (hw - 0.15), slope(z) + 0.93, z], mul(WARM, 0.09), LIGHT_FACING, nrm);
     }
     // ceiling cove line
-    wq(s, zWall + 0.6, zBack, yC - 0.33, yC - 0.31, 0.05, [0, 0, 0], { emi: [0.9, 0.08, 0.14] });
+    wq(s, zWall + 0.6, zBack, yC - 0.42, yC - 0.36, 0.05, [0, 0, 0], { emi: [0.9, 0.2, 0.2] });
     for (let z = zWall + 2; z < zBack; z += 3.5) light([s * (hw - 0.2), yC - 0.25, z], mul(WARM, 0.07), LIGHT_OMNI);
     // front exit: door + NOODUITGANG sign sticking out of the wall
     const zd0 = curve + 0.6, zd1 = zd0 + 1.1;
@@ -362,9 +301,9 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   }
 
   // ---------------------------------------------------------------- ceiling: coffers + downlights
-  const ceil: V3 = [0.026, 0.022, 0.024];
+  const ceil: V3 = [0.06, 0.05, 0.056];
   st.quad([-hw, yC, zWall], [hw, yC, zWall], [hw, yC, zBack], [-hw, yC, zBack], ceil, { nu: Math.ceil(W / 1.6), nv: Math.ceil((zBack - zWall) / 1.6) });
-  const beam: V3 = [0.03, 0.026, 0.027];
+  const beam: V3 = [0.05, 0.042, 0.047];
   const zBeams: number[] = [];
   for (let z = zWall + 1.9; z < zBack - 0.8; z += 3.2) zBeams.push(z);
   for (const z of zBeams) st.box(-hw, yC - 0.36, z - 0.14, hw, yC, z + 0.14, beam, { skip: '+y', nu: Math.ceil(W / 1.6) });
@@ -377,7 +316,8 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     for (let k = 0; k < nc; k++) {
       const xc = -hw + (k + 0.5) * cw;
       for (const dx of cw > 3 ? [-cw / 4, cw / 4] : [0]) {
-        const x = xc + dx, y = yC - 0.005, r = 0.045;
+        const x = xc + dx, y = yC - 0.005, r = 0.06;
+        point([x, y - 0.03, zc], [0.2, 0.12, 0.11], 0.62);
         const c0 = st.vert(x, y - 0.002, zc, 0, -1, 0, [0, 0, 0], [2.6, 2.0, 1.4], 1);
         for (let a = 0; a < 8; a++) {
           const t0 = (a / 8) * Math.PI * 2, t1 = ((a + 1) / 8) * Math.PI * 2;
@@ -450,7 +390,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   farMesh.frustumCulled = false;
   farMesh.visible = false;
   group.add(farMesh);
-  const FAR = 8; // metres ahead of the camera
+  const FAR = 6; // metres ahead of the camera
   let camZ = 1e6;
 
   // ---------------------------------------------------------------- people (instanced)
@@ -559,7 +499,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.anisotropy = 16; // three clamps this to what the GPU supports
   const scrGeo = new THREE.BufferGeometry();
-  const SX = 40, SY = 6;
+  const SX = NS, SY = 6;
   const sp: number[] = [], suv: number[] = [], shot: number[] = [], sidx: number[] = [];
   for (let j = 0; j <= SY; j++) for (let i = 0; i <= SX; i++) {
     const u = -1 + (2 * i) / SX, v = j / SY;
@@ -588,13 +528,13 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     const tint = mix3(mul(avg, 1 / Math.max(avg[0], avg[1], avg[2], 1e-4)), [1, 1, 1], 0.35);
     const k = Math.min(1, 0.35 + lum * 3);
     // halo: bands around the screen edge
-    const hc = mul(tint, 0.42 * k), off = Math.min(1.8, sc.height * 0.2);
+    const hc = mul(tint, 0.13 * k), off = Math.min(1.8, sc.height * 0.2);
     const band = (pa: V3, pb: V3, da: V3) => {
       const i0 = g.vert(pa[0], pa[1], pa[2], 0, 0, 1, [0, 0, 0], hc, 1), i1 = g.vert(pb[0], pb[1], pb[2], 0, 0, 1, [0, 0, 0], hc, 1);
       const i2 = g.vert(pb[0] + da[0], pb[1] + da[1], pb[2] + da[2], 0, 0, 1, [0, 0, 0], [0, 0, 0], 1), i3 = g.vert(pa[0] + da[0], pa[1] + da[1], pa[2] + da[2], 0, 0, 1, [0, 0, 0], [0, 0, 0], 1);
       g.idx.push(i0, i1, i2, i0, i2, i3);
     };
-    const ec = mul(tint, 0.4 * k);
+    const ec = mul(tint, 0.1 * k);
     const edge = (pa: V3, pb: V3, da: V3) => {
       const i0 = g.vert(pa[0], pa[1], pa[2], 0, 0, 1, [0, 0, 0], ec, 1), i1 = g.vert(pb[0], pb[1], pb[2], 0, 0, 1, [0, 0, 0], ec, 1);
       const i2 = g.vert(pb[0] + da[0], pb[1] + da[1], pb[2] + da[2], 0, 0, 1, [0, 0, 0], [0, 0, 0], 1), i3 = g.vert(pa[0] + da[0], pa[1] + da[1], pa[2] + da[2], 0, 0, 1, [0, 0, 0], [0, 0, 0], 1);
@@ -602,8 +542,8 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     };
     for (let kk = 0; kk < NS; kk++) {
       const [xa, za] = scrPt(-1 + (2 * kk) / NS), [xb, zb2] = scrPt(-1 + (2 * (kk + 1)) / NS);
-      band([xa, sTop, za + 0.05], [xb, sTop, zb2 + 0.05], [0, off, 0]);
-      band([xa, sc.bottom, za + 0.05], [xb, sc.bottom, zb2 + 0.05], [0, -Math.min(off, sc.bottom - 0.05), 0]);
+      band([xa, sTop, za + 0.06], [xb, sTop, zb2 + 0.06], [0, off, 0]);
+      band([xa, sc.bottom, za + 0.06], [xb, sc.bottom, zb2 + 0.06], [0, -Math.min(off, sc.bottom - 0.05), 0]);
       // a thin hot rim right at the picture edge, and the picture's light pooling on the stage below it
       edge([xa, sTop, za + 0.04], [xb, sTop, zb2 + 0.04], [0, 0.07, 0]);
       edge([xa, sc.bottom, za + 0.04], [xb, sc.bottom, zb2 + 0.04], [0, -0.07, 0]);
@@ -612,6 +552,11 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     for (const s of [-1, 1]) {
       const [xe, ze] = scrPt(s);
       band([xe, sc.bottom, ze + 0.05], [xe, sTop, ze + 0.05], [s * off, 0, 0]);
+      for (const [y, dy] of [[sTop, 1], [sc.bottom, -1]]) { // corners
+        const o2 = dy > 0 ? off : Math.min(off, sc.bottom - 0.05), c = g.vert(xe, y, ze + 0.06, 0, 0, 1, [0, 0, 0], hc, 1);
+        let last = -1;
+        for (let a = 0; a <= 4; a++) { const t = (a / 4) * Math.PI / 2, q = g.vert(xe + s * off * Math.sin(t), y + dy * o2 * Math.cos(t), ze + 0.06, 0, 0, 1, [0, 0, 0], [0, 0, 0], 1); if (last >= 0) g.idx.push(c, last, q); last = q; }
+      }
       edge([xe, sc.bottom, ze + 0.04], [xe, sTop, ze + 0.04], [s * 0.07, 0, 0]);
     }
     const geo = new THREE.BufferGeometry();
@@ -648,7 +593,7 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
         dx += (ex / rl) * w; dy += (ey / rl) * w; dz += (ez / rl) * w;
       }
       const dl = Math.hypot(dx, dy, dz) || 1;
-      { const fall = Math.exp(-Math.max(0, z - 2) / 4.5); kr *= fall; kg *= fall; kb *= fall; }
+      { const fall = Math.exp(-Math.max(0, z - 2) / 11); kr *= fall; kg *= fall; kb *= fall; }
       key.set([kr * 0.8, kg * 0.8, kb * 0.8], i * 3); dir.set([dx / dl, dy / dl, dz / dl], i * 3);
       t[0] = t[1] = t[2] = 0; eRoom(rig, x, y, z, 0, 1, 0, t);
       top.set([t[0], t[1], t[2]], i * 3);
@@ -718,23 +663,25 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
     for (let k = 0; k < rig.ns; k++) { rig.scr[k * 10 + 7] *= gN; rig.scr[k * 10 + 8] *= gN; rig.scr[k * 10 + 9] *= gN; }
     rig.bounce = mul(rig.bounce, gN);
     gNow = gN;
-    const stripPeak = invDisp(STRIP_RATIO * D);
+    const stripPeak = invDisp(STRIP_SHOW * Math.min(1, 0.66 + D)); // a dark film gets dimmer strips
     // static colours
     // strips take the screen's hue (per column), bright near the screen and fading toward the back
     const stripCol = (x: number, z: number): V3 => {
-      const h = mix3(spillAt(x), [1, 0.16, 0.24], 0.75), m = Math.max(h[0], h[1], h[2]);
-      return mul(h, (stripPeak / m) * (0.4 + 0.6 * Math.exp(-Math.max(0, z) / 5)));
+      const h = mix3(spillAt(x), [1, 0.27, 0.17], 0.88), m = Math.max(h[0], h[1], h[2]);
+      return mul(h, (stripPeak / m) * (0.5 + 0.5 * Math.exp(-Math.max(0, z) / 9)));
     };
     const emi = Float32Array.from(st.e);
     for (const v of stripV) { const c = stripCol(st.p[v * 3], st.p[v * 3 + 2]); emi[v * 3] = c[0]; emi[v * 3 + 1] = c[1]; emi[v * 3 + 2] = c[2]; }
     {
       const gA = glowGeo.getAttribute('aC') as THREE.BufferAttribute, gB = glowGeo.getAttribute('aC2') as THREE.BufferAttribute;
-      for (const v of stripG) {
-        const c = mul(stripCol(glow.p[v * 3], glow.p[v * 3 + 2]), 0.042);
+      for (let i = 0; i < stripG.length; i++) {
+        const v = stripG[i], c = mul(stripCol(glow.p[v * 3], glow.p[v * 3 + 2]), 0.06 * stripK[i]);
         gA.setXYZ(v, c[0], c[1], c[2]); gB.setXYZ(v, c[0], c[1], c[2]);
       }
       gA.needsUpdate = true; gB.needsUpdate = true;
     }
+    const ambT = mix3(spillAvg, [0.86, 0.8, 1], 0.82), ambK = invDisp(ROOM_AMB) / 0.055 / (0.2126 * ambT[0] + 0.7152 * ambT[1] + 0.0722 * ambT[2]);
+    const roomAmb = mul(ambT, ambK);
     const out = stCol.array as Float32Array, out2 = stCol2.array as Float32Array;
     const e: V3 = [0, 0, 0], es: V3 = [0, 0, 0], e2: V3 = [0, 0, 0];
     for (let v = 0; v < nV; v++) {
@@ -748,7 +695,8 @@ export function buildHall(hall: Hall, art: HTMLCanvasElement, occupied: Set<stri
       { const fall = Math.exp(-Math.max(0, pzz - 2) / 4.5); es[0] *= fall; es[1] *= fall; es[2] *= fall; }
       const ao = st.o[v];
       if (st.p[v * 3 + 2] < zWall + 0.6 && st.n[v * 3 + 2] > 0.7) { const fK = 0.3; e[0] *= fK; e[1] *= fK; e[2] *= fK; es[0] *= fK; es[1] *= fK; es[2] *= fK; } // plain dark surround
-      if (st.p[v * 3 + 1] > yC - 0.5) { const cK = 0.4; e[0] *= cK; e[1] *= cK; e[2] *= cK; es[0] *= cK; es[1] *= cK; es[2] *= cK; }
+      if (st.p[v * 3 + 1] > yC - 0.5) { const cK = 0.6; e[0] *= cK; e[1] *= cK; e[2] *= cK; es[0] *= cK; es[1] *= cK; es[2] *= cK; }
+      { const up = 0.75 + 0.25 * Math.max(0, -st.n[v * 3 + 1]) - 0.55 * Math.max(0, st.n[v * 3 + 1]); e[0] += roomAmb[0] * up; e[1] += roomAmb[1] * up; e[2] += roomAmb[2] * up; }
       toDisplay(st.a[v * 3] * (e[0] + es[0]) * ao + emi[v * 3], st.a[v * 3 + 1] * (e[1] + es[1]) * ao + emi[v * 3 + 1], st.a[v * 3 + 2] * (e[2] + es[2]) * ao + emi[v * 3 + 2], out, v * 3);
       // front-row look: a faint warm tint instead of coloured spill, little direct screen light on the ceiling, dim step lights
       const f2 = f * 0.7, ceilK = py > yC - 0.5 ? 0.7 : 0.75, ek = dimEmi(px, py, pzz) ? 0.12 : 1;
@@ -917,75 +865,71 @@ function hairGeometry(): THREE.BufferGeometry {
 }
 
 // ------------------------------------------------------------------ seat model (seat-local: origin = floor under the eye, -z = towards the screen)
+const SEAT_Y0 = 0.4, SEAT_Y1 = 1.04, SEAT_T = 0.165;
+const seatFront = (y: number) => 0.16 + (y - SEAT_Y0) * 0.2;
 function seatGeometry(sw: number, fabric: V3): THREE.BufferGeometry {
   const m = new MB();
-  const bw = sw - 0.075, h = bw / 2, y0 = 0.4, y1 = 1.02, rr = 0.1;
-  // outline (counter-clockwise seen from behind) with normals
-  const P: { x: number; y: number; nx: number; ny: number }[] = [];
-  P.push({ x: -h, y: y0, nx: 0, ny: -1 }, { x: h, y: y0, nx: 0, ny: -1 });
-  P.push({ x: h, y: y0, nx: 1, ny: 0 });
-  for (let a = 0; a <= 3; a++) { const t = (a / 3) * (Math.PI / 2); P.push({ x: h - rr + Math.cos(t) * rr, y: y1 - rr + Math.sin(t) * rr, nx: Math.cos(t), ny: Math.sin(t) }); }
-  for (let a = 0; a <= 3; a++) { const t = Math.PI / 2 + (a / 3) * (Math.PI / 2); P.push({ x: -h + rr + Math.cos(t) * rr, y: y1 - rr + Math.sin(t) * rr, nx: Math.cos(t), ny: Math.sin(t) }); }
-  P.push({ x: -h, y: y0, nx: -1, ny: 0 });
-  const zf = (x: number, y: number) => 0.17 + (y - y0) * 0.2 - 0.05 * (x / h) * (x / h);
-  const th = (y: number) => 0.15 - (y - y0) * 0.1;
+  const h = (sw - 0.05) / 2, rr = 0.125, y0 = SEAT_Y0, y1 = SEAT_Y1, back = mul(fabric, 0.95);
+  // half outline from the bottom right corner to the top centre; the left half mirrors it
+  const H: { x: number; y: number; nx: number; ny: number; crease?: boolean }[] =
+    [0.4, 0.6, 0.8, 0.822, 0.844].map((y) => ({ x: h, y, nx: 1, ny: 0, crease: y === 0.822 }));
+  for (let a = 0; a <= 7; a++) { const t = (a / 7) * (Math.PI / 2); H.push({ x: h - rr + Math.cos(t) * rr, y: y1 - rr + Math.sin(t) * rr, nx: Math.cos(t), ny: Math.sin(t) }); }
+  const P = [...H, { x: 0, y: y1 + 0.012, nx: 0, ny: 1 }, ...[...H].reverse().map((p) => ({ ...p, x: -p.x, nx: -p.nx }))];
+  const n = P.length, half = H.length;
+  // the padding: rings from the back face, over the rounded rim, to the front face [inset, depth 0..1, angle]
+  const R: [number, number, number][] = [[0.1, 1, 80], [0.045, 0.93, 58], [0.012, 0.76, 28], [0, 0.5, 0], [0.02, 0.17, -40], [0.09, 0, -80]];
   const ao = (y: number) => 0.55 + 0.45 * (y - y0) / (y1 - y0);
-  const back = mul(fabric, 0.95);
-  // back face (seen from the rows behind) and front face, fanned from the centre
-  const cy = (y0 + y1) / 2;
-  const cB = m.vert(0, cy, zf(0, cy) + th(cy), 0, -0.15, 1, back, undefined, ao(cy));
-  const cF = m.vert(0, cy, zf(0, cy), 0, 0.2, -1, fabric, undefined, ao(cy));
-  const bi: number[] = [], fi: number[] = [], front: number[] = [];
-  for (const p of P) {
-    const a = (0.1 * p.x) / (h * h);
-    bi.push(m.vert(p.x, p.y, zf(p.x, p.y) + th(p.y), a, -0.15, 1, back, undefined, ao(p.y)));
-    fi.push(m.vert(p.x, p.y, zf(p.x, p.y), -a, 0.2, -1, fabric, undefined, ao(p.y)));
-  }
-  for (let j = 0; j < P.length; j++) {
-    const k = (j + 1) % P.length;
-    if (P[j].x === P[k].x && P[j].y === P[k].y) continue;
-    m.idx.push(cB, bi[j], bi[k]);
-    front.push(m.idx.length); m.idx.push(cF, fi[k], fi[j]);
-  }
-  // rim band with smooth outward normals
-  for (let j = 0; j < P.length; j++) {
-    const k = (j + 1) % P.length;
-    const a = P[j], b = P[k];
-    if (a.x === b.x && a.y === b.y) continue;
-    const flat = j < 2 || j === P.length - 1;
-    const ex = b.y - a.y, ey = -(b.x - a.x), el = Math.hypot(ex, ey) || 1;
-    const na = flat ? [ex / el, ey / el] : [a.nx, a.ny], nb = flat ? [ex / el, ey / el] : [b.nx, b.ny];
-    const f0 = m.vert(a.x, a.y, zf(a.x, a.y), na[0], na[1], 0, fabric, undefined, ao(a.y));
-    const f1 = m.vert(b.x, b.y, zf(b.x, b.y), nb[0], nb[1], 0, fabric, undefined, ao(b.y));
-    const b1 = m.vert(b.x, b.y, zf(b.x, b.y) + th(b.y), nb[0], nb[1], 0, back, undefined, ao(b.y));
-    const b0 = m.vert(a.x, a.y, zf(a.x, a.y) + th(a.y), na[0], na[1], 0, back, undefined, ao(a.y));
-    m.idx.push(f0, f1, b1, f0, b1, b0);
-  }
+  const ring = R.map(([ins, d, deg]) => P.map((p) => {
+    const c = Math.cos(deg * Math.PI / 180), q = Math.sin(deg * Math.PI / 180);
+    const x = p.x - p.nx * ins, y = p.y - p.ny * ins;
+    return m.vert(x, y, seatFront(y) + SEAT_T * d, p.nx * c, p.ny * c - 0.15 * q, q, deg > 0 ? back : fabric, undefined, ao(y) * (p.crease && deg > 50 ? 0.55 : 1));
+  }));
+  const mid = [0, R.length - 1].map((k) => H.map((p) => {
+    const y = p.y - p.ny * R[k][0];
+    return m.vert(0, y, seatFront(y) + (k ? -0.012 : SEAT_T + 0.014), 0, k ? 0.2 : -0.15, k ? -1 : 1, k ? fabric : back, undefined, ao(y) * (p.crease ? 0.55 : 1));
+  }));
+  const faces = (out: number[], rings: number[], pts: number[], sides: number[]) => {
+    for (let a = 0; a + 1 < rings.length; a++) for (let j = 0; j + 1 < pts.length; j++) {
+      const A = ring[rings[a]], B = ring[rings[a + 1]], p = pts[j], q = pts[j + 1];
+      out.push(A[p], B[p], B[q], A[p], B[q], A[q]);
+    }
+    const hp = pts.filter((p) => p < half);
+    for (const f of sides) for (let j = 0; j + 1 < hp.length; j++) {
+      const p = hp[j], q = hp[j + 1], S = ring[f ? R.length - 1 : 0], C = mid[f], l = n - 1 - p, k = n - 1 - q;
+      if (f) out.push(C[p], C[q], S[q], C[p], S[q], S[p], S[l], S[k], C[q], S[l], C[q], C[p]);
+      else out.push(C[p], S[p], S[q], C[p], S[q], C[q], S[l], C[p], C[q], S[l], C[q], S[k]);
+    }
+    for (const f of sides) { const S = ring[f ? R.length - 1 : 0], c = mid[f][half - 1]; if (f) out.push(c, S[half], S[half - 1], c, S[half + 1], S[half]); else out.push(c, S[half - 1], S[half], c, S[half], S[half + 1]); }
+  };
+  faces(m.idx, R.map((_r, k) => k), P.map((_p, k) => k), [0, 1]);
+  const body = m.idx.length;
   // seat cushion and a darker seat pan
   m.box(-h + 0.005, 0.3, -0.31, h - 0.005, 0.45, 0.2, fabric, { skip: '-y+z', ao: (_x, y, z) => (y > 0.44 ? 0.75 : 0.45) * (z < -0.2 ? 0.9 : 1) });
   const pan = m.idx.length;
   m.box(-h + 0.02, 0.2, -0.26, h - 0.02, 0.3, 0.16, [0.015, 0.014, 0.016], { skip: '+y+z', ao: 0.35 });
-  const g = m.litGeometry(), hidden = new Set(front);
-  g.userData.coarse = m.idx.filter((_v, i) => i < pan && !hidden.has(i - (i % 3))); // without the parts you never see from behind
+  const g = m.litGeometry(), lo: number[] = [];
+  const few = [0, 3, 5, 8, 12]; // moving: fewer points round the edge, and nothing you never see from behind
+  faces(lo, [0, 2], [...few, half, ...few.map((k) => n - 1 - k).reverse()], [0]);
+  g.userData.coarse = [...lo, ...m.idx.slice(body, pan)];
   return g;
 }
 /** A seat as seen from several rows behind: the back in two bands (it is lit at the top) and its top edge. */
 function farSeatGeometry(sw: number, fabric: V3): THREE.BufferGeometry {
   const m = new MB(), h = (sw - 0.075) / 2, back = mul(fabric, 0.95);
   const row = (x: number, y: number, z: number, ny: number, nz: number, ao: number) => [m.vert(-x, y, z, 0, ny, nz, back, undefined, ao), m.vert(x, y, z, 0, ny, nz, back, undefined, ao)];
-  const r0 = row(h, 0.4, 0.32, -0.15, 0.99, 0.55), r1 = row(h, 0.88, 0.37, -0.15, 0.99, 0.9), r2 = row(h - 0.05, 1.02, 0.38, -0.15, 0.99, 1);
-  const t0 = row(h - 0.05, 1.02, 0.38, 1, 0, 1), t1 = row(h - 0.05, 1.02, 0.29, 1, 0, 1);
+  const r0 = row(h, 0.4, 0.325, -0.15, 0.99, 0.55), r1 = row(h, 0.86, 0.41, -0.15, 0.99, 0.9), r2 = row(h - 0.05, 1.0, 0.43, 0.5, 0.85, 1);
+  const t0 = row(h - 0.05, 1.0, 0.43, 1, 0, 1), t1 = row(h - 0.05, 1.05, 0.3, 1, 0, 1);
   for (const [a, b] of [[r0, r1], [r1, r2], [t0, t1]]) m.idx.push(a[0], a[1], b[1], a[0], b[1], b[0]);
   return m.litGeometry();
 }
 function armGeometry(): THREE.BufferGeometry {
   const m = new MB();
-  const dark: V3 = [0.03, 0.028, 0.03], pad: V3 = [0.085, 0.078, 0.08], rim: V3 = [0.14, 0.135, 0.14];
+  const dark: V3 = [0.03, 0.028, 0.03], pad: V3 = [0.085, 0.078, 0.08], rim: V3 = [0.06, 0.056, 0.06];
   m.box(-0.028, 0, -0.24, 0.028, 0.62, 0.3, dark, { skip: '-y', ao: (_x, y) => 0.3 + 0.6 * (y / 0.62) });
   m.box(-0.042, 0.62, -0.3, 0.042, 0.665, 0.34, pad, { skip: '-y', ao: 0.95 });
   const solid = m.idx.length;
   // cupholder ring at the front of the armrest
-  const cz = -0.215, r0 = 0.047, r1 = 0.036, ya = 0.6, yb = 0.705, N = 6;
+  const cz = -0.215, r0 = 0.044, r1 = 0.036, ya = 0.6, yb = 0.69, N = 14;
   for (let i = 0; i < N; i++) {
     const t0 = (i / N) * Math.PI * 2, t1 = ((i + 1) / N) * Math.PI * 2;
     const c0 = Math.cos(t0), s0 = Math.sin(t0), c1 = Math.cos(t1), s1 = Math.sin(t1);
@@ -1003,7 +947,7 @@ function armGeometry(): THREE.BufferGeometry {
 }
 function plateGeometry(): THREE.BufferGeometry {
   const m = new MB();
-  const y = 0.93, z = 0.17 + (y - 0.4) * 0.2 + 0.15 - (y - 0.4) * 0.1 + 0.002, w = 0.034, hh = 0.022;
+  const y = 0.74, z = seatFront(y) + SEAT_T + 0.02, w = 0.046, hh = 0.03;
   m.quad([-w, y - hh, z - hh * 0.15], [w, y - hh, z - hh * 0.15], [w, y + hh, z + hh * 0.15], [-w, y + hh, z + hh * 0.15], [1, 1, 1], { ao: 1 });
   return m.litGeometry();
 }

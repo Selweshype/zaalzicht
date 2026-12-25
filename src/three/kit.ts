@@ -187,8 +187,8 @@ export function getAtlas(): THREE.CanvasTexture {
   }
   for (let n = 1; n <= 64; n++) {
     const i = n - 1, x = (i % 16) * 64, y = 448 + Math.floor(i / 16) * 64;
-    g.fillStyle = '#3a2a2c'; g.fillRect(x, y + 10, 64, 44);
-    g.fillStyle = '#a89a94'; g.font = '700 34px "Inter Tight", Arial, sans-serif'; g.fillText(String(n), x + 32, y + 33);
+    g.fillStyle = '#2a1d22'; g.fillRect(x, y + 10, 64, 44); g.strokeStyle = '#8d7f86'; g.lineWidth = 3; g.strokeRect(x + 5, y + 15, 54, 34);
+    g.fillStyle = '#efe6e4'; g.font = '700 30px "Inter Tight", Arial, sans-serif'; g.fillText(String(n), x + 32, y + 33);
   }
   atlas = new THREE.CanvasTexture(c);
   atlas.colorSpace = THREE.NoColorSpace;
@@ -290,6 +290,7 @@ export function instancedMaterial(kind: 'seat' | 'people' | 'plate'): THREE.Shad
       varying vec3 vC;
       ${GLSL_DISPLAY}
       void main(){
+        if ((modelMatrix * instanceMatrix[3]).z < uFarZ) { gl_Position = vec4(0.0, 0.0, -2.0, 1.0); vC = vec3(0.0); return; }
         vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0);
         vec3 n = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);
         vec3 v = normalize(cameraPosition - wp.xyz);
@@ -309,18 +310,23 @@ export function instancedMaterial(kind: 'seat' | 'people' | 'plate'): THREE.Shad
         // nearest rows: darker and less saturated so the eye goes to the screen first
         vec3 io = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
         float near = 1.0 - smoothstep(2.0, 6.0, length(io.xz - cameraPosition.xz));
-        c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), 0.2 * near) * (1.0 - 0.3 * near);
+        c = mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), 0.08 * near) * (1.0 - 0.12 * near);
         // plush backs: lit at the top, falling to near-black toward the floor
-        c *= mix(0.03, 1.0, pow(smoothstep(0.4, 1.06, position.y), 1.6));
+        c *= mix(0.06, 1.0, pow(smoothstep(0.4, 1.06, position.y), 1.6));
+        // lower down the backs sink into cool shadow under the lit top
+        c = mix(vec3(0.0042, 0.0026, 0.0075), c, smoothstep(0.42, 0.92, position.y));
         // every seat top catches the screen: a soft sheen in the screen colour along the upper edge
-        c += (smoothstep(0.45, 0.95, n.y) * 0.22 + rr * rr * rr * 0.2) * (iKey + iTop * 0.6) * aAo; // seat tops and shoulders catch the screen
+        c += (smoothstep(0.2, 0.95, n.y) * 0.3 + rr * rr * rr * 0.2) * (iKey + iTop * 0.6) * aAo; // seat tops and shoulders catch the screen
+        c /= 1.0 + 2.4 * max(max(c.r, max(c.g, c.b)) - 0.12, 0.0); // small halls with a bright film: seats never outshine the screen
+        #endif
+        #if PLATE
+        c += vec3(0.16, 0.145, 0.15); // the numbers are lightly backlit, so you can read them in the dark
         #endif
         vC = toDisplay(c);
         #if PLATE
         vUv = iUv + uv * vec2(0.0625);
         #endif
         gl_Position = projectionMatrix * viewMatrix * wp;
-        if ((modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).z < uFarZ) gl_Position = vec4(0.0, 0.0, -2.0, 1.0);
         #if PEOPLE
         // Leave out the people in the two rows straight ahead, so the closest heads don't dominate the view.
         vec3 o = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;

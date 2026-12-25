@@ -212,7 +212,7 @@ export function createHallView(container: HTMLElement, init: HallViewOptions): F
     }
     const pr = fullPR(), w = Math.floor(cssW * pr), h = Math.floor(cssH * pr);
     if (slice < 0) {
-      if (!rt) rt = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+      if (!rt) rt = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, samples: 4 });
       else if (rt.width !== w || rt.height !== h) rt.setSize(w, h);
       slice = 0;
     }
