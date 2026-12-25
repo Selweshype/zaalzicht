@@ -188,3 +188,10 @@
   .sp-foot{position:sticky;bottom:0;z-index:8;margin:0 -15px -13px;padding:10px 15px 13px;background:var(--bg-2);border-radius:0 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px);box-shadow:0 -8px 8px -4px var(--bg-2)}
 }
 @media (max-width:560px){.sp-story{white-space:normal;overflow:visible}}
+.sp .sp-demo-link{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;height:40px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-weight:800;text-decoration:none}
+.sp .sp-demo-link[hidden]{display:none}
+.sp .sp-demo-link svg{width:16px;height:16px}
+/* real cinema and hall names can be long: the hall name gives way, the time never does */
+.sp-show.is-real{gap:0 7px}
+.sp-show.is-real>span:not(.sp-fmt):not(.sp-sep):not(.sp-grow):not(.sp-when){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-show.is-real .sp-when{flex:none;padding-left:8px}

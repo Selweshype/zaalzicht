@@ -1,11 +1,14 @@
 // DEMO data. Every film, cinema, hall, time, price and occupancy below is invented for this demo.
+// The test version can swap in a real week of showtimes (realWeek); its halls and seats are still these examples.
 // Neighbourhoods are real Amsterdam areas; cinema names and addresses are fictional.
 // Owned by the lead. Builders read it; they do not change it.
-import type { Cinema, Format, Hall, RowSpec, Showing } from './types';
+import type { Cinema, Format, Hall, RealWeek, RowSpec, Showing } from './types';
 import { seatsOf } from '../hall/layout';
-import { DEMO_TODAY, REAL_FILMS, films } from './films';
+import { DEMO_TODAY, REAL_FILMS, WEEK_OVER, films, realWeek } from './films';
 
-export { DEMO_TODAY, REAL_FILMS, films };
+export { DEMO_TODAY, REAL_FILMS, WEEK_OVER, films };
+/** Cinemas and times are real; prices, free seats and halls are not known. */
+export const REAL_TIMES = realWeek !== null;
 
 // --- Halls -------------------------------------------------------------------
 function rows(count: number, seats: (i: number) => number, opts: (i: number) => Partial<RowSpec> = () => ({})): RowSpec[] {
@@ -15,7 +18,7 @@ function rows(count: number, seats: (i: number) => number, opts: (i: number) => 
 
 const H = (h: Hall) => h;
 
-export const cinemas: Cinema[] = [
+const demoCinemas: Cinema[] = [
   {
     id: 'lumen-zuidas', name: 'Lumen Zuidas', area: 'Zuidas', address: 'Lichtbaan 4', distanceKm: 6.1, travel: '14 min metro', amenities: ['Bar', 'Parkeergarage', 'Rolstoeltoegankelijk'],
     halls: [
@@ -53,6 +56,43 @@ export const cinemas: Cinema[] = [
     ],
   },
 ];
+
+// --- Real week (test version) ----------------------------------------------
+const hallTag = (name: string) => (/\bIMAX\b/i.test(name) ? 'IMAX' : /\b4DX\b/i.test(name) ? '4DX' : /\bDOLBY\b/i.test(name) ? 'Dolby' : /^EPIC$/i.test(name) ? 'EPIC' : '');
+const realHallId = (i: number) => `zaal-${i}`;
+/** Real cinemas with their real hall names. The seats, sizes and colours of a hall are borrowed from an example hall. */
+function realCinemas(w: RealWeek): Cinema[] {
+  const example = new Map(demoCinemas.flatMap((c) => c.halls).map((h) => [h.id, h]));
+  const special: Record<string, string> = { IMAX: 'lumen-1', EPIC: 'lumen-1', '4DX': 'kade-1', Dolby: 'oost-1' };
+  const chainHalls = ['lumen-2', 'westerdok-1', 'westerdok-2', 'oost-2', 'lumen-3'];
+  const smallHalls = ['jordaan-groot', 'jordaan-klein', 'oost-2', 'lumen-3', 'kade-2'];
+  return w.cinemas.map((c, ci) => {
+    const halls: Hall[] = [];
+    w.halls.forEach(([cinema, name], i) => {
+      if (cinema !== ci) return;
+      const pool = c.chain ? chainHalls : smallHalls;
+      const from = example.get(special[hallTag(name)] ?? pool[hash(`${c.id}|${name}`) % pool.length])!;
+      halls.push({ ...from, id: realHallId(i), name: name || 'Zaal niet bekend' });
+    });
+    return { id: c.id, name: c.name, area: c.address, address: c.address, distanceKm: c.km, travel: `${c.km.toLocaleString('nl-NL')} km van CS`, amenities: c.chain ? [] : ['Filmtheater'], halls };
+  });
+}
+function realShowings(w: RealWeek): Showing[] {
+  const FORMAT: Record<string, Format> = { IMAX: 'IMAX', '4DX': '4DX', Dolby: 'Dolby Atmos' };
+  return w.shows.map(([f, h, date, time, language, spoken, soldOut, link]) => {
+    const tag = hallTag(w.halls[h][1]), id = `${films[f].id}--${h}--${date.slice(5).replace('-', '')}-${time.replace(':', '')}`;
+    return {
+      id, filmId: films[f].id, cinemaId: w.cinemas[w.halls[h][0]].id, hallId: realHallId(h), date, time,
+      format: FORMAT[tag] ?? '2D', price: 0, language, occupancy: 0.2 + (hash(id) % 40) / 100, // example audience
+      hallTag: tag, spoken, soldOut: !!soldOut, ticketUrl: link,
+    };
+  });
+}
+export const cinemas: Cinema[] = realWeek ? realCinemas(realWeek) : demoCinemas;
+/** What the UI may say about the picture format: for real showings only what the cinema puts in the hall's name. */
+export const formatLabel = (s: Showing): string => (REAL_TIMES ? s.hallTag ?? '' : s.format);
+/** 'vandaag om 15:07' style stamp of the real showtimes. */
+export const timesUpdated = (): string => (realWeek ? `${Number(realWeek.updated.slice(8, 10))} ${monthShort(realWeek.updated)}, ${realWeek.updated.slice(11, 16)} uur` : '');
 
 // --- Helpers ---------------------------------------------------------------
 export const filmById = (id: string) => films.find((f) => f.id === id);
@@ -140,7 +180,7 @@ function buildShowings(): Showing[] {
   return out.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 }
 
-export const showings: Showing[] = buildShowings();
+export const showings: Showing[] = realWeek ? realShowings(realWeek) : buildShowings();
 export const showingById = (id: string) => showings.find((s) => s.id === id);
 
 const occCache = new Map<string, Set<string>>();
@@ -186,12 +226,22 @@ export function seatsFree(s: Showing): number {
   return seatsOf(found.hall).length - getOccupied(s).size;
 }
 
+export interface Experience { id: string; label: string; hint: string; match: (s: Showing) => boolean; where?: string }
+/** With real showtimes only what the source tells us: special halls by their name, and the kind of cinema. */
+const REAL_EXPERIENCES: Experience[] = [
+  { id: 'groot', label: 'IMAX', hint: 'Zalen met IMAX in de naam', match: (s) => s.hallTag === 'IMAX', where: 'in IMAX' },
+  { id: 'luxe', label: 'EPIC', hint: 'De EPIC-zaal van Vue', match: (s) => s.hallTag === 'EPIC', where: 'in EPIC' },
+  { id: 'atmos', label: 'Dolby', hint: 'Zalen met Dolby in de naam', match: (s) => s.hallTag === 'Dolby', where: 'in Dolby' },
+  { id: '4dx', label: '4DX', hint: 'Zalen met 4DX in de naam', match: (s) => s.hallTag === '4DX', where: 'in 4DX' },
+  { id: 'knus', label: 'Filmtheater', hint: 'Alle bioscopen behalve Pathé en Vue', match: (s) => !!cinemaById(s.cinemaId)?.amenities.includes('Filmtheater'), where: 'in een filmtheater' },
+];
 /** 'Zaalbeleving' categories used by the filter. */
-export const EXPERIENCES = [
+const DEMO_EXPERIENCES: Experience[] = [
   { id: 'knus', label: 'Knus', hint: 'Kleine filmhuizen en intieme zalen', match: (s: Showing) => (hallById(s.hallId)?.hall.rows.length ?? 99) <= 9 },
   { id: 'groot', label: 'Groot doek', hint: 'IMAX en doeken vanaf 14 meter breed', match: (s: Showing) => s.format === 'IMAX' || (hallById(s.hallId)?.hall.screen.width ?? 0) >= 14 },
   { id: 'atmos', label: 'Dolby Atmos', hint: 'Geluid van alle kanten, ook van boven', match: (s: Showing) => s.format === 'Dolby Atmos' },
   { id: '4dx', label: '4DX', hint: 'Bewegende stoelen, wind en water', match: (s: Showing) => s.format === '4DX' },
   { id: '3d', label: '3D', hint: 'Met 3D-bril, diepte in beeld', match: (s: Showing) => s.format === '3D' },
   { id: 'luxe', label: 'Luxe stoelen', hint: 'Premium- of loveseats in de zaal', match: (s: Showing) => !!hallById(s.hallId)?.hall.rows.some((r) => r.kind === 'premium' || r.kind === 'love') },
-] as const;
+];
+export const EXPERIENCES: Experience[] = REAL_TIMES ? REAL_EXPERIENCES : DEMO_EXPERIENCES;

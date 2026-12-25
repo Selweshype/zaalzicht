@@ -1,7 +1,7 @@
 // App entry and shell. Owned by the lead.
 import './styles/tokens.css';
 import './styles/app.css';
-import { REAL_FILMS, filmById } from './data/demo';
+import { REAL_FILMS, REAL_TIMES, WEEK_OVER, filmById, showings, timesUpdated } from './data/demo';
 import { set, state, subscribe } from './state';
 import { mountHeader } from './views/header';
 import { mountFilmPage, orderedShowings } from './views/filmPage';
@@ -13,8 +13,9 @@ import { preloadScreenArt } from './three/screenArt';
 const app = document.getElementById('app')!;
 app.innerHTML = `
   <header class="top" id="top"></header>
+  ${WEEK_OVER ? '<p class="week-over" role="status"><b>Let op:</b> deze week is voorbij. De tijden hieronder zijn oud.</p>' : ''}
   <main class="page"><section id="left"></section><aside id="right"></aside></main>
-  ${REAL_FILMS ? '<footer class="credit"><b>TEST</b> Films en posters komen van TMDB. Bioscopen, tijden, prijzen en stoelen zijn voorbeelden.<br><span lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</span></footer>' : ''}
+  ${REAL_FILMS ? `<footer class="credit"><b>TEST</b> Films en posters komen van TMDB. ${REAL_TIMES ? `Bioscopen en tijden komen van Showtimes API, bijgewerkt ${timesUpdated()}. Tijden kunnen veranderen: kijk altijd bij de bioscoop zelf. Zalen, stoelen en het 3D-zicht zijn voorbeelden.` : 'Bioscopen, tijden, prijzen en stoelen zijn voorbeelden.'}<br><span lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</span></footer>` : ''}
   <div id="overlays"></div>`;
 if (REAL_FILMS) document.title = 'movie time · TEST met echte films';
 const $ = (id: string) => document.getElementById(id)!;
@@ -38,6 +39,23 @@ subscribe((s, p) => {
   const want = s.overlay === 'films' ? '#films' : `#film-${s.filmId}`;
   if ((s.overlay !== p.overlay || s.filmId !== p.filmId) && location.hash !== want) history.replaceState(null, '', want);
 });
+
+// With real showtimes a film may not play on the chosen day: show its next day, and go back to the chosen day
+// for the next film that does play then.
+let chosenDay = state.date, moving = false;
+function moveToPlayingDay() {
+  const days = showings.filter((x) => x.filmId === state.filmId).map((x) => x.date);
+  const day = days.includes(chosenDay) ? chosenDay : days.find((d) => d > chosenDay) ?? days[0];
+  if (!day || day === state.date) return;
+  moving = true;
+  set({ date: day });
+  moving = false;
+}
+subscribe((s, p) => {
+  if (s.date !== p.date && !moving) chosenDay = s.date;
+  if (s.filmId !== p.filmId) moveToPlayingDay();
+});
+moveToPlayingDay();
 
 // The right panel is never empty: keep a showing selected that matches the filters.
 function ensureShowing() {

@@ -1,6 +1,6 @@
 // Film hero + showings list. Owned by the Voorstellingen builder.
 import './filmPage.css';
-import { REAL_FILMS, endTime, filmById, getOccupied, hallById, seatsFree } from '../data/demo';
+import { REAL_FILMS, REAL_TIMES, endTime, filmById, formatLabel, getOccupied, hallById, seatsFree, timesUpdated } from '../data/demo';
 import type { Cinema, Film, Hall, SeatInfo, Showing } from '../data/types';
 import { bestSeat, seatVerdict, seatsOf } from '../hall/layout';
 import { posterURL } from '../posters/posters';
@@ -85,19 +85,21 @@ function facts(s: Showing): Facts {
   const near = 1 - clamp(cinema.distanceKm / 8);
   const FMT: Record<string, number> = { IMAX: 1, 'Dolby Atmos': 0.75, '4DX': 0.6, '3D': 0.35, '2D': 0 };
   const experience = 0.55 * clamp(hall.screen.width / 20) + 0.45 * (FMT[s.format] ?? 0);
-  const recommend = (free === 0 ? -1 : 0) + 0.38 * (view / 100) + 0.24 * avail + 0.18 * experience + 0.12 * timeFit + 0.08 * near;
+  const recommend = REAL_TIMES ? (s.soldOut ? -1 : 0) + 0.6 * timeFit + 0.4 * near : (free === 0 ? -1 : 0) + 0.38 * (view / 100) + 0.24 * avail + 0.18 * experience + 0.12 * timeFit + 0.08 * near;
   const f = { cinema, hall, total, free, view, best, recommend };
   factsCache.set(s.id, f);
   return f;
 }
 
-export const SORTS: { key: SortKey; label: string; hint: string }[] = [
-  { key: 'aanbevolen', label: 'Aanbevolen', hint: 'Mix van zicht, vrije stoelen en tijd' },
+const ALL_SORTS: { key: SortKey; label: string; hint: string }[] = [
+  { key: 'aanbevolen', label: 'Aanbevolen', hint: REAL_TIMES ? 'Mix van tijd en afstand' : 'Mix van zicht, vrije stoelen en tijd' },
   { key: 'tijd', label: 'Tijd', hint: 'Vroegste voorstelling eerst' },
   { key: 'prijs', label: 'Prijs', hint: 'Goedkoopste eerst' },
   { key: 'afstand', label: 'Afstand', hint: 'Dichtst bij Amsterdam Centraal' },
   { key: 'zicht', label: 'Beste zicht', hint: 'Beste vrije stoel eerst' },
 ];
+/** Prices and halls are not known with real showtimes, so those two sorts are left out. */
+export const SORTS = REAL_TIMES ? ALL_SORTS.filter((s) => s.key !== 'prijs' && s.key !== 'zicht') : ALL_SORTS;
 
 function sorted(list: Showing[], key: SortKey): Showing[] {
   const byTime = (a: Showing, b: Showing) => minutesOf(a.time) - minutesOf(b.time) || a.id.localeCompare(b.id);
@@ -296,6 +298,7 @@ function seatsLevel(fx: Facts): { cls: string; text: string } {
 
 function cardHTML(s: Showing, film: Film, selected: boolean): string {
   const fx = facts(s);
+  if (REAL_TIMES) return realCardHTML(s, film, selected, fx);
   const lvl = seatsLevel(fx);
   const badges = [s.format, s.language === 'OV' ? 'OV' : 'NL'];
   const label = `${fx.cinema.name}, ${fx.hall.name}, ${s.format}, ${s.time} tot ongeveer ${endTime(s)}, ${lvl.text}, ${euro.format(s.price)}`;
@@ -312,6 +315,27 @@ function cardHTML(s: Showing, film: Film, selected: boolean): string {
         <span class="fp-time">${s.time}</span>
         <span class="fp-end">tot ± ${endTime(s)}</span>
         <span class="fp-price">${euro.format(s.price)}</span>
+      </span>
+    </button>
+  </li>`;
+}
+
+/** A real showing: no price, free seats or view score, because we do not know them. */
+function realCardHTML(s: Showing, film: Film, selected: boolean, fx: Facts): string {
+  const tag = formatLabel(s);
+  const label = `${fx.cinema.name}, ${fx.hall.name}, ${s.time} tot ongeveer ${endTime(s)}, ${s.spoken}${s.soldOut ? ', uitverkocht' : ''}`;
+  return `
+  <li>
+    <button type="button" class="fp-card${selected ? ' is-sel' : ''}" data-showing="${s.id}" aria-pressed="${selected}" aria-label="${esc(label)}">
+      <img class="fp-thumb" src="${hallThumb(fx.hall, film, s.format)}" alt="" width="96" height="64" decoding="async">
+      <span class="fp-info">
+        <span class="fp-cinema"><b>${esc(fx.cinema.name)}</b><span class="fp-travel" title="${esc(fx.cinema.address)}">${esc(fx.cinema.travel)}</span></span>
+        <span class="fp-hall">${esc(fx.hall.name)}${tag && !fx.hall.name.toUpperCase().includes(tag.toUpperCase()) ? `<span class="fp-badge is-fmt">${tag}</span>` : ''}<span class="fp-badge">${s.language}</span></span>
+        <span class="fp-seats${s.soldOut ? ' is-out' : ''}">${s.soldOut ? '<i class="fp-dot" aria-hidden="true"></i>Uitverkocht' : esc(s.spoken ?? '')}</span>
+      </span>
+      <span class="fp-when">
+        <span class="fp-time">${s.time}</span>
+        <span class="fp-end">tot ± ${endTime(s)}</span>
       </span>
     </button>
   </li>`;
@@ -344,7 +368,7 @@ export function mountFilmPage(el: HTMLElement) {
         <div class="fp-sort"></div>
       </div>
       <ul class="fp-list" role="list"></ul>
-      <p class="fp-note">${ICON.info}<span>${REAL_FILMS ? 'Test: de film is echt. Bioscopen, tijden, prijzen en vrije stoelen zijn voorbeelden.' : 'Demo: films, tijden, prijzen en vrije stoelen zijn verzonnen.'}</span></p>
+      <p class="fp-note">${ICON.info}<span>${REAL_TIMES ? `Test: film, bioscoop en tijd zijn echt (bijgewerkt ${timesUpdated()}). Hoe de zaal eruitziet is een voorbeeld.` : REAL_FILMS ? 'Test: de film is echt. Bioscopen, tijden, prijzen en vrije stoelen zijn voorbeelden.' : 'Demo: films, tijden, prijzen en vrije stoelen zijn verzonnen.'}</span></p>
     </section>`;
   mountFilters(el.querySelector<HTMLElement>('#filters')!);
 

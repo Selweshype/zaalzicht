@@ -16,3 +16,4 @@ button{cursor:pointer}
 /* Test version with real films: source credit */
 .credit{max-width:1520px;margin:0 auto;padding:0 28px 32px;color:var(--ink-3);font-size:12px;line-height:1.6}
 .credit b{color:var(--ink-2);letter-spacing:.06em}
+.week-over{max-width:1520px;margin:12px auto 0;padding:10px 28px;color:var(--accent-ink);background:var(--accent);border-radius:10px;font-size:14px}

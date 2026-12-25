@@ -2,7 +2,7 @@
 // Built once per showing; a seat switch only touches the seats that changed, the fact cells and the 3D camera.
 import './seatPanel.css';
 import type { HallView } from '../contracts';
-import { REAL_FILMS, cinemaById, dateLabel, endTime, getOccupied, hallById, showingById } from '../data/demo';
+import { REAL_FILMS, REAL_TIMES, cinemaById, dateLabel, endTime, formatLabel, getOccupied, hallById, showingById } from '../data/demo';
 import type { Hall, SeatInfo, Showing } from '../data/types';
 import { bestSeat, seatsOf, seatVerdict } from '../hall/layout';
 import { getHallView } from '../three/hallView';
@@ -29,6 +29,7 @@ const I = {
   x: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
 };
 
+const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const EUR = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' });
 const dec1 = (n: number) => n.toFixed(1).replace('.', ',');
 
@@ -76,7 +77,7 @@ export function mountSeatPanel(el: HTMLElement) {
     <div class="sp-show" aria-live="polite"></div>
     <div class="sp-stage">
       <div class="sp-canvas"></div>
-      <div class="sp-chip sp-tag">${I.cube}<span>3D-stoelzicht</span></div>
+      <div class="sp-chip sp-tag">${I.cube}<span>3D-stoelzicht${REAL_TIMES ? ' · voorbeeldzaal' : ''}</span></div>
       <button class="sp-fs" type="button" aria-label="3D-zicht op volledig scherm" title="Volledig scherm">${I.expand}</button>
       <div class="sp-chip sp-hint">${I.move}<span>Sleep om rond te kijken</span></div>
       <div class="sp-nogl" hidden>3D-zicht is niet beschikbaar in deze browser.</div>
@@ -115,14 +116,15 @@ export function mountSeatPanel(el: HTMLElement) {
       <button type="button" data-act="back">${I.down}<span>Rij naar achteren</span></button>
     </div>
     <div class="sp-foot">
-      <p class="sp-disc">${I.info}<span>Kijkhoeken en afstanden zijn schattingen. <b>${REAL_FILMS ? 'TEST' : 'DEMO'}</b>: ${REAL_FILMS ? 'de film is echt; bioscoop, tijd, prijs en stoelen zijn voorbeelden.' : 'stoelen, tijden en prijzen zijn verzonnen.'}</span></p>
+      <p class="sp-disc">${I.info}<span>Kijkhoeken en afstanden zijn schattingen. <b>${REAL_FILMS ? 'TEST' : 'DEMO'}</b>: ${REAL_TIMES ? 'film, bioscoop en tijd zijn echt; de zaal en stoelen zijn een voorbeeld.' : REAL_FILMS ? 'de film is echt; bioscoop, tijd, prijs en stoelen zijn voorbeelden.' : 'stoelen, tijden en prijzen zijn verzonnen.'}</span></p>
       <p class="sp-price"><b></b><span></span></p>
       <button type="button" class="sp-cta" aria-haspopup="dialog" aria-expanded="false">Naar tickets ${I.arrowR}</button>
       <div class="sp-demo" role="dialog" aria-modal="false" aria-labelledby="sp-demo-t" hidden>
-        <div class="sp-demo-h"><span class="sp-demo-badge">${REAL_FILMS ? 'TEST' : 'DEMO'}</span><b id="sp-demo-t">Geen echte tickets</b><button type="button" class="sp-demo-x" aria-label="Sluiten">${I.x}</button></div>
-        <p>Dit is een ${REAL_FILMS ? 'testversie' : 'demo'}. Er wordt niets verkocht of gereserveerd en je betaalt niets.</p>
+        <div class="sp-demo-h"><span class="sp-demo-badge">${REAL_FILMS ? 'TEST' : 'DEMO'}</span><b id="sp-demo-t">${REAL_TIMES ? 'Tickets koop je bij de bioscoop' : 'Geen echte tickets'}</b><button type="button" class="sp-demo-x" aria-label="Sluiten">${I.x}</button></div>
+        <p>${REAL_TIMES ? 'De zaal en je stoel hier zijn een voorbeeld en worden niet gereserveerd. Je echte stoel kies je op de site van de bioscoop.' : `Dit is een ${REAL_FILMS ? 'testversie' : 'demo'}. Er wordt niets verkocht of gereserveerd en je betaalt niets.`}</p>
         <p class="sp-demo-pick"></p>
-        <button type="button" class="sp-demo-ok">Begrepen</button>
+        ${REAL_TIMES ? `<a class="sp-demo-link" target="_blank" rel="noopener noreferrer">Open de ticketpagina ${I.arrowR}</a>` : ''}
+        <button type="button" class="sp-demo-ok">${REAL_TIMES ? 'Sluiten' : 'Begrepen'}</button>
       </div>
     </div>
   </div>`;
@@ -239,8 +241,9 @@ export function mountSeatPanel(el: HTMLElement) {
 
     // Header
     const cin = cinemaById(s.cinemaId);
-    showEl.innerHTML = `<span class="sp-fmt">${s.format}</span><b>${cin?.name ?? ''}</b><span class="sp-sep">·</span><span>${hall.name}</span><span class="sp-grow"></span><span class="sp-when">${dateLabel(s.date, 'short')} · <b>${s.time}</b>–${endTime(s)}</span>`;
-    freeEl.textContent = `${ctx.free} vrij`;
+    showEl.classList.toggle('is-real', REAL_TIMES);
+    showEl.innerHTML = `${formatLabel(s) ? `<span class="sp-fmt">${formatLabel(s)}</span>` : ''}<b>${esc(cin?.name ?? '')}</b><span class="sp-sep">·</span><span>${esc(hall.name)}</span><span class="sp-grow"></span><span class="sp-when">${dateLabel(s.date, 'short')} · <b>${s.time}</b>–${endTime(s)}</span>`;
+    freeEl.textContent = REAL_TIMES ? 'voorbeeldzaal' : `${ctx.free} vrij`;
 
     // Map
     const minX = Math.min(...seats.map((x) => x.x)), maxX = Math.max(...seats.map((x) => x.x));
@@ -377,6 +380,15 @@ export function mountSeatPanel(el: HTMLElement) {
     const stoel = nums.length > 1 ? `stoelen ${nums[0]}–${nums[nums.length - 1]}` : `stoel ${nums[0]}`;
     const total = EUR.format(ctx.showing.price * seats.length);
     titleEl.textContent = nums.length > 1 ? `Rij ${row} · Stoelen ${nums[0]}–${nums[nums.length - 1]}` : `Rij ${row} · Stoel ${nums[0]}`;
+    if (REAL_TIMES) {
+      const show = ctx.showing, link = q<HTMLAnchorElement>('.sp-demo-link');
+      priceB.textContent = `${seats.length} ${seats.length === 1 ? 'stoel' : 'stoelen'}`;
+      priceS.textContent = show.soldOut ? 'uitverkocht' : 'prijs: zie bioscoop';
+      demoPick.innerHTML = `<b>${esc(cinemaById(show.cinemaId)?.name ?? '')}, ${esc(ctx.hall.name)}</b> · ${dateLabel(show.date, 'short')} ${show.time}${show.spoken ? ` · ${esc(show.spoken)}` : ''}${show.soldOut ? ' · <b>uitverkocht</b>' : ''}`;
+      link.hidden = !show.ticketUrl;
+      if (show.ticketUrl) link.href = show.ticketUrl;
+      return;
+    }
     priceB.textContent = total;
     priceS.textContent = `${seats.length} ${seats.length === 1 ? 'stoel' : 'stoelen'} · demoprijs`;
     const cin = cinemaById(ctx.showing.cinemaId)?.name ?? '';

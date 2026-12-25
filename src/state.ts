@@ -51,6 +51,7 @@ export function set(patch: Partial<AppState>) {
   if (patch.filmId && patch.filmId !== prev.filmId && patch.showingId === undefined) {
     state.showingId = null;
     state.seatId = null;
+    state.view = 'page'; // the full view belongs to a seat, and that is gone now (browser back button)
   }
   for (const l of listeners) l(state, prev);
 }

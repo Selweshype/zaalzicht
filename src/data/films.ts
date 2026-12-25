@@ -1,9 +1,11 @@
 // DEMO films. Every film, name and score below is invented for this demo.
 // `npm run dev:echt` swaps this file for films.echt.ts (real films and posters, still with example showings).
-import type { Film } from './types';
+import type { Film, RealWeek } from './types';
 
 /** false: everything is invented. true: films and posters are real, showings are examples. */
 export const REAL_FILMS = false;
+export const realWeek: RealWeek | null = null;
+export const WEEK_OVER = false;
 export const DEMO_TODAY = '2026-12-15'; // dinsdag
 
 export const films: Film[] = [

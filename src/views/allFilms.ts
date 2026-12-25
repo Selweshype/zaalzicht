@@ -1,7 +1,7 @@
 // "Alle films" overlay. Owned by the Alle films builder.
 // Modal with live search, genre chips, a dense poster grid, bookmarks and keyboard support.
 import './allFilms.css';
-import { DEMO_TODAY, REAL_FILMS, dateLabel, films, showings } from '../data/demo';
+import { DEMO_TODAY, REAL_FILMS, REAL_TIMES, dateLabel, films, showings } from '../data/demo';
 import type { Film } from '../data/types';
 import { posterURL } from '../posters/posters';
 import { set, state, subscribe } from '../state';
@@ -201,7 +201,7 @@ export function mountAllFilms(root: HTMLElement) {
             <div class="af-titlerow">
               <div class="af-titles">
                 <h2 id="af-h" class="af-h">Alle films</h2>
-                <p class="af-subrow"><span class="af-demo" title="${REAL_FILMS ? 'Echte films en posters. Tijden en aantallen zijn voorbeelden' : 'Alle films, tijden en aantallen zijn verzonnen'}">${REAL_FILMS ? 'TEST' : 'DEMO'}</span><span class="af-sub"></span></p>
+                <p class="af-subrow"><span class="af-demo" title="${REAL_TIMES ? 'Echte films en tijden: de films met de meeste voorstellingen in Amsterdam' : REAL_FILMS ? 'Echte films en posters. Tijden en aantallen zijn voorbeelden' : 'Alle films, tijden en aantallen zijn verzonnen'}">${REAL_FILMS ? 'TEST' : 'DEMO'}</span><span class="af-sub"></span></p>
               </div>
               <kbd class="af-kbd" aria-hidden="true">Esc</kbd>
               <button type="button" class="af-close" data-close aria-label="Sluiten">${I.x}</button>

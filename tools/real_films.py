@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""Collect the films now playing in the Netherlands, with posters, from the official TMDB API.
+"""Collect films with posters from the official TMDB API, and the real week for Amsterdam when it is there.
+
+Step 1 is tools/real_times.py (showtimes). With its answers on disk this script takes the films with the most
+showings in Amsterdam and also writes src/data/echt/week.json. Without them it takes the films now playing in the
+Netherlands, and the app shows example times.
 
 Writes src/data/echt/films.json and src/data/echt/img/*.jpg. That folder is not in git: the pictures belong to others.
 Key: a TMDB "API Read Access Token", either added to requests by the environment's network secret for
 api.themoviedb.org, or in the variable TMDB_TOKEN when you run this on your own computer.
 TMDB is free for non-commercial use, with credit (the app shows it).
 """
-import io, json, os, re, sys, unicodedata, urllib.error, urllib.parse, urllib.request
+import datetime as dt, io, json, math, os, re, sys, unicodedata, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image
@@ -14,7 +18,9 @@ from PIL import Image
 API = os.environ.get('TMDB_API', 'https://api.themoviedb.org/3')
 IMG = os.environ.get('TMDB_IMG', 'https://image.tmdb.org/t/p')
 OUT = Path(__file__).resolve().parent.parent / 'src/data/echt'
-COUNT = 18
+COUNT = 18        # films without real showtimes
+COUNT_WEEK = 60   # films with real showtimes: about 94% of all showings in Amsterdam
+CS = (52.3791, 4.9003)  # Amsterdam Centraal
 AGES = {'AL', '6', '9', '12', '14', '16', '18'}
 
 
@@ -83,9 +89,70 @@ def film(row):
     }
 
 
+LANG = {'eng': 'Engels', 'nld': 'Nederlands', 'fra': 'Frans', 'deu': 'Duits', 'rus': 'Russisch', 'swe': 'Zweeds', 'nor': 'Noors', 'dan': 'Deens',
+        'hin': 'Hindi', 'tur': 'Turks', 'spa': 'Spaans', 'ita': 'Italiaans', 'ron': 'Roemeens', 'jpn': 'Japans', 'kor': 'Koreaans', 'zho': 'Chinees',
+        'por': 'Portugees', 'pol': 'Pools', 'ara': 'Arabisch', 'fas': 'Perzisch', 'tam': 'Tamil', 'tel': 'Telugu', 'mal': 'Malayalam', 'ukr': 'Oekraïens'}
+
+
+def raw(name):
+    return [r for f in sorted((OUT / 'raw').glob(f'{name}-*.json')) for r in json.loads(f.read_text())['data']]
+
+
+def week():
+    """The raw showtimes, or None: (cinemas by id, showtimes, tmdb id by film id, update time)."""
+    times = raw('times')
+    if not times:
+        return None
+    cinemas = {c['id']: c for c in raw('cinemas') if ', Amsterdam' in (c.get('address') or '')}
+    tmdb = {f['id']: f['tmdb_id'] for f in raw('films') if f.get('tmdb_id')}
+    meta = json.loads((OUT / 'raw/times-000.json').read_text())['meta']
+    return cinemas, [t for t in times if t['cinema_id'] in cinemas and tmdb.get(t['film_ids'][0])], tmdb, meta['data_as_of']['NL']
+
+
+def write_week(films, data):
+    cinemas, times, tmdb, updated = data
+    where = {int(f['id'].rsplit('-', 1)[1]): i for i, f in enumerate(films)}
+    names, halls, shows = [], [], []
+    for c in cinemas.values():
+        chain = 'Pathé' if c['chain'].startswith('pathe') else 'Vue' if c['chain'].startswith('vue') else ''
+        name = c['name'].replace('Koninklijk Theater ', '')
+        dx, dy = (c['longitude'] - CS[1]) * 111.32 * math.cos(math.radians(CS[0])), (c['latitude'] - CS[0]) * 110.57
+        names.append({'id': f"c{c['id']}", 'name': f'{chain} {name}'.strip(), 'chain': chain, 'address': c['address'].split(',')[0], 'km': round(math.hypot(dx, dy), 1)})
+    order = {c: i for i, c in enumerate(cinemas)}
+    for t in sorted(times, key=lambda t: (t['starts_at'], t['id'])):
+        film = where.get(tmdb[t['film_ids'][0]])
+        if film is None:
+            continue
+        hall = [order[t['cinema_id']], (t['auditorium'] or '').replace('SILO - ', '')]
+        if hall not in halls:
+            halls.append(hall)
+        spoken, subs = t['audio_languages'] or [], t['subtitle_languages'] or []
+        words = '/'.join(LANG.get(x, x) for x in spoken[:2])
+        if subs:
+            words += (', ' if words else '') + '/'.join('NL' if x == 'nld' else LANG.get(x, x) for x in subs) + ' ondertiteld'
+        elif words:
+            words += ' gesproken'
+        link = t['booking_link'] or ''
+        shows.append([film, halls.index(hall), t['starts_at'][:10], t['starts_at'][11:16], 'NL' if 'nld' in spoken else 'OV', words, 1 if t['sold_out'] else 0, link if link.startswith('https://') else ''])
+    local = dt.datetime.fromisoformat(updated.replace('Z', '+00:00')).astimezone(__import__('zoneinfo').ZoneInfo('Europe/Amsterdam'))
+    (OUT / 'week.json').write_text(json.dumps({'updated': local.strftime('%Y-%m-%dT%H:%M'), 'day': (OUT / 'raw/day.txt').read_text(), 'cinemas': names, 'halls': halls, 'shows': shows}, ensure_ascii=False, separators=(',', ':')), encoding='utf8')
+    print(f'{len(names)} bioscopen, {len(halls)} zalen, {len(shows)} van de {len(times)} voorstellingen')
+
+
 def main():
+    data = week()
+    if data and '--week' in sys.argv:  # only the times again, with the films that are already here
+        return write_week(json.loads((OUT / 'films.json').read_text()), data)
+    count = COUNT_WEEK if data else COUNT
     try:
-        rows = [r for page in (1, 2) for r in api('/movie/now_playing', language='nl-NL', region='NL', page=page)['results']]
+        if data:
+            most = {}
+            for t in data[1]:
+                k = data[2][t['film_ids'][0]]
+                most[k] = most.get(k, 0) + 1
+            rows = [{'id': k} for k, _ in sorted(most.items(), key=lambda x: -x[1])]
+        else:
+            rows = [r for page in (1, 2) for r in api('/movie/now_playing', language='nl-NL', region='NL', page=page)['results']]
     except urllib.error.HTTPError as e:
         sys.exit(f'TMDB zegt nee (HTTP {e.code}). ' + ('De sleutel ontbreekt of klopt niet.' if e.code in (401, 403) else ''))
     (OUT / 'img').mkdir(parents=True, exist_ok=True)
@@ -94,13 +161,16 @@ def main():
         if r['id'] not in seen and not r.get('adult'):
             seen.add(r['id']); unique.append(r)
     with ThreadPoolExecutor(4) as pool:
-        films = [f for f in pool.map(film, unique[:COUNT + 8]) if f][:COUNT]
+        films = [f for f in pool.map(film, unique[:count + 12]) if f][:count]
     keep = {n for f in films for n in (f['poster'], f['still'])}
     for p in (OUT / 'img').glob('*.jpg'):
         if p.name not in keep:
             p.unlink()
     (OUT / 'films.json').write_text(json.dumps(films, ensure_ascii=False, indent=1), encoding='utf8')
+    (OUT / 'week.json').unlink(missing_ok=True)
     print(f'{len(films)} films:', ', '.join(f['title'] for f in films))
+    if data:
+        write_week(films, data)
 
 
 if __name__ == '__main__':

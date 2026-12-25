@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "dev:echt": "vite --mode echt",
+    "times:echt": "python3 tools/real_times.py",
     "films:echt": "python3 tools/real_films.py",
     "build": "tsc && vite build",
     "build:echt": "tsc && vite build --mode echt --outDir dist-echt",

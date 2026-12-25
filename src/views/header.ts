@@ -2,7 +2,7 @@
 // Owned by the Voorstellingen builder.
 import './header.css';
 import { logoMark, logoSVG } from '../brand/logo';
-import { REAL_FILMS, films, showings } from '../data/demo';
+import { REAL_FILMS, REAL_TIMES, cinemas, films, showings, timesUpdated } from '../data/demo';
 import type { Film } from '../data/types';
 import { posterURL } from '../posters/posters';
 import { set, state, subscribe } from '../state';
@@ -55,7 +55,7 @@ export function mountHeader(el: HTMLElement) {
   <div class="hd">
     <div class="hd-main">
       <a class="hd-logo" href="#film-${films[0].id}" aria-label="movie time, naar de uitgelichte film"><span class="hd-logo-full">${logoSVG(28)}</span><span class="hd-logo-mark">${logoMark(28)}</span></a>
-      <span class="hd-demo" title="${REAL_FILMS ? 'Test: films en posters zijn echt. Bioscopen, tijden, prijzen en stoelen zijn voorbeelden' : 'Demo: films, tijden, prijzen en stoelen zijn verzonnen'}">${REAL_FILMS ? 'TEST' : 'DEMO'}</span>
+      <span class="hd-demo" title="${REAL_TIMES ? 'Test: films, bioscopen en tijden zijn echt. Zalen en stoelen zijn voorbeelden' : REAL_FILMS ? 'Test: films en posters zijn echt. Bioscopen, tijden, prijzen en stoelen zijn voorbeelden' : 'Demo: films, tijden, prijzen en stoelen zijn verzonnen'}">${REAL_FILMS ? 'TEST' : 'DEMO'}</span>
       <button type="button" class="hd-loc" aria-label="Locatie: Amsterdam">${ICON.pin}<span>Amsterdam</span></button>
       <div class="hd-search">
         <span class="hd-search-ic">${ICON.search}</span>
@@ -83,7 +83,7 @@ export function mountHeader(el: HTMLElement) {
     set({ filmId: films[0].id, overlay: null });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
-  el.querySelector('.hd-loc')!.addEventListener('click', () => toast(REAL_FILMS ? 'Voorbeeldtijden: de bioscopen en tijden zijn nog niet echt.' : 'In deze demo spelen alle voorstellingen in Amsterdam.'));
+  el.querySelector('.hd-loc')!.addEventListener('click', () => toast(REAL_TIMES ? `Echte tijden van ${cinemas.length} bioscopen in Amsterdam, bijgewerkt ${timesUpdated()}.` : REAL_FILMS ? 'Voorbeeldtijden: de bioscopen en tijden zijn nog niet echt.' : 'In deze demo spelen alle voorstellingen in Amsterdam.'));
 
   const openOverlay = () => {
     const query = input.value.trim();

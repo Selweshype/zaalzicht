@@ -1,7 +1,7 @@
 // Fullscreen 3D seat view. Owned by the 3D builder.
 // Re-uses the one shared WebGL renderer (the canvas moves here from the side panel and back).
 import './fullView.css';
-import { REAL_FILMS, cinemaById, dateLabel, filmById, getOccupied, hallById, showingById } from '../data/demo';
+import { REAL_FILMS, REAL_TIMES, cinemaById, dateLabel, filmById, formatLabel, getOccupied, hallById, showingById } from '../data/demo';
 import { seatById, seatsOf, seatVerdict } from '../hall/layout';
 import type { SeatInfo } from '../data/types';
 import { getHallView, hallControls, restorePreview } from '../three/hallView';
@@ -69,7 +69,7 @@ export function mountFullView(root: HTMLElement) {
             <button type="button" class="fv-btn" data-go="right">Stoel rechts <span aria-hidden="true">›</span></button>
           </div>
           <div class="fv-pill">
-            <span class="fv-demo" title="${REAL_FILMS ? 'Echte film. Zaal, tijd en stoelen zijn voorbeelden' : 'Alle gegevens zijn demogegevens'}">${REAL_FILMS ? 'TEST' : 'DEMO'}</span>
+            <span class="fv-demo" title="${REAL_TIMES ? 'Film, bioscoop en tijd zijn echt. De zaal is een voorbeeld' : REAL_FILMS ? 'Echte film. Zaal, tijd en stoelen zijn voorbeelden' : 'Alle gegevens zijn demogegevens'}">${REAL_FILMS ? 'TEST' : 'DEMO'}</span>
             <div class="fv-seat" aria-live="polite">
               <span class="fv-seatname"></span>
               <span class="fv-score"><b></b><small>kijkscore</small><em></em></span>
@@ -114,7 +114,7 @@ export function mountFullView(root: HTMLElement) {
     if (!el || !c) return;
     const q = (s: string) => el!.querySelector(s) as HTMLElement;
     q('.fv-title').textContent = c.film.title;
-    q('.fv-meta').innerHTML = `${esc(c.cinema.name)} · ${esc(c.hall.name)} · <b>${esc(c.s.format)}</b> · ${esc(dateLabel(c.s.date, 'short'))} ${esc(c.s.time)}`;
+    q('.fv-meta').innerHTML = `${esc(c.cinema.name)} · ${esc(c.hall.name)}${formatLabel(c.s) ? ` · <b>${esc(formatLabel(c.s))}</b>` : ''}${REAL_TIMES ? ' (voorbeeldzaal)' : ''} · ${esc(dateLabel(c.s.date, 'short'))} ${esc(c.s.time)}`;
     q('.fv-seatname').textContent = `Rij ${c.seat.row} · Stoel ${c.seat.number}`;
     q('.fv-score b').textContent = String(c.seat.score);
     q('.fv-score em').textContent = seatVerdict(c.seat);

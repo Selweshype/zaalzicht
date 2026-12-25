@@ -166,7 +166,7 @@ function expMenuHTML() {
     const n = base.filter(e.match as (s: Showing) => boolean).length;
     const on = draft.includes(e.id);
     const off = n === 0 && !on;
-    const hint = off ? zeroReason(e.match as (s: Showing) => boolean, 'exp', e.id === 'knus' ? 'in een knusse zaal' : e.id === 'groot' ? 'op een groot doek' : e.id === 'luxe' ? 'in een zaal met luxe stoelen' : `in ${e.label}`) : e.hint;
+    const hint = off ? zeroReason(e.match as (s: Showing) => boolean, 'exp', e.where ? e.where : e.id === 'knus' ? 'in een knusse zaal' : e.id === 'groot' ? 'op een groot doek' : e.id === 'luxe' ? 'in een zaal met luxe stoelen' : `in ${e.label}`) : e.hint;
     return `<button type="button" class="mtf-opt${on ? ' is-on' : ''}${off ? ' is-off' : ''}" role="checkbox" aria-checked="${on}" data-opt="${e.id}" data-fk="opt-${e.id}"${off ? ' disabled' : ''}
         aria-label="${esc(e.label)}, ${n} ${plural(n)}${off ? `. ${esc(hint)}` : ''}">
       <span class="mtf-box">${ic('check')}</span>

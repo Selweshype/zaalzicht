@@ -67,6 +67,20 @@ export interface Showing {
   price: number;         // euro
   language: 'OV' | 'NL';
   occupancy: number;     // 0–1 share of seats sold (demo). Use getOccupied(showing) for seat ids.
+  // Only with real showtimes (test version):
+  hallTag?: string;      // 'IMAX', '4DX', 'Dolby', 'EPIC' when the cinema puts it in the hall's name
+  spoken?: string;       // 'Engels, NL ondertiteld'
+  soldOut?: boolean;
+  ticketUrl?: string;    // the cinema's own ticket page
+}
+
+/** One real week of showtimes, written by tools/real_films.py. */
+export interface RealWeek {
+  updated: string;       // 'YYYY-MM-DDTHH:MM', Amsterdam time
+  day: string;           // first day of the week in the data
+  cinemas: { id: string; name: string; chain: string; address: string; km: number }[];
+  halls: [cinema: number, name: string][];
+  shows: [film: number, hall: number, date: string, time: string, language: 'OV' | 'NL', spoken: string, soldOut: 0 | 1, link: string][];
 }
 
 export interface SeatInfo {
