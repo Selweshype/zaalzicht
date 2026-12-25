@@ -11,7 +11,7 @@
 //  - Keyboard: Tab / Shift+Tab stay inside the open menu, arrows move between rows, Space / Enter
 //    pick, Esc closes and returns focus to the chip. ArrowDown on a chip opens its menu.
 import './filters.css';
-import { EXPERIENCES, cinemas, dateLabel, showings } from '../data/demo';
+import { EXPERIENCES, cinemas, dateLabel, monthShort, showings } from '../data/demo';
 import type { Showing } from '../data/types';
 import { allDates, filteredShowings, set, state, subscribe, type AppState, type TimeOfDay } from '../state';
 
@@ -76,7 +76,7 @@ function dateInline(iso: string) {
   if (iso === allDates[0]) return 'vandaag';
   if (iso === allDates[1]) return 'morgen';
   const p = dparts(iso);
-  return `${p.short} ${p.d} dec`;
+  return `${p.short} ${p.d} ${monthShort(iso)}`;
 }
 const onDate = (iso: string) => (iso === allDates[0] || iso === allDates[1] ? dateInline(iso) : `op ${dateInline(iso)}`);
 

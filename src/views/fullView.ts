@@ -1,7 +1,7 @@
 // Fullscreen 3D seat view. Owned by the 3D builder.
 // Re-uses the one shared WebGL renderer (the canvas moves here from the side panel and back).
 import './fullView.css';
-import { cinemaById, dateLabel, filmById, getOccupied, hallById, showingById } from '../data/demo';
+import { REAL_FILMS, cinemaById, dateLabel, filmById, getOccupied, hallById, showingById } from '../data/demo';
 import { seatById, seatsOf, seatVerdict } from '../hall/layout';
 import type { SeatInfo } from '../data/types';
 import { getHallView, hallControls, restorePreview } from '../three/hallView';
@@ -69,7 +69,7 @@ export function mountFullView(root: HTMLElement) {
             <button type="button" class="fv-btn" data-go="right">Stoel rechts <span aria-hidden="true">›</span></button>
           </div>
           <div class="fv-pill">
-            <span class="fv-demo" title="Alle gegevens zijn demogegevens">DEMO</span>
+            <span class="fv-demo" title="${REAL_FILMS ? 'Echte film. Zaal, tijd en stoelen zijn voorbeelden' : 'Alle gegevens zijn demogegevens'}">${REAL_FILMS ? 'TEST' : 'DEMO'}</span>
             <div class="fv-seat" aria-live="polite">
               <span class="fv-seatname"></span>
               <span class="fv-score"><b></b><small>kijkscore</small><em></em></span>

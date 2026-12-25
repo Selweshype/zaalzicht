@@ -1,31 +1,11 @@
 // DEMO data. Every film, cinema, hall, time, price and occupancy below is invented for this demo.
 // Neighbourhoods are real Amsterdam areas; cinema names and addresses are fictional.
 // Owned by the lead. Builders read it; they do not change it.
-import type { Cinema, Film, Format, Hall, RowSpec, Showing } from './types';
+import type { Cinema, Format, Hall, RowSpec, Showing } from './types';
 import { seatsOf } from '../hall/layout';
+import { DEMO_TODAY, REAL_FILMS, films } from './films';
 
-export const DEMO_TODAY = '2026-12-15'; // dinsdag
-
-export const films: Film[] = [
-  { id: 'neonregen', title: 'Neonregen', tagline: 'Amsterdam, 2091. Het regent al elf jaar.', synopsis: 'Een rechercheur zonder geheugen volgt een spoor door overstroomde grachten en lichtreclames. Elk antwoord kost hem een herinnering.', genres: ['Sciencefiction', 'Thriller'], minutes: 131, rating: '16', language: 'Nederlands gesproken', director: 'Joris de Lint', cast: ['Sem Achterberg', 'Noor Halsema'], year: 2026, score: 8.6, palette: ['#06121f', '#1fd1c1', '#ff3d9a'], motif: 'rain-soaked canal houses, neon reflections, figure with umbrella' },
-  { id: 'zwarte-zon', title: 'Zwarte Zon', tagline: 'Als de zon dooft, rijdt het konvooi door.', synopsis: 'Een konvooi steekt een bevroren zoutvlakte over terwijl een eclips weigert te eindigen. Aan de horizon wacht een stad die niemand terug wil.', genres: ['Sciencefiction', 'Actie'], minutes: 148, rating: '12', language: 'Engels, NL ondertiteld', director: 'Mara Okonkwo', cast: ['Ines Vaart', 'Teodor Brann', 'Yuki Hal'], year: 2026, score: 8.4, palette: ['#05070d', '#d9e4f2', '#ff9a3c'], motif: 'a black sun with a thin white corona above a frozen salt flat, a convoy of tiny headlights crossing' },
-  { id: 'de-laatste-veerpont', title: 'De Laatste Veerpont', tagline: 'Eén overtocht. Negen passagiers. Eén leugen.', synopsis: 'Op de laatste pont van de nacht over het IJ valt de stroom uit. Niemand mag van boord voordat de waarheid boven water is.', genres: ['Thriller', 'Drama'], minutes: 104, rating: '12', language: 'Nederlands gesproken', director: 'Fenna Rijk', cast: ['Bas Okafor', 'Lieke Strom'], year: 2026, score: 7.6, palette: ['#0b1526', '#f08a24', '#e8eef5'], motif: 'night ferry on dark water, single orange lamp, city lights behind' },
-  { id: 'orbit-negen', title: 'Orbit Negen', tagline: 'Wie stuurt het signaal terug?', synopsis: 'Een bemanning van vier ontdekt dat hun station al jaren een antwoord ontvangt van zichzelf. De tijd loopt, maar niet vooruit.', genres: ['Sciencefiction', 'Avontuur'], minutes: 142, rating: '12', language: 'Engels, NL ondertiteld', director: 'Anouk Bel', cast: ['Rafael Moen', 'Dido Kras'], year: 2026, score: 8.1, palette: ['#03050c', '#f4f1ea', '#ff7a1a'], motif: 'ring station over a pale planet, tiny astronaut, hard light' },
-  { id: 'kleine-walvis-wim', title: 'Kleine Walvis Wim', tagline: 'Een hele grote zee voor een kleine walvis.', synopsis: 'Wim is de kleinste walvis van de Noordzee en wil naar het Wad. Samen met een eigenwijze zeehond ontdekt hij dat groot zijn niet aan je lengte zit.', genres: ['Animatie', 'Familie'], minutes: 88, rating: 'AL', language: 'Nederlands gesproken', director: 'Pim Zout', cast: ['stem: Loes Brink', 'stem: Daan Mol'], year: 2026, score: 7.8, palette: ['#0f5fa8', '#ffd23f', '#ff6f59'], motif: 'cute small whale leaping, sun, waves, seal friend' },
-  { id: 'tulpenkoorts', title: 'Tulpenkoorts', tagline: 'Amsterdam, 1637. Eén bol. Zes oplichters.', synopsis: 'Een bende charmante bedriegers wil de duurste tulpenbol ooit stelen, precies op de dag dat de markt instort. Een kostuumkomedie vol bedrog.', genres: ['Komedie', 'Misdaad'], minutes: 117, rating: '9', language: 'Nederlands gesproken', director: 'Hugo van Zand', cast: ['Kees Duin', 'Merel Vos', 'Ab Turk'], year: 2026, score: 7.3, palette: ['#2a0b12', '#e8304a', '#f3e3c3'], motif: 'single red striped tulip, gold frame, hands reaching' },
-  { id: 'stille-grachten', title: 'Stille Grachten', tagline: 'Sommige huizen houden hun adem in.', synopsis: 'Een jonge restaurateur erft een grachtenpand waar alle klokken op 03:17 stilstaan. Hoe dieper ze graaft, hoe stiller het wordt.', genres: ['Horror', 'Mysterie'], minutes: 99, rating: '16', language: 'Nederlands gesproken', director: 'Iris Kalff', cast: ['Zoë Lamers', 'Wout Heem'], year: 2026, score: 7.0, palette: ['#08120e', '#7fa38b', '#e9e2d0'], motif: 'narrow canal house facade, one lit window, reflection wrong' },
-  { id: 'polderstorm', title: 'Polderstorm', tagline: 'Het water heeft geen geduld meer.', synopsis: 'Als de dijken het begeven, moet een sluiswachter kiezen tussen haar dorp en haar dochter. Een rampenfilm op ware grootte.', genres: ['Actie', 'Drama'], minutes: 126, rating: '12', language: 'Nederlands gesproken', director: 'Ruben Klei', cast: ['Hanna Wijk', 'Joost Eiland'], year: 2026, score: 7.4, palette: ['#14181c', '#c9d23a', '#8aa0b4'], motif: 'windmill under green storm sky, wall of water, lightning' },
-  { id: 'het-zilveren-uur', title: 'Het Zilveren Uur', tagline: 'Elke liefde heeft een laatste dans.', synopsis: 'Twee oude dansers ontmoeten elkaar opnieuw tijdens een afscheidsgala in een vervallen balzaal. Eén avond, vijftig jaar.', genres: ['Romantiek', 'Drama'], minutes: 112, rating: 'AL', language: 'Nederlands gesproken', director: 'Sofie Lantaarn', cast: ['Ria Bloem', 'Hans Akker'], year: 2026, score: 8.0, palette: ['#1b1a22', '#c9c6d6', '#e9a3b6'], motif: 'two dancers silhouetted, chandelier, silver light' },
-  { id: 'de-grote-sprong', title: 'De Grote Sprong', tagline: 'Twaalf meter. Eén kans.', synopsis: 'Een schaatsster uit Friesland krijgt één seizoen om de grootste sprong van haar leven te maken, op en naast het ijs.', genres: ['Sport', 'Drama'], minutes: 109, rating: '6', language: 'Nederlands gesproken', director: 'Tjeerd Hoek', cast: ['Wietske Ploeg', 'Marco Elst'], year: 2026, score: 7.2, palette: ['#e9f3fb', '#1c4f8f', '#e5322d'], motif: 'skater mid-air over frozen lake, low winter sun' },
-  { id: 'bureau-nachtwacht', title: 'Bureau Nachtwacht', tagline: 'Iemand heeft de Nachtwacht verplaatst. Vijf centimeter.', synopsis: 'Een onhandige museumbewaker en een gepensioneerde vervalser lossen samen de vreemdste kunstroof van de eeuw op.', genres: ['Komedie', 'Misdaad'], minutes: 101, rating: '6', language: 'Nederlands gesproken', director: 'Lotte Peer', cast: ['Gijs Mast', 'Anneke Rood'], year: 2026, score: 6.9, palette: ['#1a140c', '#d8a13a', '#f1e8d6'], motif: 'museum guard with flashlight, huge dark painting, beam of light' },
-  { id: 'koraal', title: 'Koraal', tagline: 'Het laatste rif zingt nog.', synopsis: 'Een natuurdocumentaire over het laatste gezonde koraalrif van de Cariben, gefilmd over vier jaar en vertelt door de vissen zelf.', genres: ['Documentaire', 'Natuur'], minutes: 92, rating: 'AL', language: 'Nederlands gesproken', director: 'Esmee Riff', cast: ['verteller: Mo Bakker'], year: 2026, score: 8.3, palette: ['#04263a', '#ff8a5b', '#5ee6d0'], motif: 'coral reef shapes, school of fish spiral, light rays' },
-  { id: 'spookstad', title: 'Spookstad', tagline: 'Iedereen is weg. Behalve zij.', synopsis: 'Op een ochtend is Groningen leeg, op twee tieners na. Ze hebben tot zonsondergang om te ontdekken waarom.', genres: ['Mysterie', 'Avontuur'], minutes: 96, rating: '12', language: 'Nederlands gesproken', director: 'Kim Haar', cast: ['Jade Tromp', 'Ilias Berk'], year: 2026, score: 7.1, palette: ['#f2efe8', '#262626', '#e2462b'], motif: 'empty street, church tower, two tiny figures, long shadows' },
-  { id: 'vuurvogel', title: 'Vuurvogel', tagline: 'Uit de as komt een lied.', synopsis: 'Een animatiefilm over een jonge vogel van vuur die haar stem verloor en die terugvindt in het noorderlicht.', genres: ['Animatie', 'Fantasy'], minutes: 94, rating: '6', language: 'Nederlands gesproken', director: 'Noa Vlam', cast: ['stem: Saar Wind'], year: 2026, score: 7.7, palette: ['#140a2a', '#ff5e3a', '#7be0ff'], motif: 'phoenix of flame against aurora, sparks' },
-  { id: 'koud-bloed', title: 'Koud Bloed', tagline: 'De winter vergeet niets.', synopsis: 'Een rechercheur keert terug naar haar eiland in de Waddenzee, waar een lichaam in het ijs is gevonden dat er al dertig jaar ligt.', genres: ['Misdaad', 'Thriller'], minutes: 118, rating: '16', language: 'Nederlands gesproken', director: 'Daan IJs', cast: ['Eva Storm', 'Kees Wad'], year: 2026, score: 7.5, palette: ['#dfe7ec', '#0d2230', '#b3121b'], motif: 'frozen mudflats, red scarf in ice, lighthouse' },
-  { id: 'de-stuntman', title: 'De Stuntman', tagline: 'Hij valt voor de kost. Nu valt hij voor haar.', synopsis: 'Een uitgerangeerde stuntman moet de gevaarlijkste scène ooit doen in een Nederlandse film, met zijn ex als regisseur.', genres: ['Actie', 'Komedie'], minutes: 113, rating: '12', language: 'Nederlands gesproken', director: 'Fleur Rem', cast: ['Thijs Val', 'Romy Kraan'], year: 2026, score: 6.8, palette: ['#1d1d1d', '#ffcc00', '#ff3b30'], motif: 'man falling past film set scaffolding, explosion, bold type' },
-  { id: 'het-archief', title: 'Het Archief', tagline: 'Alles wat je ooit zei, is bewaard.', synopsis: 'Een archivaris vindt in het stadsarchief een dossier over haar eigen toekomst. Een stille, slimme thriller.', genres: ['Thriller', 'Drama'], minutes: 107, rating: '12', language: 'Nederlands gesproken', director: 'Ward Kast', cast: ['Nina Lade', 'Pieter Map'], year: 2026, score: 7.6, palette: ['#20201c', '#d9cdb0', '#3b6cff'], motif: 'endless shelves of folders, one glowing file, tiny figure' },
-  { id: 'zomer-in-zandvoort', title: 'Zomer in Zandvoort', tagline: 'Eén zomer, één strandtent, drie liefdes.', synopsis: 'Een romantische komedie over drie generaties die elke zomer dezelfde strandtent runnen, tot de laatste zomer aanbreekt.', genres: ['Romantiek', 'Komedie'], minutes: 103, rating: '6', language: 'Nederlands gesproken', director: 'Lisa Duinen', cast: ['Mila Zee', 'Joep Strand'], year: 2026, score: 6.7, palette: ['#ffe7c2', '#ff6b4a', '#2bb3c0'], motif: 'beach pavilion at sunset, striped windbreak, dunes' },
-];
+export { DEMO_TODAY, REAL_FILMS, films };
 
 // --- Halls -------------------------------------------------------------------
 function rows(count: number, seats: (i: number) => number, opts: (i: number) => Partial<RowSpec> = () => ({})): RowSpec[] {
@@ -97,19 +77,22 @@ export function hash(s: string) {
 }
 
 export const DATES = Array.from({ length: 7 }, (_, i) => {
-  const d = new Date(2026, 11, 15 + i);
+  const [y, m, day] = DEMO_TODAY.split('-').map(Number), d = new Date(y, m - 1, day + i);
   const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   return iso;
 });
 
+const MONTHS = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+export const monthShort = (iso: string) => MONTHS[Number(iso.slice(5, 7)) - 1];
+
 export function dateLabel(iso: string, style: 'long' | 'short' = 'long'): string {
   const [y, m, d] = iso.split('-').map(Number);
   const dt = new Date(y, m - 1, d);
-  if (iso === DEMO_TODAY) return style === 'long' ? `Vandaag ${d} dec` : 'Vandaag';
-  if (iso === DATES[1]) return style === 'long' ? `Morgen ${d} dec` : 'Morgen';
+  if (iso === DEMO_TODAY) return style === 'long' ? `Vandaag ${d} ${monthShort(iso)}` : 'Vandaag';
+  if (iso === DATES[1]) return style === 'long' ? `Morgen ${d} ${monthShort(iso)}` : 'Morgen';
   const day = dt.toLocaleDateString('nl-NL', { weekday: style === 'long' ? 'long' : 'short' });
   const cap = day.charAt(0).toUpperCase() + day.slice(1);
-  return `${cap} ${d} dec`;
+  return `${cap} ${d} ${monthShort(iso)}`;
 }
 
 const BASE_PRICE: Record<Format, number> = { '2D': 12.5, '3D': 14.5, 'Dolby Atmos': 15.5, IMAX: 17.5, '4DX': 19 };
@@ -142,7 +125,7 @@ function buildShowings(): Showing[] {
           const matinee = Number(time.slice(0, 2)) < 17;
           const price = Math.round((BASE_PRICE[format] - (matinee ? 1.5 : 0)) * 100) / 100;
           const evening = Number(time.slice(0, 2)) >= 19;
-          const weekend = date >= '2026-12-18';
+          const weekend = date >= DATES[3];
           const occupancy = Math.min(0.96, Math.max(0.04, 0.12 + r() * 0.5 + (evening ? 0.18 : 0) + (weekend ? 0.12 : 0) + (film.score - 7) * 0.06));
           out.push({
             id: `${film.id}--${hall.id}--${date.slice(5).replace('-', '')}-${time.replace(':', '')}`,

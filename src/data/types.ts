@@ -9,7 +9,7 @@ export interface Film {
   synopsis: string;      // 2–3 sentences, Dutch
   genres: string[];      // Dutch genre names
   minutes: number;
-  rating: 'AL' | '6' | '9' | '12' | '14' | '16' | '18'; // Kijkwijzer age
+  rating: 'AL' | '6' | '9' | '12' | '14' | '16' | '18' | ''; // Kijkwijzer age; '' = not known
   language: string;      // e.g. 'Nederlands gesproken', 'Engels, NL ondertiteld'
   director: string;      // fictional
   cast: string[];        // fictional
@@ -17,6 +17,9 @@ export interface Film {
   score: number;         // demo audience score 0–10
   palette: [string, string, string]; // poster colours: dominant, support, accent
   motif: string;         // short art direction cue for poster + screen art
+  posterUrl?: string;    // picture file instead of the drawn poster (real films)
+  stillUrl?: string;     // picture file for the cinema screen (real films)
+  stillPreview?: string; // 12 x 5 colours of that picture as hex, shown while it loads
 }
 
 export interface Cinema {

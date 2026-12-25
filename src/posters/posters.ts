@@ -50,6 +50,7 @@ export function posterSVG(f: Film): string {
 
 const cache = new Map<string, string>();
 export function posterURL(f: Film): string {
+  if (f.posterUrl) return f.posterUrl;
   let u = cache.get(f.id);
   if (!u) {
     u = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(posterSVG(f));

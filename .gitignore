@@ -1,5 +1,8 @@
 node_modules
 dist
+dist-echt
+# Real films and posters: third-party material, kept local (npm run films:echt)
+src/data/echt/
 .vite
 # Reference screenshots are third-party (kept local only)
 gauntlet/bar/

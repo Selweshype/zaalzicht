@@ -230,7 +230,7 @@ export function billing(
 }
 
 const BADGE: Record<Film['rating'], string> = {
-  AL: '#29a04a', '6': '#8cc63f', '9': '#f2c500', '12': '#f39200', '14': '#e85d0c', '16': '#e2001a', '18': '#1d1d1b',
+  '': 'none', AL: '#29a04a', '6': '#8cc63f', '9': '#f2c500', '12': '#f39200', '14': '#e85d0c', '16': '#e2001a', '18': '#1d1d1b',
 };
 
 /** Kijkwijzer-style age badge (generic roundel, not the official pictogram). Top-left corner at x,y. */

@@ -12,3 +12,7 @@ button{cursor:pointer}
 .page > aside{position:sticky;top:80px;align-self:start;max-height:calc(100vh - 96px)}
 @media (max-width:1000px){.page{grid-template-columns:minmax(0,1fr)}.page > aside{position:static;max-height:none}}
 .demo-note{color:var(--ink-3);font-size:12px}
+
+/* Test version with real films: source credit */
+.credit{max-width:1520px;margin:0 auto;padding:0 28px 32px;color:var(--ink-3);font-size:12px;line-height:1.6}
+.credit b{color:var(--ink-2);letter-spacing:.06em}

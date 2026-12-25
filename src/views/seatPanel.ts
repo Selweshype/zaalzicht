@@ -2,7 +2,7 @@
 // Built once per showing; a seat switch only touches the seats that changed, the fact cells and the 3D camera.
 import './seatPanel.css';
 import type { HallView } from '../contracts';
-import { cinemaById, dateLabel, endTime, getOccupied, hallById, showingById } from '../data/demo';
+import { REAL_FILMS, cinemaById, dateLabel, endTime, getOccupied, hallById, showingById } from '../data/demo';
 import type { Hall, SeatInfo, Showing } from '../data/types';
 import { bestSeat, seatsOf, seatVerdict } from '../hall/layout';
 import { getHallView } from '../three/hallView';
@@ -115,12 +115,12 @@ export function mountSeatPanel(el: HTMLElement) {
       <button type="button" data-act="back">${I.down}<span>Rij naar achteren</span></button>
     </div>
     <div class="sp-foot">
-      <p class="sp-disc">${I.info}<span>Kijkhoeken en afstanden zijn schattingen. <b>DEMO</b>: stoelen, tijden en prijzen zijn verzonnen.</span></p>
+      <p class="sp-disc">${I.info}<span>Kijkhoeken en afstanden zijn schattingen. <b>${REAL_FILMS ? 'TEST' : 'DEMO'}</b>: ${REAL_FILMS ? 'de film is echt; bioscoop, tijd, prijs en stoelen zijn voorbeelden.' : 'stoelen, tijden en prijzen zijn verzonnen.'}</span></p>
       <p class="sp-price"><b></b><span></span></p>
       <button type="button" class="sp-cta" aria-haspopup="dialog" aria-expanded="false">Naar tickets ${I.arrowR}</button>
       <div class="sp-demo" role="dialog" aria-modal="false" aria-labelledby="sp-demo-t" hidden>
-        <div class="sp-demo-h"><span class="sp-demo-badge">DEMO</span><b id="sp-demo-t">Geen echte tickets</b><button type="button" class="sp-demo-x" aria-label="Sluiten">${I.x}</button></div>
-        <p>Dit is een demo. Er wordt niets verkocht of gereserveerd en je betaalt niets.</p>
+        <div class="sp-demo-h"><span class="sp-demo-badge">${REAL_FILMS ? 'TEST' : 'DEMO'}</span><b id="sp-demo-t">Geen echte tickets</b><button type="button" class="sp-demo-x" aria-label="Sluiten">${I.x}</button></div>
+        <p>Dit is een ${REAL_FILMS ? 'testversie' : 'demo'}. Er wordt niets verkocht of gereserveerd en je betaalt niets.</p>
         <p class="sp-demo-pick"></p>
         <button type="button" class="sp-demo-ok">Begrepen</button>
       </div>

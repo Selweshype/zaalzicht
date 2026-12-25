@@ -1,6 +1,6 @@
 // Film hero + showings list. Owned by the Voorstellingen builder.
 import './filmPage.css';
-import { endTime, filmById, getOccupied, hallById, seatsFree } from '../data/demo';
+import { REAL_FILMS, endTime, filmById, getOccupied, hallById, seatsFree } from '../data/demo';
 import type { Cinema, Film, Hall, SeatInfo, Showing } from '../data/types';
 import { bestSeat, seatVerdict, seatsOf } from '../hall/layout';
 import { posterURL } from '../posters/posters';
@@ -272,7 +272,7 @@ function heroHTML(f: Film): string {
         <span>${f.year}</span><i aria-hidden="true">·</i>
         <span>${duration(f.minutes)}</span><i aria-hidden="true">·</i>
         <span>${esc(f.genres.join(', '))}</span>
-        <span class="fp-age" title="${ageLabel}" aria-label="${ageLabel}">${age}</span>
+        ${age ? `<span class="fp-age" title="${ageLabel}" aria-label="${ageLabel}">${age}</span>` : ''}
       </p>
       <p class="fp-tagline">${esc(f.tagline)}</p>
       <div class="fp-actions">
@@ -344,7 +344,7 @@ export function mountFilmPage(el: HTMLElement) {
         <div class="fp-sort"></div>
       </div>
       <ul class="fp-list" role="list"></ul>
-      <p class="fp-note">${ICON.info}<span>Demo: films, tijden, prijzen en vrije stoelen zijn verzonnen.</span></p>
+      <p class="fp-note">${ICON.info}<span>${REAL_FILMS ? 'Test: de film is echt. Bioscopen, tijden, prijzen en vrije stoelen zijn voorbeelden.' : 'Demo: films, tijden, prijzen en vrije stoelen zijn verzonnen.'}</span></p>
     </section>`;
   mountFilters(el.querySelector<HTMLElement>('#filters')!);
 
@@ -374,7 +374,7 @@ export function mountFilmPage(el: HTMLElement) {
   };
   hero.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
-    if (t.closest('.fp-trailer')) toast('De trailer is niet beschikbaar in deze demo.');
+    if (t.closest('.fp-trailer')) toast(REAL_FILMS ? 'De trailer is niet beschikbaar in deze testversie.' : 'De trailer is niet beschikbaar in deze demo.');
     const save = t.closest<HTMLButtonElement>('.fp-save');
     if (save) {
       const f = filmById(state.filmId)!;

@@ -1,7 +1,7 @@
 // Screen artwork: one film still per film, 2.39:1 at 2048 x 857, made lazily and cached. Most are painted in code;
 // a film in STILLS uses a picture file (made for this demo with an image generator).
 // Owned by the screen-art builder. Painters live in ./art/.
-import { filmById } from '../data/demo';
+import { filmById, films } from '../data/demo';
 import type { Film } from '../data/types';
 import { H, W, canvas, ctx } from './art/kit';
 import { paintNeonregen } from './art/neonregen';
@@ -26,13 +26,14 @@ const listeners = new Set<(filmId: string) => void>();
 /** Called when a picture file has arrived on a canvas that screenArt() handed out earlier. Returns an unsubscribe. */
 export function onScreenArt(fn: (filmId: string) => void): () => void { listeners.add(fn); return () => { listeners.delete(fn); }; }
 const files = new Map<string, HTMLImageElement>();
+const stillUrl = (id: string): string | undefined => filmById(id)?.stillUrl ?? STILLS[id];
 function still(id: string): HTMLImageElement {
   let im = files.get(id);
-  if (!im) { im = new Image(); im.decoding = 'async'; im.src = STILLS[id]; files.set(id, im); }
+  if (!im) { im = new Image(); im.decoding = 'async'; im.src = stillUrl(id)!; files.set(id, im); }
   return im;
 }
 /** Start loading the picture files, so they are ready before a 3D view opens. */
-export function preloadScreenArt(): void { Object.keys(STILLS).forEach(still); }
+export function preloadScreenArt(): void { Object.keys(STILLS).filter((id) => filmById(id)).forEach(still); }
 
 const cache = new Map<string, HTMLCanvasElement>();
 /** Paint time per film in ms (for diagnostics). */
@@ -41,17 +42,21 @@ export const paintTimes: Record<string, number> = {};
 export function screenArt(filmId: string): HTMLCanvasElement {
   const hit = cache.get(filmId);
   if (hit) return hit;
-  const film = filmById(filmId) ?? filmById('neonregen')!;
+  const film = filmById(filmId) ?? films[0];
   const c = canvas(W, H);
   const t0 = performance.now();
   const paint = PAINTERS[film.id];
-  if (STILLS[film.id]) {
-    const im = still(film.id), put = () => ctx(c).drawImage(im, 0, 0, W, H);
+  if (stillUrl(film.id)) {
+    // fill the 2.39:1 frame: a 16:9 picture loses a little at the top and bottom
+    const im = still(film.id), put = () => {
+      const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+      ctx(c).drawImage(im, (W - w) / 2, (H - h) * 0.4, w, h);
+    };
     cache.set(filmId, c);
     if (im.complete && im.naturalWidth) { put(); return c; }
     preview(c, film);
     im.addEventListener('load', () => { put(); listeners.forEach((f) => f(filmId)); }, { once: true });
-    im.addEventListener('error', () => { paint?.(c, film); listeners.forEach((f) => f(filmId)); }, { once: true });
+    im.addEventListener('error', () => { if (paint) paint(c, film); listeners.forEach((f) => f(filmId)); }, { once: true });
     return c;
   }
   try {
@@ -67,7 +72,7 @@ export function screenArt(filmId: string): HTMLCanvasElement {
 }
 
 function preview(c: HTMLCanvasElement, f: Film): void {
-  const hex = PREVIEWS[f.id];
+  const hex = f.stillPreview ?? PREVIEWS[f.id];
   if (!hex) { fallback(c, f); return; }
   const s = canvas(12, 5), g = ctx(s), d = g.createImageData(12, 5);
   for (let i = 0; i < 60; i++) {

@@ -1,7 +1,7 @@
 // "Alle films" overlay. Owned by the Alle films builder.
 // Modal with live search, genre chips, a dense poster grid, bookmarks and keyboard support.
 import './allFilms.css';
-import { DEMO_TODAY, dateLabel, films, showings } from '../data/demo';
+import { DEMO_TODAY, REAL_FILMS, dateLabel, films, showings } from '../data/demo';
 import type { Film } from '../data/types';
 import { posterURL } from '../posters/posters';
 import { set, state, subscribe } from '../state';
@@ -111,7 +111,7 @@ export function mountAllFilms(root: HTMLElement) {
       <button type="button" class="af-card" data-pick="${f.id}" aria-label="${esc(label)}"${isSel ? ' aria-current="true"' : ''}>
         <span class="af-poster">
           <img src="${posterURL(f)}" alt="" width="400" height="600" decoding="async" draggable="false">
-          <span class="af-hover" aria-hidden="true"><span class="af-score">${I.star}${score(f.score)}</span><span class="af-hover-meta">${duration(f.minutes)} · ${f.rating === 'AL' ? 'AL' : `${esc(f.rating)}+`}</span><span class="af-hover-cta">${isSel ? `${I.check}Gekozen` : `${I.play}Kies film`}</span></span>
+          <span class="af-hover" aria-hidden="true"><span class="af-score">${I.star}${score(f.score)}</span><span class="af-hover-meta">${duration(f.minutes)}${f.rating ? ` · ${f.rating === 'AL' ? 'AL' : `${esc(f.rating)}+`}` : ''}</span><span class="af-hover-cta">${isSel ? `${I.check}Gekozen` : `${I.play}Kies film`}</span></span>
           ${isSel ? `<span class="af-badge" aria-hidden="true" title="Gekozen">${I.check}</span>` : ''}
         </span>
         <span class="af-text" aria-hidden="true">
@@ -201,7 +201,7 @@ export function mountAllFilms(root: HTMLElement) {
             <div class="af-titlerow">
               <div class="af-titles">
                 <h2 id="af-h" class="af-h">Alle films</h2>
-                <p class="af-subrow"><span class="af-demo" title="Alle films, tijden en aantallen zijn verzonnen">DEMO</span><span class="af-sub"></span></p>
+                <p class="af-subrow"><span class="af-demo" title="${REAL_FILMS ? 'Echte films en posters. Tijden en aantallen zijn voorbeelden' : 'Alle films, tijden en aantallen zijn verzonnen'}">${REAL_FILMS ? 'TEST' : 'DEMO'}</span><span class="af-sub"></span></p>
               </div>
               <kbd class="af-kbd" aria-hidden="true">Esc</kbd>
               <button type="button" class="af-close" data-close aria-label="Sluiten">${I.x}</button>

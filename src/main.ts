@@ -1,7 +1,7 @@
 // App entry and shell. Owned by the lead.
 import './styles/tokens.css';
 import './styles/app.css';
-import { filmById } from './data/demo';
+import { REAL_FILMS, filmById } from './data/demo';
 import { set, state, subscribe } from './state';
 import { mountHeader } from './views/header';
 import { mountFilmPage, orderedShowings } from './views/filmPage';
@@ -14,7 +14,9 @@ const app = document.getElementById('app')!;
 app.innerHTML = `
   <header class="top" id="top"></header>
   <main class="page"><section id="left"></section><aside id="right"></aside></main>
+  ${REAL_FILMS ? '<footer class="credit"><b>TEST</b> Films en posters komen van TMDB. Bioscopen, tijden, prijzen en stoelen zijn voorbeelden.<br><span lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</span></footer>' : ''}
   <div id="overlays"></div>`;
+if (REAL_FILMS) document.title = 'movie time · TEST met echte films';
 const $ = (id: string) => document.getElementById(id)!;
 
 preloadScreenArt();
