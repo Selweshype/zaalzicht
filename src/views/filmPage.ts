@@ -368,7 +368,7 @@ export function mountFilmPage(el: HTMLElement) {
         <div class="fp-sort"></div>
       </div>
       <ul class="fp-list" role="list"></ul>
-      <p class="fp-note">${ICON.info}<span>${REAL_TIMES ? `Test: film, bioscoop en tijd zijn echt (bijgewerkt ${timesUpdated()}). Hoe de zaal eruitziet is een voorbeeld.` : REAL_FILMS ? 'Test: de film is echt. Bioscopen, tijden, prijzen en vrije stoelen zijn voorbeelden.' : 'Demo: films, tijden, prijzen en vrije stoelen zijn verzonnen.'}</span></p>
+      <p class="fp-note">${ICON.info}<span>${REAL_TIMES ? `Film, bioscoop en tijd zijn echt (bijgewerkt ${timesUpdated()}). Hoe de zaal eruitziet is een voorbeeld.` : REAL_FILMS ? 'Test: de film is echt. Bioscopen, tijden, prijzen en vrije stoelen zijn voorbeelden.' : 'Demo: films, tijden, prijzen en vrije stoelen zijn verzonnen.'}</span></p>
     </section>`;
   mountFilters(el.querySelector<HTMLElement>('#filters')!);
 
@@ -398,7 +398,7 @@ export function mountFilmPage(el: HTMLElement) {
   };
   hero.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
-    if (t.closest('.fp-trailer')) toast(REAL_FILMS ? 'De trailer is niet beschikbaar in deze testversie.' : 'De trailer is niet beschikbaar in deze demo.');
+    if (t.closest('.fp-trailer')) toast(REAL_FILMS ? 'De trailer is hier nog niet beschikbaar.' : 'De trailer is niet beschikbaar in deze demo.');
     const save = t.closest<HTMLButtonElement>('.fp-save');
     if (save) {
       const f = filmById(state.filmId)!;

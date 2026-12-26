@@ -34,7 +34,7 @@ function still(id: string): HTMLImageElement {
     el.decoding = 'async';
     files.set(id, el);
     // Loaded as a blob, so WebGL may use the picture when the app runs inside a sandboxed frame too.
-    fetch(url).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))).then((b) => { el.src = URL.createObjectURL(b); }).catch(() => { el.src = url; });
+    fetch(url).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))).then((b) => { el.src = URL.createObjectURL(b); }).catch(() => { el.crossOrigin = 'anonymous'; el.src = url; });
   }
   return im;
 }

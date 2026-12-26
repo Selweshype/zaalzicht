@@ -9,6 +9,8 @@ import { DEMO_TODAY, REAL_FILMS, WEEK_OVER, films, realWeek } from './films';
 export { DEMO_TODAY, REAL_FILMS, WEEK_OVER, films };
 /** Cinemas and times are real; prices, free seats and halls are not known. */
 export const REAL_TIMES = realWeek !== null;
+/** The small label that says what kind of version this is. The live site has real data, but the halls are still examples. */
+export const TAG = !REAL_FILMS ? 'DEMO' : __LIVE__ ? 'BETA' : 'TEST';
 
 // --- Halls -------------------------------------------------------------------
 function rows(count: number, seats: (i: number) => number, opts: (i: number) => Partial<RowSpec> = () => ({})): RowSpec[] {

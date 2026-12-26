@@ -1,7 +1,7 @@
 // App entry and shell. Owned by the lead.
 import './styles/tokens.css';
 import './styles/app.css';
-import { REAL_FILMS, REAL_TIMES, WEEK_OVER, filmById, showings, timesUpdated } from './data/demo';
+import { REAL_FILMS, REAL_TIMES, TAG, WEEK_OVER, filmById, showings, timesUpdated } from './data/demo';
 import { set, state, subscribe } from './state';
 import { mountHeader } from './views/header';
 import { mountFilmPage, orderedShowings } from './views/filmPage';
@@ -11,6 +11,7 @@ import { mountFullView } from './views/fullView';
 import { mountPhoneBar } from './views/phoneBar';
 import { mountBack } from './back';
 import { preloadScreenArt } from './three/screenArt';
+import { TMDB_LOGO } from './tmdbLogo';
 import './styles/touch.css';
 
 const app = document.getElementById('app')!;
@@ -18,9 +19,9 @@ app.innerHTML = `
   <header class="top" id="top"></header>
   ${WEEK_OVER ? '<p class="week-over" role="status"><b>Let op:</b> deze week is voorbij. De tijden hieronder zijn oud.</p>' : ''}
   <main class="page"><section id="left"></section><aside id="right"></aside></main>
-  ${REAL_FILMS ? `<footer class="credit"><b>TEST</b> Films en posters komen van TMDB. ${REAL_TIMES ? `Bioscopen en tijden komen van Showtimes API, bijgewerkt ${timesUpdated()}. Tijden kunnen veranderen: kijk altijd bij de bioscoop zelf. Zalen, stoelen en het 3D-zicht zijn voorbeelden.` : 'Bioscopen, tijden, prijzen en stoelen zijn voorbeelden.'}<br><span lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</span></footer>` : ''}
+  ${REAL_FILMS ? `<footer class="credit"><a href="https://www.themoviedb.org/" target="_blank" rel="noopener">${TMDB_LOGO}</a><p><b>${TAG}</b> Films en posters komen van TMDB. ${REAL_TIMES ? `Bioscopen en tijden komen van Showtimes API, bijgewerkt ${timesUpdated()}. Tijden kunnen veranderen: kijk altijd bij de bioscoop zelf. Zalen, stoelen en het 3D-zicht zijn voorbeelden.` : 'Bioscopen, tijden, prijzen en stoelen zijn voorbeelden.'}<br><span lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</span></p></footer>` : ''}
   <div id="overlays"></div>`;
-if (REAL_FILMS) document.title = 'movie time · TEST met echte films';
+if (REAL_FILMS) document.title = __LIVE__ ? 'movie time · Amsterdam' : 'movie time · TEST met echte films';
 const $ = (id: string) => document.getElementById(id)!;
 
 preloadScreenArt();
