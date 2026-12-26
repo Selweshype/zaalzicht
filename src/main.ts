@@ -8,7 +8,10 @@ import { mountFilmPage, orderedShowings } from './views/filmPage';
 import { mountSeatPanel } from './views/seatPanel';
 import { mountAllFilms } from './views/allFilms';
 import { mountFullView } from './views/fullView';
+import { mountPhoneBar } from './views/phoneBar';
+import { mountBack } from './back';
 import { preloadScreenArt } from './three/screenArt';
+import './styles/touch.css';
 
 const app = document.getElementById('app')!;
 app.innerHTML = `
@@ -26,6 +29,8 @@ mountFilmPage($('left'));
 mountSeatPanel($('right'));
 mountAllFilms($('overlays'));
 mountFullView($('overlays'));
+mountPhoneBar($('overlays'), $('right'));
+mountBack();
 
 // Hash routing: #film-<id> picks a film, #films opens the film overview.
 function fromHash() {
@@ -37,7 +42,7 @@ window.addEventListener('hashchange', fromHash);
 fromHash();
 subscribe((s, p) => {
   const want = s.overlay === 'films' ? '#films' : `#film-${s.filmId}`;
-  if ((s.overlay !== p.overlay || s.filmId !== p.filmId) && location.hash !== want) history.replaceState(null, '', want);
+  if ((s.overlay !== p.overlay || s.filmId !== p.filmId) && location.hash !== want) history.replaceState(history.state, '', want);
 });
 
 // With real showtimes a film may not play on the chosen day: show its next day, and go back to the chosen day

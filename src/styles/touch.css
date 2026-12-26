@@ -1,0 +1,98 @@
+/* Phones and tablets. Loaded last; nothing in here applies to a computer with a mouse and a wide window. */
+
+/* ---------- finger-sized controls ---------- */
+@media (pointer:coarse){
+  input{font-size:16px!important} /* an iPhone zooms in on smaller fields and stays zoomed in */
+  button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .hd-logo{position:relative}
+  .hd-logo::after,.af-save::after{content:"";position:absolute;inset:-8px}
+  .hd-loc{height:44px;min-width:40px;justify-content:center}
+  .hd-input{height:44px}
+  .hd-all{height:44px;min-width:44px}
+  .mtf-chip{height:44px}
+  .mtf-chip-x{width:38px}
+  .fp-btn,.fp-sort-btn{height:44px}
+  .fp-icon{width:44px}
+  .af-chip,.af-close{min-height:42px}
+  .af-close{min-width:42px}
+  .sp .sp-fs{width:44px;height:44px}
+  .sp .sp-heat{height:40px;padding:0 13px 0 11px}
+  .sp-party{height:44px}
+  .sp .sp-party button{width:40px;height:40px;font-size:14px}
+  .sp .sp-actions button{height:44px}
+  .sp .sp-cta{height:50px}
+  .sp .sp-demo-x{width:40px;height:40px;margin:-8px -8px -8px auto}
+  .sp .sp-demo-ok,.sp .sp-demo-link{height:44px}
+  .fv .fv-close,.fv .fv-btn,.fv .fv-pill .fv-primary{height:44px}
+}
+
+/* ---------- one column: the 3D view stays in sight while you try seats ---------- */
+.sp-tagseat,.pb{display:none}
+@media (max-width:1000px){
+  .hd-demo,.fp-badge,.sp-fmt,.sp-demo-badge,.fv-demo,.af-demo,.sp-screenlbl{font-size:11px}
+  .sp-facts span,.sp-price span,.sp-disc{font-size:12px}
+  .mtf-cal small{font-size:10.5px}
+  .top{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+  .page{padding-left:max(28px,env(safe-area-inset-left));padding-right:max(28px,env(safe-area-inset-right))}
+  .sp-stage{position:sticky;top:72px;z-index:12;max-height:34vh;box-shadow:0 0 0 1px rgba(255,255,255,.06) inset,0 -9px 0 8px var(--panel),0 14px 18px rgba(0,0,0,.45);transform:translateZ(0)}
+  .sp-tagname{display:none}
+  .sp-tagseat{display:inline}
+  .sp-foot{padding-bottom:env(safe-area-inset-bottom)}
+  .sp-story{white-space:normal;overflow:visible}
+  .sp-screen{height:30px}
+  .sp-screenlbl{top:16px}
+
+  /* what you picked + the way to the seats, until the seats are on the screen */
+  .pb{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--bg-2);border-top:1px solid var(--line);box-shadow:0 -10px 28px rgba(0,0,0,.45);transition:transform .22s ease,visibility .22s}
+  .pb.is-off{transform:translateY(105%);visibility:hidden}
+  .pb-txt{flex:1;display:flex;flex-direction:column;line-height:1.3;font-size:13px;color:var(--ink-2)}
+  .pb-txt b{font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .pb-txt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pb-go{flex:none;display:flex;align-items:center;gap:8px;height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-size:15px;font-weight:800}
+  .pb-go svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .fp-toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+}
+@media (max-width:640px){
+  .page{padding-left:16px;padding-right:16px}
+  .fp-hero-bg{right:-16px} /* reaches the edge of the narrower page */
+  .credit{padding-left:16px;padding-right:16px}
+}
+@media (max-width:1000px) and (pointer:coarse){
+  /* seats as big as the width allows: almost square instead of flat */
+  .sp-map{--p:min(38px,calc((100cqw - 2 * var(--lbl) - 8px) / var(--units,20)));--rh:var(--p);--sh:calc(var(--p) * .84)}
+}
+@media (max-width:560px) and (pointer:coarse){
+  .sp-map{--p:32px;--sh:28px;--rh:32px}
+}
+
+/* ---------- tablet on its side: the panel scrolls by itself, the 3D view stays at its top ---------- */
+@media (min-width:1001px) and (pointer:coarse){
+  .sp-stage{position:sticky;top:0;z-index:7;flex:none;max-height:32vh}
+  .sp-tagname{display:none}
+  .sp-tagseat{display:inline}
+}
+
+/* ---------- phone on its side: 3D left, seats right ---------- */
+@media (max-width:1000px) and (max-height:500px) and (orientation:landscape){
+  .top{position:static;height:56px}
+  #right{scroll-margin-top:8px}
+  .sp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:8px 16px;align-items:start}
+  .sp-show,.sp-foot{grid-column:1 / -1}
+  .sp-stage{grid-column:1;grid-row:2 / span 3;top:8px;aspect-ratio:auto;height:min(330px,calc(100vh - 24px));max-height:none;box-shadow:0 0 0 1px rgba(255,255,255,.06) inset}
+  .sp-seat,.sp-mapsec,.sp-actions{grid-column:2}
+  .sp-facts{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sp-maphead{flex-wrap:wrap}
+  .sp-map{--p:30px;--sh:26px;--rh:30px}
+  .sp-actions{grid-template-columns:1fr 1fr}
+  .sp-actions .sp-bestbtn{grid-column:1 / -1;order:-1}
+  .pb{padding-top:7px;padding-bottom:calc(7px + env(safe-area-inset-bottom))}
+  .pb-txt{flex-direction:row;align-items:baseline;gap:10px}
+  .pb-go{height:44px}
+}
+
+/* ---------- full view and sheets: clear of the notch and the home bar ---------- */
+@media (max-width:1000px){
+  .fv .fv-close{top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right))}
+  .fv .fv-dock{bottom:calc(10px + env(safe-area-inset-bottom))}
+  body:has(.fv),body:has(.af-wrap),body:has(.mtf-scrim.is-sheet){overflow:hidden} /* the page behind stays put */
+}

@@ -77,7 +77,7 @@ export function mountSeatPanel(el: HTMLElement) {
     <div class="sp-show" aria-live="polite"></div>
     <div class="sp-stage">
       <div class="sp-canvas"></div>
-      <div class="sp-chip sp-tag">${I.cube}<span>3D-stoelzicht${REAL_TIMES ? ' · voorbeeldzaal' : ''}</span></div>
+      <div class="sp-chip sp-tag">${I.cube}<span class="sp-tagname">3D-stoelzicht${REAL_TIMES ? ' · voorbeeldzaal' : ''}</span><span class="sp-tagseat" aria-hidden="true"></span></div>
       <button class="sp-fs" type="button" aria-label="3D-zicht op volledig scherm" title="Volledig scherm">${I.expand}</button>
       <div class="sp-chip sp-hint">${I.move}<span>Sleep om rond te kijken</span></div>
       <div class="sp-nogl" hidden>3D-zicht is niet beschikbaar in deze browser.</div>
@@ -131,6 +131,7 @@ export function mountSeatPanel(el: HTMLElement) {
 
   const q = <T extends Element = HTMLElement>(s: string) => el.querySelector(s) as unknown as T;
   const showEl = q('.sp-show'), stage = q('.sp-stage'), canvasHost = q('.sp-canvas'), noGl = q('.sp-nogl');
+  const tagSeat = q('.sp-tagseat');
   const titleEl = q('.sp-title'), verdictEl = q('.sp-verdict'), storyEl = q('.sp-story');
   const fact = (k: string) => ({ b: q(`[data-f="${k}"] b`), span: q(`[data-f="${k}"] span`), li: q(`[data-f="${k}"]`) });
   const fH = fact('h'), fD = fact('d'), fV = fact('v'), fO = fact('o'), fS = fact('s');
@@ -380,6 +381,8 @@ export function mountSeatPanel(el: HTMLElement) {
     const stoel = nums.length > 1 ? `stoelen ${nums[0]}–${nums[nums.length - 1]}` : `stoel ${nums[0]}`;
     const total = EUR.format(ctx.showing.price * seats.length);
     titleEl.textContent = nums.length > 1 ? `Rij ${row} · Stoelen ${nums[0]}–${nums[nums.length - 1]}` : `Rij ${row} · Stoel ${nums[0]}`;
+    // Phones: the 3D view stays in sight without the title, so the chosen seat is written on it.
+    tagSeat.textContent = `${titleEl.textContent}${REAL_TIMES ? ' · voorbeeldzaal' : ` · ${seats[0]?.score ?? ''}/100`}`;
     if (REAL_TIMES) {
       const show = ctx.showing, link = q<HTMLAnchorElement>('.sp-demo-link');
       priceB.textContent = `${seats.length} ${seats.length === 1 ? 'stoel' : 'stoelen'}`;

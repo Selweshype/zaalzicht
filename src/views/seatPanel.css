@@ -170,6 +170,9 @@
   .sp-foot{flex-direction:column;align-items:stretch}
   .sp .sp-cta{justify-content:center}
   .sp-title{font-size:24px}
+}
+/* narrow map (also a phone on its side): real-size seats, scroll sideways */
+@media (max-width:560px),(max-width:1000px) and (max-height:500px) and (orientation:landscape){
   .sp-map{--lbl:22px;--p:28px;--sh:24px;--rh:27px;--gap:3px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:4px;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 0px),#000 100%);transition:none}
   .sp-map.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
   .sp-map.fade-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px);mask-image:linear-gradient(90deg,transparent,#000 36px)}
