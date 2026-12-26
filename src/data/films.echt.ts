@@ -1,4 +1,5 @@
-// REAL films and posters from TMDB, collected by tools/real_films.py into src/data/echt/ (not in git).
+// REAL films and posters from TMDB, collected by tools/real_films.py into src/data/echt/ (not in git), or for the
+// build on the server by tools/live_data.mjs, which links the pictures on TMDB instead of copying them.
 // With src/data/echt/week.json the cinemas and times are real too (Showtimes API). Prices are not shown then, and
 // the halls and seats stay examples. Without it the cinemas and times are the examples of demo.ts. The UI says which.
 import type { Film, RealWeek } from './types';
@@ -11,7 +12,9 @@ const pictures = import.meta.glob<string>('./echt/img/*.jpg', { eager: true, que
 const rows = Object.values(data)[0] ?? [];
 if (!rows.length) throw new Error('Geen echte films gevonden. Draai eerst: npm run films:echt');
 
-export const films: Film[] = rows.map(({ poster, still, ...f }) => ({ ...f, posterUrl: pictures[`./echt/img/${poster}`], stillUrl: pictures[`./echt/img/${still}`] }));
+/** A full address on TMDB, or the name of a file in echt/img/. */
+const url = (name: string) => (name.startsWith('https://') ? name : pictures[`./echt/img/${name}`]);
+export const films: Film[] = rows.map(({ poster, still, ...f }) => ({ ...f, posterUrl: url(poster), stillUrl: url(still) }));
 
 const weeks = import.meta.glob<RealWeek>('./echt/week.json', { eager: true, import: 'default' });
 /** 'YYYY-MM-DDTHH:MM' in Amsterdam, wherever the visitor is. */

@@ -7,7 +7,7 @@
     "dev:echt": "vite --mode echt",
     "times:echt": "python3 tools/real_times.py",
     "films:echt": "python3 tools/real_films.py",
-    "build": "tsc && vite build",
+    "build": "tsc && node tools/build.mjs",
     "build:echt": "tsc && vite build --mode echt --outDir dist-echt",
     "preview": "vite preview",
     "typecheck": "tsc"
@@ -21,6 +21,7 @@
   },
   "homepage": "https://github.com/Selweshype/zaalzicht#readme",
   "dependencies": {
+    "jpeg-js": "^0.4.4",
     "three": "^0.170.0"
   },
   "devDependencies": {
